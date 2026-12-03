@@ -360,7 +360,7 @@ On error (e.g. item not carried):
 
 `restocks` lists the deliveries IKEA plans for the item at this store. Each entry has `earliestDate`, `latestDate`, `quantity` and `reliability`, as IKEA sends them. IKEA usually sends none for an item in stock. A date can be in the past and a quantity can be 0, so treat the list as IKEA's plan, not a promise.
 
-`salesLocations` says where in the store to pick the item up, in IKEA's order. With `type: "AISLE_AND_BIN"`, `aisle` and `bin` name the shelf in the self-serve area. With `type: "DEPARTMENT"`, the item is in a showroom department, and `aisle` and `bin` are `null`. `area` is the department name, or the division name when there is no department. `division` is IKEA's code for the part of the store, such as `SELF_SERVE` or `SHOWROOM`.
+`salesLocations` says where in the store to pick the item up, in IKEA's order. With `type: "AISLE_AND_BIN"`, `aisle` and `bin` name the shelf in the self-serve area. With `type: "DEPARTMENT"`, the item is in a department of the market hall or the showroom, and `aisle` and `bin` are `null`. With `type: "CONTACT_STAFF"`, IKEA names no place and the shopper asks the staff, so `area`, `aisle` and `bin` are `null`. `area` is the department name, or the division name when there is no department. `division` is IKEA's code for the part of the store: `SELF_SERVE`, `MARKET_HALL`, `SHOWROOM`, `WAREHOUSE` or `OTHER` were seen in December 2026.
 
 Both keys are `[]` when IKEA sends nothing, on error rows, and on `inRange: false` rows.
 

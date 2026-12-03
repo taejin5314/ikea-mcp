@@ -92,8 +92,8 @@ interface StockName {
 }
 
 interface StockSalesLocation {
-  type: string; // "AISLE_AND_BIN" or "DEPARTMENT" observed
-  division: string; // "SELF_SERVE" or "SHOWROOM" observed
+  type: string; // "AISLE_AND_BIN", "DEPARTMENT" or "CONTACT_STAFF" observed
+  division: string; // "SELF_SERVE", "MARKET_HALL", "SHOWROOM", "WAREHOUSE" or "OTHER" observed
   divisionNames?: StockName[];
   department?: { names: StockName[] }; // with type DEPARTMENT
   aisleAndBin?: { aisle: string; bin: string }; // with type AISLE_AND_BIN
