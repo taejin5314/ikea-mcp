@@ -4,10 +4,10 @@
   "model": "claude-sonnet-5-5",
   "server": {
     "name": "ikea-mcp",
-    "version": "1.11.0"
+    "version": "1.12.0"
   },
-  "durationMs": 8627,
-  "prompt": "Which IKEA store near Toronto has the white BILLY bookcase in stock?",
+  "durationMs": 8553,
+  "prompt": "Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?",
   "calls": [
     {
       "tool": "search_products",
@@ -16,7 +16,7 @@
         "countryCode": "CA"
       },
       "result": {
-        "total": 29,
+        "total": 78,
         "items": [
           {
             "itemNo": "20522046",
@@ -27,9 +27,11 @@
               "currencyCode": "CAD"
             },
             "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-20522046/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg",
+            "designText": "white",
+            "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")",
             "ratingValue": 4.5,
-            "ratingCount": 2152
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
           },
           {
             "itemNo": "50522040",
@@ -40,9 +42,11 @@
               "currencyCode": "CAD"
             },
             "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-50522040/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg",
+            "designText": "white",
+            "measureText": "40x28x202 cm (15 3/4x11x79 1/2 \")",
             "ratingValue": 4.7,
-            "ratingCount": 1711
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
           },
           {
             "itemNo": "90522043",
@@ -53,9 +57,11 @@
               "currencyCode": "CAD"
             },
             "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-90522043/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg",
+            "designText": "white",
+            "measureText": "80x28x106 cm (31 1/2x11x41 3/4 \")",
             "ratingValue": 4.5,
-            "ratingCount": 1057
+            "ratingCount": 1057,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
           },
           {
             "itemNo": "10522037",
@@ -66,9 +72,11 @@
               "currencyCode": "CAD"
             },
             "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-10522037/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg",
+            "designText": "white",
+            "measureText": "40x28x106 cm (15 3/4x11x41 3/4 \")",
             "ratingValue": 4.6,
-            "ratingCount": 734
+            "ratingCount": 734,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg"
           },
           {
             "itemNo": "49581511",
@@ -79,9 +87,56 @@
               "currencyCode": "CAD"
             },
             "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-combination-crn-solution-white-s49581511/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-combination-crn-solution-white__1590381_pe1039019_s5.jpg",
+            "designText": "white",
+            "measureText": "95/95x28x202 cm (37 3/8/37 3/8x11x79 1/2 \")",
             "ratingValue": 4.1,
-            "ratingCount": 94
+            "ratingCount": 94,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-combination-crn-solution-white__1590381_pe1039019_s5.jpg"
+          },
+          {
+            "itemNo": "20323805",
+            "name": "BILLY",
+            "typeName": "Bookcase with glass doors",
+            "salesPrice": {
+              "amount": 199,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-glass-doors-dark-blue-20323805/",
+            "designText": "dark blue",
+            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
+            "ratingValue": 4.7,
+            "ratingCount": 345,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-glass-doors-dark-blue__1602126_pe1043218_s5.jpg"
+          },
+          {
+            "itemNo": "39581494",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bookcase with doors",
+            "salesPrice": {
+              "amount": 150,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-oxberg-bookcase-with-doors-white-s39581494/",
+            "designText": "white",
+            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
+            "ratingValue": 4.6,
+            "ratingCount": 272,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-oxberg-bookcase-with-doors-white__1602141_pe1043233_s5.jpg"
+          },
+          {
+            "itemNo": "99581486",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bookcase with panel/glass doors",
+            "salesPrice": {
+              "amount": 210,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-oxberg-bookcase-with-panel-glass-doors-white-s99581486/",
+            "designText": "white",
+            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
+            "ratingValue": 4.7,
+            "ratingCount": 393,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-oxberg-bookcase-with-panel-glass-doors-white__1602140_pe1043232_s5.jpg"
           },
           {
             "itemNo": "59638673",
@@ -92,48 +147,11 @@
               "currencyCode": "CAD"
             },
             "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-height-extension-unit-white-s59638673/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-height-extension-unit-white__1602153_pe1043245_s5.jpg",
+            "designText": "white",
+            "measureText": "80x28x237 cm (31 1/2x11x93 1/4 \")",
             "ratingValue": 4.6,
-            "ratingCount": 224
-          },
-          {
-            "itemNo": "89581509",
-            "name": "BILLY",
-            "typeName": "Bookcase",
-            "salesPrice": {
-              "amount": 100,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-s89581509/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590296_pe1038935_s5.jpg",
-            "ratingValue": 4.7,
-            "ratingCount": 206
-          },
-          {
-            "itemNo": "29483535",
-            "name": "BILLY",
-            "typeName": "Bookcase comb with extension units",
-            "salesPrice": {
-              "amount": 385,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-comb-with-extension-units-brown-walnut-effect-s29483535/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-comb-with-extension-units-brown-walnut-effect__1590347_pe1038985_s5.jpg",
-            "ratingValue": 4.6,
-            "ratingCount": 121
-          },
-          {
-            "itemNo": "19483550",
-            "name": "BILLY",
-            "typeName": "Bookcase corner comb w ext units",
-            "salesPrice": {
-              "amount": 395,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect-s19483550/",
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect__1590384_pe1039022_s5.jpg",
-            "ratingValue": 4.7,
-            "ratingCount": 49
+            "ratingCount": 224,
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-height-extension-unit-white__1602153_pe1043245_s5.jpg"
           }
         ]
       }
@@ -143,8 +161,7 @@
       "args": {
         "latitude": 43.65,
         "longitude": -79.38,
-        "countryCode": "CA",
-        "maxResults": 5
+        "countryCode": "CA"
       },
       "result": {
         "stores": [
@@ -182,71 +199,99 @@
       }
     },
     {
-      "tool": "compare_store_stock",
+      "tool": "find_best_store_for_item",
       "args": {
         "itemNo": "20522046",
-        "storeIds": [
-          "659",
-          "256",
-          "149",
-          "372",
-          "040"
-        ],
-        "sortBy": "quantity"
+        "near": {
+          "latitude": 43.65,
+          "longitude": -79.38
+        },
+        "nearestStores": 5,
+        "maxResults": 5
       },
       "result": [
-        {
-          "storeId": "040",
-          "storeLabel": "040 (Burlington, ON, CA)",
-          "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 71,
-          "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "errors": []
-        },
         {
           "storeId": "256",
           "storeLabel": "256 (Etobicoke, ON, CA)",
           "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 65,
+          "quantity": 63,
           "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "errors": []
-        },
-        {
-          "storeId": "372",
-          "storeLabel": "372 (Vaughan, ON, CA)",
-          "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 34,
-          "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "errors": []
+          "distanceKm": 12.9
         },
         {
           "storeId": "149",
           "storeLabel": "149 (North York, ON, CA)",
           "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 28,
+          "quantity": 27,
           "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "errors": []
+          "distanceKm": 13.1
         },
         {
-          "storeId": "659",
-          "storeLabel": "659 (Toronto Downtown, ON, CA)",
-          "availableForCashCarry": false,
-          "inRange": false,
-          "quantity": null,
-          "messageType": null,
-          "eligibleForStockNotification": false,
-          "errors": []
+          "storeId": "372",
+          "storeLabel": "372 (Vaughan, ON, CA)",
+          "availableForCashCarry": true,
+          "quantity": 33,
+          "messageType": "HIGH_IN_STOCK",
+          "distanceKm": 19.5
+        },
+        {
+          "storeId": "040",
+          "storeLabel": "040 (Burlington, ON, CA)",
+          "availableForCashCarry": true,
+          "quantity": 66,
+          "messageType": "HIGH_IN_STOCK",
+          "distanceKm": 51
         }
       ]
+    },
+    {
+      "tool": "check_store_stock",
+      "args": {
+        "itemNo": "20522046",
+        "storeId": "256",
+        "countryCode": "CA"
+      },
+      "result": {
+        "storeId": "256",
+        "storeLabel": "256 (Etobicoke, ON, CA)",
+        "availableForCashCarry": true,
+        "inRange": true,
+        "quantity": 63,
+        "messageType": "HIGH_IN_STOCK",
+        "eligibleForStockNotification": false,
+        "restocks": [],
+        "salesLocations": [
+          {
+            "type": "AISLE_AND_BIN",
+            "division": "SELF_SERVE",
+            "area": "Self serve furniture area",
+            "aisle": "38",
+            "bin": "00"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "tool": "check_store_stock",
+      "args": {
+        "itemNo": "20522046",
+        "storeId": "659",
+        "countryCode": "CA"
+      },
+      "result": {
+        "storeId": "659",
+        "storeLabel": "659 (Toronto Downtown, ON, CA)",
+        "availableForCashCarry": false,
+        "inRange": false,
+        "quantity": null,
+        "messageType": null,
+        "eligibleForStockNotification": false,
+        "restocks": [],
+        "salesLocations": [],
+        "errors": []
+      }
     }
   ],
-  "answer": "The white BILLY bookcase (item 20522046, CA$90) is in stock at four stores near Toronto:\n\n- **Etobicoke** (12.9 km): 65 in stock\n- **North York** (13.1 km): 28 in stock\n- **Vaughan** (19.5 km): 34 in stock\n- **Burlington** (51 km): 71 in stock\n\nThe Toronto Downtown store doesn't carry it for cash-and-carry. Etobicoke and North York are the closest options.\n\nSeveral white BILLY sizes are listed, from CA$50 to CA$100. I checked the first search result, so tell me if you want a different size."
+  "answer": "**Best bet: IKEA Etobicoke**, about 13 km from downtown. It has 63 of the white BILLY bookcase (80x28x202 cm, item 20522046, C$90) in stock.\n\n- **Where to find it:** Self-serve furniture area, **aisle 38, bin 00**.\n- **Other stores with stock:** North York has 27, Vaughan 33 and Burlington 66.\n- **Downtown Toronto:** the small downtown store doesn't carry it for cash-and-carry.\n- **Other sizes:** I checked only the standard 80 cm wide, 202 cm tall model. For the 40 cm, 106 cm or other white BILLY variants, I can check those too.\n\nStock counts change during the day, so confirm on the IKEA site before you drive out."
 }
