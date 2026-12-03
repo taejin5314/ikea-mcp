@@ -38,21 +38,25 @@ The [South Korea pull request](https://github.com/taejin5314/ikea-mcp/pull/22) i
 
 1. `src/data/countries.ts`: add the country code and its default search language, the country's own language. The
    input schemas and the tool descriptions are built from this file.
-2. `scripts/feeds.mjs`: add the locale path of that country's ikea.com site to `FEEDS`, for example `KR: "kr/ko"`.
+2. `scripts/feeds.mjs`: add the locale path of that country's ikea.com site to `FEEDS`, for example `KR: "kr/ko"`. The
+   store list at that path gives the labels, so pick a site whose store names use the Latin alphabet: Japan's
+   `jp/ja` list names stores in Japanese, so `FEEDS` has `JP: "jp/en"` while the default search language stays `ja`.
 3. `npm run build`, then `node scripts/audit-catalog.mjs --probe`. It prints a record for each store, with the label
    taken from IKEA's store name ("IKEA Seoul - Goyang" is name `Goyang`, city `Seoul`), and what the stock API
    answered there. Paste the records of the stores that answer into `src/data/stores.ts` under a heading for the
-   country, in store-ID order, and note the probe in the comment at the top of the file.
+   country, in store-ID order, and note the probe in the comment at the top of the file. For a store that answers no
+   quantity, paste the `EXCLUDED` line the probe prints into `scripts/audit-catalog.mjs`.
 4. `node scripts/update-store-coordinates.mjs`.
-5. Tests: the country's store IDs, a label, its default language and its box in the coordinate test, and the store
-   totals in the `list_stores` test with no filter, which are fixed numbers on purpose so that a deleted record fails.
+5. Tests: the country's store count and one or two labels, its default language and its box in the coordinate test,
+   and the store totals in the `list_stores` test with no filter, which are fixed numbers on purpose so that a deleted
+   record fails. Do not list every store ID.
    The tests for the schema enums, the tool descriptions and the catalog partition already cover every country.
 6. `smoke.mjs`: a row in the `COUNTRIES` table, with the locale path from `FEEDS`, an item found by searching that
    country, and what a store there answers for the US item `20522046` (`foreign`). If the country sells that item, the
-   row needs a foreign item of its own.
-7. README: the Supported countries table and the language sentence under it, the `countryCode` and `langCode` cells,
-   the store total wherever it appears (search for the old number), Store IDs, Item numbers if the stock API answers
-   a foreign item differently, and an example from a real call.
+   row names a foreign item of its own in `foreignItem` (France, Italy and Spain use `00263850`).
+7. README: a row in the Supported countries table, the store total wherever it appears (search for the old number),
+   Item numbers if the stock API answers a foreign item in a way it does not list yet, and, if you want, an example
+   from a real call. Nothing else in the README lists countries; the tool reference points to the table.
 
 Item numbers are per market. Use an item found by searching with the new country's code, not a US one.
 

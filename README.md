@@ -17,7 +17,8 @@ Read-only, no account or API key needed, runs with one `npx` command.
 > **This page describes ikea-mcp 2.0.0, which is not on npm yet.** `npx -y ikea-mcp` installs 1.13.0. There,
 > `find_best_store_for_item` and `find_best_store_for_cart` return a plain array of stores, and a call with no
 > `storeIds`, `near` or `countryCode` searches every store. The page for 1.13.0 is the
-> [README at v1.13.0](https://github.com/taejin5314/ikea-mcp/blob/v1.13.0/README.md).
+> [README at v1.13.0](https://github.com/taejin5314/ikea-mcp/blob/v1.13.0/README.md). 1.13.0 has seven countries (US, CA,
+> NO, KR, GB, IE, AU); the other ten under [Supported countries](#supported-countries) arrive with 2.0.0.
 
 <img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_nearby_stores, find_best_store_for_item and check_store_stock twice. It answers that the Etobicoke store has 63 in aisle 38, bin 00, and names three other stores that have it." width="860">
 
@@ -315,7 +316,7 @@ instead of missing without a word.
 ## Limitations
 
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
-- Only the countries under [Supported countries](#supported-countries), with 129 stores in all: every store and
+- Only the countries under [Supported countries](#supported-countries), with 341 stores in all: every store and
   small-format store IKEA lists as selling cash-and-carry in those countries.
   Plan-and-order points are excluded because they carry no stock.
 - The ranking tools search one place per call: `near`, `countryCode` or `storeIds`. Item numbers differ by country,
@@ -340,8 +341,8 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 | param | type | default | required |
 |---|---|---|---|
 | `query` | string (at least 1 character) | — | yes |
-| `countryCode` | string (2 letters) | `"US"` | no |
-| `langCode` | string (2 letters) | country default: `"en"` for US/CA/GB/IE/AU, `"no"` for NO, `"ko"` for KR | no |
+| `countryCode` | string (2 letters): a code under [Supported countries](#supported-countries) | `"US"` | no |
+| `langCode` | string (2 letters) | the country's language under [Supported countries](#supported-countries) | no |
 | `size` | integer (1 to 50) | `10` | no |
 
 **Output** for `{ "query": "BILLY bookcase", "size": 1 }`
@@ -377,8 +378,8 @@ Get details for a single IKEA product by item number.
 | param | type | default | required |
 |---|---|---|---|
 | `itemNo` | string | — | yes |
-| `countryCode` | string (2 letters) | `"US"` | no |
-| `langCode` | string (2 letters) | country default: `"en"` for US/CA/GB/IE/AU, `"no"` for NO, `"ko"` for KR | no |
+| `countryCode` | string (2 letters): a code under [Supported countries](#supported-countries) | `"US"` | no |
+| `langCode` | string (2 letters) | the country's language under [Supported countries](#supported-countries) | no |
 
 **Output** for `{ "itemNo": "20522046" }`
 ```json
@@ -407,9 +408,9 @@ List the stores in the catalog, with their IDs and labels.
 **Input**
 | param | type | default | required |
 |---|---|---|---|
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | no |
+| `countryCode` | a code under [Supported countries](#supported-countries) | — | no |
 
-Without `countryCode`, the tool lists all 129 stores.
+Without `countryCode`, the tool lists all 341 stores.
 
 **Output** for `{ "countryCode": "NO" }`, shortened to two of the eight stores
 ```json
@@ -433,7 +434,7 @@ to IKEA. See [Finding stores by place](#finding-stores-by-place).
 |---|---|---|---|
 | `latitude` | number (-90 to 90) | — | yes |
 | `longitude` | number (-180 to 180) | — | yes |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | no |
+| `countryCode` | a code under [Supported countries](#supported-countries) | — | no |
 | `maxResults` | integer (1 to 20) | `5` | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
@@ -459,7 +460,7 @@ Check stock at a single IKEA store.
 |---|---|---|---|
 | `itemNo` | string | — | yes |
 | `storeId` | string | — | yes |
-| `countryCode` | string (2 letters) | `"US"` | no |
+| `countryCode` | string (2 letters): a code under [Supported countries](#supported-countries) | `"US"` | no |
 
 `countryCode` is accepted and has no effect on the stock lookup. The store ID decides the market. On 3 December 2026,
 item `20522046` at store `256` returned the same row with `countryCode` `"US"`, `"CA"` and left out.
@@ -505,7 +506,7 @@ When the store does not stock the item, as for `{ "itemNo": "89268919", "storeId
 }
 ```
 
-`inRange: false` with an empty `errors` array means the item is not sold at that store or in that country's market (for example a US item number checked against a Norwegian store). In South Korea and Australia the stock API answers such an item with a 404 error, `"meaning": "item not stocked at this store"`, instead. Search with the matching `countryCode` to get a local item number.
+`inRange: false` with an empty `errors` array means the item is not sold at that store or in that country's market (for example a US item number checked against a Norwegian store). Some markets answer such an item with a 404 error, `"meaning": "item not stocked at this store"`, instead; [Item numbers](#item-numbers) says which. Search with the matching `countryCode` to get a local item number.
 
 `restocks` lists the deliveries IKEA plans for the item at this store. Each entry has `earliestDate`, `latestDate`, `quantity` and `reliability`, as IKEA sends them. IKEA usually sends none for an item in stock. A date can be in the past and a quantity can be 0, so treat the list as IKEA's plan, not a promise.
 
@@ -524,7 +525,7 @@ Compare stock for one item across multiple stores. Provide explicit `storeIds`, 
 |---|---|---|---|
 | `itemNo` | string | — | yes |
 | `storeIds` | string[] (2 to 10) | — | one of `storeIds`/`countryCode` |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | one of `storeIds`/`countryCode` |
+| `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`/`countryCode` |
 | `sortBy` | `"quantity"` \| `"storeId"` | — | no |
 
 `storeIds` takes precedence. If both are given, `countryCode` has no effect, because each stock lookup goes to one
@@ -608,7 +609,7 @@ Find the stores that have an item in stock. The tool asks each store in parallel
 | `itemNo` | string | — | yes |
 | `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
 | `maxResults` | integer (1 to 50) | `3` | no |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | one of `storeIds`, `near`, `countryCode` |
+| `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`, `near`, `countryCode` |
 | `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
 | `nearestStores` | integer (1 to 20) | `5` | no |
 | `minQuantity` | integer (≥ 1) | — | no |
@@ -718,7 +719,7 @@ Find the best store to buy several items in one trip. Ranks stores by how many c
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
 | `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | one of `storeIds`, `near`, `countryCode` |
+| `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`, `near`, `countryCode` |
 | `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
 | `nearestStores` | integer (1 to 20) | `5` | no |
 | `maxDistanceKm` | number (> 0) | — | no |
@@ -865,6 +866,40 @@ Korean store, and Daejeon's row has `inRange: false`.
 Results from real calls on 3 December 2026; step 2 is from the 2.0.0 code. The two closest stores have few; Wembley, 10 km out, has
 149. Ireland and Australia work the same way with `"countryCode": "IE"` or `"AU"`.
 
+### 8. Germany: the BILLY near Berlin
+
+```
+1. search_products            { "query": "billy", "countryCode": "DE", "size": 2 }
+   → "BILLY" Bücherregal, braun Nussbaumnachbildung, 80x28x202 cm, 59.99 EUR, itemNo 50508652; langCode defaults to "de"
+
+2. find_best_store_for_item   { "itemNo": "50508652", "near": { "latitude": 52.52, "longitude": 13.405 }, "nearestStores": 5, "maxResults": 3 }
+   → 421 (Tempelhof, Berlin, DE) 6.2 km, 35 in stock
+     324 (Lichtenberg, Berlin, DE) 7.6 km, 18 in stock
+     394 (Spandau, Berlin, DE) 12.9 km, 16 in stock
+     searched 5; leftOut: none
+```
+
+Results from real calls to the 2.0.0 code on 3 December 2026. The first German result is the walnut-effect BILLY, so
+names and colors come back in German. The other European countries work the same way, each in its own language.
+
+### 9. Japan: the white BILLY near Tokyo
+
+```
+1. search_products            { "query": "billy", "countryCode": "JP", "size": 2 }
+   → "BILLY ビリー" 本棚, ホワイト, 80x28x202 cm, 8999 JPY, itemNo 00522047; langCode defaults to "ja",
+     and { "langCode": "en" } gives the same bookcase as "BILLY" Bookcase, white, 8999 JPY
+
+2. find_best_store_for_item   { "itemNo": "00522047", "near": { "latitude": 35.6762, "longitude": 139.6503 }, "nearestStores": 5, "maxResults": 3 }
+   → 448 (Kohoku, Tokyo, JP) 17.9 km, 29 in stock
+     359 (Tachikawa, Tokyo, JP) 21.8 km, 47 in stock
+     887 (Shin Misato, Tokyo, JP) 28.2 km, 33 in stock
+     searched 5; leftOut: 1324 (Lalaport, Toyosu, JP) 13.1 km, not_sold_here;
+              1176 (Bay Quarter, Yokohama, JP) 23.4 km, not_sold_here
+```
+
+Results from real calls to the 2.0.0 code on 3 December 2026. The two closest stores are small and do not sell the
+bookcase, so they are left out as `not_sold_here`.
+
 ---
 
 ## Build and test
@@ -963,7 +998,7 @@ The `Accept: application/json, text/event-stream` header is required by the MCP 
 
 ## Store IDs
 
-Store metadata (ID → city label) lives in `src/data/stores.ts`. 61 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 8 Norway stores, 7 of them confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API, and the small store `1352` (Østfoldhallene, Østfold, NO) from IKEA's Norwegian store list, probed with `node scripts/audit-catalog.mjs --probe`. 6 South Korea, 26 United Kingdom, 2 Ireland and 10 Australia stores from IKEA's store lists for those countries, each probed with `node scripts/audit-catalog.mjs --probe`.
+Store metadata (ID → label) lives in `src/data/stores.ts`. Every store is in IKEA's public store list for its country, and each one answered the stock API when it was added. Most were added with `node scripts/audit-catalog.mjs --probe`; the first US, Canada and Norway stores were checked by hand against their `ikea.com/<country>/<lang>/stores/` pages.
 
 Confirmed compatible `storeId` formats:
 - Standard 3-digit: `"399"` (Burbank, CA, US), `"921"` (Brooklyn, NY, US), `"216"` (Calgary, AB, CA)
@@ -972,7 +1007,7 @@ Confirmed compatible `storeId` formats:
 
 Norwegian IDs use the same 3-digit formats, e.g. `"095"` (Furuset, Oslo, NO) and the leading-zero `"007"` (Sørlandet, Kristiansand, NO).
 
-Outside the US and Canada, a label follows IKEA's own store name: "IKEA Seoul - Goyang" is `"522"` (Goyang, Seoul, KR), the small store "IKEA Daejeon - Hyundai Premium" is `"1358"` (Hyundai Premium, Daejeon, KR), and "IKEA Belfast", a name with no " - ", is `"113"` (Belfast, GB).
+Outside the US and Canada, a label follows IKEA's own store name: "IKEA Seoul - Goyang" is `"522"` (Goyang, Seoul, KR), the small store "IKEA Daejeon - Hyundai Premium" is `"1358"` (Hyundai Premium, Daejeon, KR), and "IKEA Belfast", a name with no " - ", is `"113"` (Belfast, GB). Japan's labels come from IKEA's English store list, so "IKEA Tokyo - Bay" is `"447"` (Bay, Tokyo, JP).
 
 An invalid or unsupported `storeId` returns a 405 error in the `errors` array.
 
@@ -989,23 +1024,38 @@ An invalid or unsupported `storeId` returns a 405 error in the `errors` array.
 
 6- and 7-digit inputs are left-padded to 8 digits. 8- and 9-digit inputs are kept as-is. Values outside 6–9 digits after stripping are rejected.
 
-Item numbers are per market. An item found with `countryCode: "US"` may not exist in the Norwegian range; stock tools then return `inRange: false` (in South Korea and Australia, a 404 "item not stocked at this store" error). Search with the country you intend to shop in.
+Item numbers are per market, so search with the country you intend to shop in. Some numbers are shared: the white BILLY `20522046` is sold in the US, France, Italy and Spain.
+
+When a store's market does not sell an item, the stock tools answer in one of two ways (measured on 3 December 2026):
+
+- `inRange: false`, in the European countries, for an item from the US or from another European market.
+- A 404 "item not stocked at this store" error: in South Korea and Australia for a US item, in Japan for every foreign item tried (US, European, Korean and Australian), and in the European countries for a Korean, Japanese or Australian item.
 
 ## Supported countries
 
-| Country | Code | Store count |
-|---|---|---|
-| United States | `US` | 61 |
-| Canada | `CA` | 16 |
-| Norway | `NO` | 8 |
-| South Korea | `KR` | 6 |
-| United Kingdom | `GB` | 26 |
-| Ireland | `IE` | 2 |
-| Australia | `AU` | 10 |
+| Country | Code | Stores | Default search language |
+|---|---|---|---|
+| United States | `US` | 61 | English (`en`) |
+| Canada | `CA` | 16 | English (`en`) |
+| Norway | `NO` | 8 | Norwegian (`no`) |
+| South Korea | `KR` | 6 | Korean (`ko`) |
+| United Kingdom | `GB` | 26 | English (`en`) |
+| Ireland | `IE` | 2 | English (`en`) |
+| Australia | `AU` | 10 | English (`en`) |
+| Germany | `DE` | 55 | German (`de`) |
+| France | `FR` | 38 | French (`fr`) |
+| Italy | `IT` | 25 | Italian (`it`) |
+| Sweden | `SE` | 22 | Swedish (`sv`) |
+| Spain | `ES` | 22 | Spanish (`es`) |
+| Netherlands | `NL` | 13 | Dutch (`nl`) |
+| Poland | `PL` | 13 | Polish (`pl`) |
+| Denmark | `DK` | 6 | Danish (`da`) |
+| Finland | `FI` | 6 | Finnish (`fi`) |
+| Japan | `JP` | 12 | Japanese (`ja`) |
+| **All** | | **341** | |
 
-Searches default to the country's language: Norwegian (`no`) in Norway, Korean (`ko`) in South Korea and English
-(`en`) in the others. Pass `"langCode": "en"` in Norway or South Korea for English product names; the prices and
-item numbers stay the same.
+A search uses the country's default language unless you pass `langCode`. Pass `"langCode": "en"` for English product
+names where the country's IKEA site has them (Norway, South Korea and Japan do); the prices and item numbers stay the same.
 
 Use `list_stores` to get the current catalog. Every store in it answered the stock API when it was added, and a weekly job checks the catalog against IKEA's store lists. To add a store or a country, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
