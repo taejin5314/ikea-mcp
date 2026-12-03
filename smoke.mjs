@@ -235,14 +235,25 @@ try {
   }
 
   // ── Countries outside North America ─────────────────────────────────────────
-  // One row per country: a search in its language and currency, a stock check at one of its stores, a US-only item
+  // One row per country: a search in its language and currency, a stock check at one of its stores, a foreign item
   // there (no quantity, and what that market's stock API answers for it), a country-wide comparison and its store list.
+  // The foreign item is the US item 20522046 unless the market sells it; then the row names one in foreignItem.
   const COUNTRIES = [
     { code: "NO", locale: "no/no", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 8, foreign: { inRange: false, errors: "" } },
     { code: "KR", locale: "kr/ko", query: "billy", itemNo: "00522047", storeId: "522", currency: "KRW", stores: 6, foreign: { inRange: null, errors: "404" } },
     { code: "GB", locale: "gb/en", query: "billy", itemNo: "00263850", storeId: "113", currency: "GBP", stores: 26, foreign: { inRange: false, errors: "" } },
     { code: "IE", locale: "ie/en", query: "billy", itemNo: "00263850", storeId: "038", currency: "EUR", stores: 2, foreign: { inRange: false, errors: "" } },
     { code: "AU", locale: "au/en", query: "billy", itemNo: "10616564", storeId: "557", currency: "AUD", stores: 10, foreign: { inRange: null, errors: "404" } },
+    { code: "DE", locale: "de/de", query: "billy", itemNo: "50508652", storeId: "324", currency: "EUR", stores: 55, foreign: { inRange: false, errors: "" } },
+    { code: "FR", locale: "fr/fr", query: "billy", itemNo: "20522046", storeId: "131", currency: "EUR", stores: 38, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "IT", locale: "it/it", query: "billy", itemNo: "20522046", storeId: "234", currency: "EUR", stores: 25, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "SE", locale: "se/sv", query: "billy", itemNo: "00263850", storeId: "012", currency: "SEK", stores: 22, foreign: { inRange: false, errors: "" } },
+    { code: "ES", locale: "es/es", query: "billy", itemNo: "20522046", storeId: "498", currency: "EUR", stores: 22, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "NL", locale: "nl/nl", query: "billy", itemNo: "00263850", storeId: "088", currency: "EUR", stores: 13, foreign: { inRange: false, errors: "" } },
+    { code: "PL", locale: "pl/pl", query: "billy", itemNo: "00263850", storeId: "307", currency: "PLN", stores: 13, foreign: { inRange: false, errors: "" } },
+    { code: "DK", locale: "dk/da", query: "billy", itemNo: "00263850", storeId: "094", currency: "DKK", stores: 6, foreign: { inRange: false, errors: "" } },
+    { code: "FI", locale: "fi/fi", query: "billy", itemNo: "00263850", storeId: "202", currency: "EUR", stores: 6, foreign: { inRange: false, errors: "" } },
+    { code: "JP", locale: "jp/ja", query: "billy", itemNo: "00522047", storeId: "447", currency: "JPY", stores: 12, foreign: { inRange: null, errors: "404" } },
   ];
   let rpcId = 100;
   async function call(name, args, timeout = 10000) {
@@ -270,7 +281,7 @@ try {
       console.log(`check_store_stock[${c.storeId}/${c.code}] ${ok ? "OK" : "MISMATCH"} — label: ${d.storeLabel} qty: ${d.quantity} inRange: ${d.inRange} status: ${d.messageType}`);
     }
 
-    const nr = await call("check_store_stock", { itemNo: "20522046", storeId: c.storeId });
+    const nr = await call("check_store_stock", { itemNo: c.foreignItem ?? "20522046", storeId: c.storeId });
     if (nr.error) {
       console.log(`check_store_stock[${c.storeId}/not-in-range] FAIL:`, JSON.stringify(nr.error));
     } else {

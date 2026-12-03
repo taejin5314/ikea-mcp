@@ -37,6 +37,18 @@ export class UpstreamShapeError extends Error {
   }
 }
 
+/** The search API has no site for this country and language: the caller passed a code IKEA does not use. */
+export class NoSiteError extends Error {
+  constructor(countryCode: string, langCode: string) {
+    super(
+      `IKEA has no site for countryCode "${countryCode}" and langCode "${langCode}". ` +
+        `Use the code of an IKEA market and a language of that site` +
+        (countryCode === "UK" ? ` (the United Kingdom is "GB").` : ".")
+    );
+    this.name = "NoSiteError";
+  }
+}
+
 /**
  * Turns anything a tool handler threw into a tool result with isError set.
  * Invalid input names the field so the model can correct the call; anything else is reported as an upstream failure.
@@ -48,6 +60,8 @@ export function toToolError(toolName: string, err: unknown): ToolErrorResult {
     text = `Invalid input for ${toolName}: ${describeIssues(err)}. Fix the arguments and call the tool again.`;
   } else if (err instanceof UpstreamShapeError) {
     text = `${toolName} failed: ${err.message}. This server needs an update.`;
+  } else if (err instanceof NoSiteError) {
+    text = `${toolName} failed: ${err.message}`;
   } else if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
     text = `${toolName} failed: the IKEA API did not answer in time. Try again shortly.`;
   } else {

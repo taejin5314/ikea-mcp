@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { fetchJson } from "../utils/http.js";
-import { UpstreamShapeError } from "../utils/errors.js";
+import { NoSiteError, UpstreamShapeError } from "../utils/errors.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
 const STOCK_BASE = "https://api.ingka.ikea.com/cia/availabilities";
@@ -363,9 +363,10 @@ export async function searchProducts(
   const url =
     `${SEARCH_BASE}/${countryCode}/${langCode}/search-result-page` +
     `?q=${encodeURIComponent(query)}&size=${size}`;
-  return checkSearchResponse(await fetchJson<unknown>(url, {
-    "User-Agent": "Mozilla/5.0",
-  }));
+  const json = await fetchJson<unknown>(url, { "User-Agent": "Mozilla/5.0" }).catch((err: unknown) => {
+    throw (err as { status?: number }).status === 404 ? new NoSiteError(countryCode, langCode) : err;
+  });
+  return checkSearchResponse(json);
 }
 
 export async function getProductDetails(
