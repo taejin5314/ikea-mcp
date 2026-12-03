@@ -283,7 +283,8 @@ Captured with ikea-mcp 1.12.0 against the live API on 3 December 2026. The sampl
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
 - US, Canada, Norway and South Korea only: 61 US stores, 16 in Canada, 7 in Norway and 6 in South Korea, 90 in all,
   which is every store and small-format store IKEA lists as selling cash-and-carry in those countries.
-  Plan-and-order points are excluded because they carry no stock, and so is the Østfold small store in Norway, whose stock the API does not report.
+  Plan-and-order points are excluded because they carry no stock, and so is the Østfold small store in Norway,
+  whose stock the API does not report.
 - Cash-and-carry availability only: click-and-collect and home delivery are not exposed.
 - Read-only: no cart, order or account operations.
 - `search_products` returns at most `size` items, and `size` is at most 50. The tool drops the entries in IKEA's
