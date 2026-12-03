@@ -92,10 +92,49 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "371": { lat: 63.4286, lon: 10.4738 }, // IKEA Trondheim - Leangen
   "390": { lat: 60.8402, lon: 11.0575 }, // IKEA Hamar - Ringsaker
   "441": { lat: 60.4761, lon: 5.3320 }, // IKEA Bergen - Åsane
+  "1352": { lat: 59.2492, lon: 10.9930 }, // IKEA Østfold - Østfoldhallene
   "373": { lat: 37.4242, lon: 126.8832 }, // IKEA Seoul - Gwangmyeong
   "522": { lat: 37.6303, lon: 126.8632 }, // IKEA Seoul - Goyang
   "582": { lat: 37.2230, lon: 127.1159 }, // IKEA Seoul - Giheung
   "602": { lat: 35.1905, lon: 129.2101 }, // IKEA Busan - Dongbusan
   "726": { lat: 37.5669, lon: 127.1570 }, // IKEA Seoul - Gangdong
   "1358": { lat: 36.4232, lon: 127.3989 }, // IKEA Daejeon - Hyundai Premium
+  "113": { lat: 54.6215, lon: -5.8631 }, // IKEA Belfast
+  "125": { lat: 50.9037, lon: -1.4129 }, // IKEA Southampton
+  "140": { lat: 53.4178, lon: -2.6289 }, // IKEA Warrington
+  "141": { lat: 51.5537, lon: -0.2605 }, // IKEA London - Wembley
+  "142": { lat: 52.5697, lon: -2.0156 }, // IKEA Birmingham - Wednesbury
+  "143": { lat: 54.9585, lon: -1.6805 }, // IKEA Newcastle - Gateshead
+  "144": { lat: 51.3794, lon: -0.1240 }, // IKEA London - Croydon
+  "185": { lat: 52.0054, lon: -0.7289 }, // IKEA Milton Keynes
+  "186": { lat: 53.4907, lon: -2.1013 }, // IKEA Manchester
+  "261": { lat: 53.7448, lon: -1.6462 }, // IKEA Leeds
+  "262": { lat: 51.4799, lon: 0.2840 }, // IKEA Lakeside
+  "263": { lat: 53.0017, lon: -1.2851 }, // IKEA Nottingham
+  "264": { lat: 51.4734, lon: -2.5675 }, // IKEA Bristol
+  "265": { lat: 55.8795, lon: -3.1705 }, // IKEA Edinburgh - Straiton
+  "266": { lat: 55.8680, lon: -4.3572 }, // IKEA Glasgow - Braehead
+  "267": { lat: 51.4626, lon: -3.1886 }, // IKEA Cardiff
+  "461": { lat: 51.4424, lon: -1.0654 }, // IKEA Reading
+  "519": { lat: 53.4071, lon: -1.4108 }, // IKEA Sheffield
+  "548": { lat: 50.7068, lon: -3.4775 }, // IKEA Exeter
+  "567": { lat: 51.4897, lon: 0.0150 }, // IKEA Greenwich
+  "642": { lat: 51.4929, lon: -0.2283 }, // IKEA London - Hammersmith
+  "702": { lat: 51.5156, lon: -0.1411 }, // IKEA London - Oxford Street
+  "1010": { lat: 50.8221, lon: -0.1452 }, // IKEA Brighton - Churchill Sq
+  "1201": { lat: 51.7855, lon: 0.1113 }, // IKEA Harlow - Harlow Retail Park
+  "1202": { lat: 53.1974, lon: -2.9152 }, // IKEA Chester - Greyhound Retail Park
+  "1203": { lat: 52.6088, lon: 1.2899 }, // IKEA Norwich - Hall Road Retail Park
+  "038": { lat: 53.4073, lon: -6.2758 }, // IKEA Dublin - Ballymun
+  "1168": { lat: 53.2503, lon: -6.1857 }, // IKEA Dublin - The Park, Carrickmines
+  "006": { lat: -37.9275, lon: 145.1438 }, // IKEA Melbourne - Springvale
+  "377": { lat: -33.7206, lon: 150.8417 }, // IKEA Sydney - Marsden Park
+  "384": { lat: -37.8124, lon: 145.0110 }, // IKEA Melbourne - Richmond
+  "385": { lat: -33.8362, lon: 151.0838 }, // IKEA Sydney - Rhodes
+  "446": { lat: -33.9233, lon: 151.1659 }, // IKEA Tempe
+  "451": { lat: -35.2950, lon: 149.1866 }, // IKEA Canberra
+  "460": { lat: -27.2431, lon: 153.0150 }, // IKEA Brisbane, North Lakes
+  "556": { lat: -31.8965, lon: 115.8030 }, // IKEA Perth
+  "557": { lat: -34.9343, lon: 138.5380 }, // IKEA Adelaide
+  "919": { lat: -27.6366, lon: 153.1358 }, // IKEA Brisbane - Logan
 };

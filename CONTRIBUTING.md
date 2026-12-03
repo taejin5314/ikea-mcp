@@ -34,7 +34,7 @@ return and should not change by accident.
 
 ## Adding a country
 
-The South Korea pull request is the template.
+The [South Korea pull request](https://github.com/taejin5314/ikea-mcp/pull/22) is the template.
 
 1. `src/data/countries.ts`: add the country code and its default search language, the country's own language. The
    input schemas and the tool descriptions are built from this file.
@@ -44,10 +44,15 @@ The South Korea pull request is the template.
    answered there. Paste the records of the stores that answer into `src/data/stores.ts` under a heading for the
    country, in store-ID order, and note the probe in the comment at the top of the file.
 4. `node scripts/update-store-coordinates.mjs`.
-5. Tests: the country's store IDs, a label, its default language and its box in the coordinate test. The tests for
-   the schema enums, the tool descriptions and the catalog partition already cover every country.
-6. `smoke.mjs`: a row in the `COUNTRIES` table, with an item found by searching that country.
-7. README: the supported countries table, the limitations, the `countryCode` cells, the store totals and an example.
+5. Tests: the country's store IDs, a label, its default language and its box in the coordinate test, and the store
+   totals in the `list_stores` test with no filter, which are fixed numbers on purpose so that a deleted record fails.
+   The tests for the schema enums, the tool descriptions and the catalog partition already cover every country.
+6. `smoke.mjs`: a row in the `COUNTRIES` table, with the locale path from `FEEDS`, an item found by searching that
+   country, and what a store there answers for the US item `20522046` (`foreign`). If the country sells that item, the
+   row needs a foreign item of its own.
+7. README: the Supported countries table and the language sentence under it, the `countryCode` and `langCode` cells,
+   the store total wherever it appears (search for the old number), Store IDs, Item numbers if the stock API answers
+   a foreign item differently, and an example from a real call.
 
 Item numbers are per market. Use an item found by searching with the new country's code, not a US one.
 

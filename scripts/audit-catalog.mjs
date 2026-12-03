@@ -8,14 +8,18 @@
 import { FEEDS, catalogRecord, fetchFeed, readCatalog, recordLine } from "./feeds.mjs";
 
 /** Listed by IKEA as selling cash-and-carry, but left out on purpose. storeId → reason. */
-const EXCLUDED = {
-  "1352": "IKEA Østfold: the stock API reports no cash-and-carry range (probed 2026-11-11)",
-};
+const EXCLUDED = {};
 
 /** Searched in each country to find items to probe with: a bookcase, and two small items a small-format store sells. */
 const PROBE_QUERIES = ["BILLY", "FRAKTA", "POKAL"];
 
-const ikea = process.argv.includes("--probe") ? await import("../dist/services/ikea.js") : undefined;
+const ikea = process.argv.includes("--probe")
+  ? await import("../dist/services/ikea.js").catch((error) => {
+      if (error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
+      console.error("--probe uses the built server: run npm run build first.");
+      process.exit(1);
+    })
+  : undefined;
 const today = new Date().toISOString().slice(0, 10);
 
 /** The item number of the first search result for each probe query in one country. */

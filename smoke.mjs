@@ -198,8 +198,11 @@ try {
   // One row per country: a search in its language and currency, a stock check at one of its stores, a US-only item
   // there (no quantity, and what that market's stock API answers for it), a country-wide comparison and its store list.
   const COUNTRIES = [
-    { code: "NO", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 7, foreign: { inRange: false, errors: "" } },
-    { code: "KR", query: "billy", itemNo: "00522047", storeId: "522", currency: "KRW", stores: 6, foreign: { inRange: null, errors: "404" } },
+    { code: "NO", locale: "no/no", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 8, foreign: { inRange: false, errors: "" } },
+    { code: "KR", locale: "kr/ko", query: "billy", itemNo: "00522047", storeId: "522", currency: "KRW", stores: 6, foreign: { inRange: null, errors: "404" } },
+    { code: "GB", locale: "gb/en", query: "billy", itemNo: "00263850", storeId: "113", currency: "GBP", stores: 26, foreign: { inRange: false, errors: "" } },
+    { code: "IE", locale: "ie/en", query: "billy", itemNo: "00263850", storeId: "038", currency: "EUR", stores: 2, foreign: { inRange: false, errors: "" } },
+    { code: "AU", locale: "au/en", query: "billy", itemNo: "10616564", storeId: "557", currency: "AUD", stores: 10, foreign: { inRange: null, errors: "404" } },
   ];
   let rpcId = 100;
   async function call(name, args, timeout = 10000) {
@@ -214,7 +217,7 @@ try {
       console.log(`search_products[${c.code}] FAIL:`, JSON.stringify(sp.error));
     } else {
       const item = JSON.parse(sp.result.content[0].text).items?.[0];
-      const ok = item?.salesPrice?.currencyCode === c.currency && String(item?.pipUrl).includes(`/${c.code.toLowerCase()}/`);
+      const ok = item?.salesPrice?.currencyCode === c.currency && String(item?.pipUrl).includes(`/${c.locale}/`);
       console.log(`search_products[${c.code}] ${ok ? "OK" : "LOCALE_MISMATCH"} — name: ${item?.name} ${item?.typeName} price: ${item?.salesPrice?.amount} ${item?.salesPrice?.currencyCode}`);
     }
 
