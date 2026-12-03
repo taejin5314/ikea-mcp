@@ -20,11 +20,14 @@ import type { CountryCode } from "./countries.js";
 //   1213 Ski, 1214 Haugesund, 1215 Ålesund, 1216 Porsgrunn (plan & order points),
 //   1217 and 1218 (unknown, no ikea.com page found).
 // Plan-and-order points (for example 680 Arcadia) carry no stock and are left out.
+// KR stores added 2026-12-03 from IKEA's Korean store list with `node scripts/audit-catalog.mjs --probe`, one stock
+//   request per store for 00522047 (BILLY), 90161989 (FRAKTA) and 60623185 (POKAL): all six answered a quantity
+//   (1358, a small store, for FRAKTA and POKAL only).
 // TODO: 448, 612, 634, 652, 661, 663, 692, 693 — valid API IDs, city/country unknown.
 
 export interface StoreRecord {
   storeId: string;
-  /** Store name when it differs from the city (Norwegian stores). */
+  /** Store name when it differs from the city (outside US and CA: the part of IKEA's store name after " - "). */
   name?: string;
   city: string;
   /** State or province code (US, CA). */
@@ -123,6 +126,14 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "371", name: "Leangen", city: "Trondheim", countryCode: "NO" },
   { storeId: "390", name: "Ringsaker", city: "Hamar", countryCode: "NO" },
   { storeId: "441", name: "Åsane", city: "Bergen", countryCode: "NO" },
+  // ── South Korea ──────────────────────────────────────────────────────────────
+  // Labels follow IKEA's store name: "IKEA Seoul - Goyang" is name "Goyang", city "Seoul".
+  { storeId: "373", name: "Gwangmyeong", city: "Seoul", countryCode: "KR" },
+  { storeId: "522", name: "Goyang", city: "Seoul", countryCode: "KR" },
+  { storeId: "582", name: "Giheung", city: "Seoul", countryCode: "KR" },
+  { storeId: "602", name: "Dongbusan", city: "Busan", countryCode: "KR" },
+  { storeId: "726", name: "Gangdong", city: "Seoul", countryCode: "KR" },
+  { storeId: "1358", name: "Hyundai Premium", city: "Daejeon", countryCode: "KR" },
 ];
 
 /**
@@ -156,7 +167,7 @@ export function storeCountry(storeId: string): CountryCode | undefined {
   return BY_ID.get(storeId)?.countryCode;
 }
 
-/** All catalog store IDs in declaration order (US, CA, NO). */
+/** All catalog store IDs in declaration order (by country, in COUNTRY_CODES order). */
 export function allStoreIds(): string[] {
   return STORES.map((s) => s.storeId);
 }

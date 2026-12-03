@@ -7,9 +7,9 @@
 [![Live smoke](https://github.com/taejin5314/ikea-mcp/actions/workflows/live-smoke.yml/badge.svg)](https://github.com/taejin5314/ikea-mcp/actions/workflows/live-smoke.yml)
 
 ikea-mcp is an MCP server that lets an AI assistant search IKEA products and check live in-store stock in the US,
-Canada and Norway. Before a trip, you want to know which nearby store has an item, or every item on your list. With
-ikea-mcp, you ask your assistant once instead of checking store by store. It is for people who plan an IKEA trip with
-Claude or another MCP client, and for developers who want a small, tested MCP server to read or host.
+Canada, Norway and South Korea. Before a trip, you want to know which nearby store has an item, or every item on
+your list. With ikea-mcp, you ask your assistant once instead of checking store by store. It is for people who plan
+an IKEA trip with Claude or another MCP client, and for developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
@@ -22,7 +22,8 @@ result is cut to one line, as is a long call, and the real run took 8.6 seconds.
 
 Ask your assistant in plain language. ikea-mcp gives it these abilities:
 
-- Search IKEA products by keyword, with price, rating, color and size (`search_products`).
+- Search IKEA products by keyword, with price, rating, color and size, in each country's language and currency
+  (`search_products`).
 - Check the live stock of an item at one store (`check_store_stock`), or of several items at once
   (`check_multi_item_stock`).
 - Find the nearest stores that have an item (`find_best_store_for_item` with `near`, and `maxDistanceKm` to set a
@@ -280,9 +281,9 @@ Captured with ikea-mcp 1.12.0 against the live API on 3 December 2026. The sampl
 ## Limitations
 
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
-- US, Canada and Norway only: 61 US stores, 16 in Canada and 7 in Norway, which is every store and small-format
-  store IKEA lists as selling cash-and-carry in those countries. Plan-and-order points are excluded because they
-  carry no stock, and so is the Østfold small store in Norway, whose stock the API does not report.
+- US, Canada, Norway and South Korea only: 61 US stores, 16 in Canada, 7 in Norway and 6 in South Korea, 90 in all,
+  which is every store and small-format store IKEA lists as selling cash-and-carry in those countries.
+  Plan-and-order points are excluded because they carry no stock, and so is the Østfold small store in Norway, whose stock the API does not report.
 - Cash-and-carry availability only: click-and-collect and home delivery are not exposed.
 - Read-only: no cart, order or account operations.
 - `search_products` returns at most `size` items, and `size` is at most 50. The tool drops the entries in IKEA's
@@ -304,7 +305,7 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 |---|---|---|---|
 | `query` | string (at least 1 character) | — | yes |
 | `countryCode` | string (2 letters) | `"US"` | no |
-| `langCode` | string (2 letters) | country default: `"en"` for US/CA, `"no"` for NO | no |
+| `langCode` | string (2 letters) | country default: `"en"` for US/CA, `"no"` for NO, `"ko"` for KR | no |
 | `size` | integer (1 to 50) | `10` | no |
 
 **Output** for `{ "query": "BILLY bookcase", "size": 1 }`
@@ -341,7 +342,7 @@ Get details for a single IKEA product by item number.
 |---|---|---|---|
 | `itemNo` | string | — | yes |
 | `countryCode` | string (2 letters) | `"US"` | no |
-| `langCode` | string (2 letters) | country default: `"en"` for US/CA, `"no"` for NO | no |
+| `langCode` | string (2 letters) | country default: `"en"` for US/CA, `"no"` for NO, `"ko"` for KR | no |
 
 **Output** for `{ "itemNo": "20522046" }`
 ```json
@@ -370,9 +371,9 @@ List the stores in the catalog, with their IDs and labels.
 **Input**
 | param | type | default | required |
 |---|---|---|---|
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` | — | no |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` | — | no |
 
-Without `countryCode`, the tool lists all 84 stores.
+Without `countryCode`, the tool lists all 90 stores.
 
 **Output** for `{ "countryCode": "NO" }`, shortened to two of the seven stores
 ```json
@@ -396,7 +397,7 @@ to IKEA. See [Finding stores by place](#finding-stores-by-place).
 |---|---|---|---|
 | `latitude` | number (-90 to 90) | — | yes |
 | `longitude` | number (-180 to 180) | — | yes |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` | — | no |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` | — | no |
 | `maxResults` | integer (1 to 20) | `5` | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
@@ -468,7 +469,7 @@ When the store does not stock the item, as for `{ "itemNo": "89268919", "storeId
 }
 ```
 
-`inRange: false` with an empty `errors` array means the item is not sold at that store or in that country's market (for example a US item number checked against a Norwegian store). Search with the matching `countryCode` to get a local item number.
+`inRange: false` with an empty `errors` array means the item is not sold at that store or in that country's market (for example a US item number checked against a Norwegian store). In South Korea the stock API answers such an item with a 404 error, `"meaning": "item not stocked at this store"`, instead. Search with the matching `countryCode` to get a local item number.
 
 `restocks` lists the deliveries IKEA plans for the item at this store. Each entry has `earliestDate`, `latestDate`, `quantity` and `reliability`, as IKEA sends them. IKEA usually sends none for an item in stock. A date can be in the past and a quantity can be 0, so treat the list as IKEA's plan, not a promise.
 
@@ -487,7 +488,7 @@ Compare stock for one item across multiple stores. Provide explicit `storeIds`, 
 |---|---|---|---|
 | `itemNo` | string | — | yes |
 | `storeIds` | string[] (2 to 10) | — | one of `storeIds`/`countryCode` |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` | — | one of `storeIds`/`countryCode` |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` | — | one of `storeIds`/`countryCode` |
 | `sortBy` | `"quantity"` \| `"storeId"` | — | no |
 
 `storeIds` takes precedence. If both are given, `countryCode` has no effect, because each stock lookup goes to one
@@ -571,13 +572,13 @@ Find stores with the highest in-stock quantity for an item. Queries stores in pa
 | `itemNo` | string | — | yes |
 | `storeIds` | string[] | all known stores | no |
 | `maxResults` | integer (1 to 50) | `3` | no |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` | — | no |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` | — | no |
 | `near` | `{ latitude, longitude }` (numbers) | — | no |
 | `nearestStores` | integer (1 to 20) | `5` | no |
 | `minQuantity` | integer (≥ 1) | — | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
-`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 84 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place). `minQuantity` excludes stores with quantity below the threshold.
+`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 90 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place). `minQuantity` excludes stores with quantity below the threshold.
 
 **Output** for `{ "itemNo": "20522046", "storeIds": ["399", "039", "216", "149", "026"], "maxResults": 3 }`:
 ```json
@@ -608,7 +609,7 @@ Find stores with the highest in-stock quantity for an item. Queries stores in pa
 
 With `near`, each row also has `distanceKm`, as in [Finding stores by place](#finding-stores-by-place).
 
-Returns `[]` if no store has the item in stock. "All known stores" means the 84 US, Canada and Norway entries in `src/data/stores.ts`.
+Returns `[]` if no store has the item in stock. "All known stores" means the 90 entries in `src/data/stores.ts`.
 
 **Note on failures:** stores that return a store-level error (405 invalid store ID) are silently excluded from results rather than appearing as rows. Use `compare_store_stock` with the same `storeIds` to inspect per-store `errors` directly.
 
@@ -661,13 +662,13 @@ Find the best store to buy multiple items in one trip. Ranks stores by how many 
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
 | `storeIds` | string[] | — | no |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` | — | no |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` | — | no |
 | `near` | `{ latitude, longitude }` (numbers) | — | no |
 | `nearestStores` | integer (1 to 20) | `5` | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 | `maxResults` | integer (1 to 50) | `3` | no |
 
-`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 84 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place).
+`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 90 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place).
 
 **Output** for workflow 4 below, shortened to the first of three stores:
 ```json
@@ -733,7 +734,7 @@ Returns one entry per item in the same order — items not stocked appear with `
 }
 ```
 
-Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 84 known stores.
+Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 90 known stores.
 
 ### 4. Best store for a shopping list
 
@@ -764,6 +765,25 @@ Returns the top 3 Canada stores ranked by how many items they can fully supply. 
    → one row per Norwegian store, labelled like "095 (Furuset, Oslo, NO)"
 ```
 
+### 6. South Korea: the white BILLY near Seoul
+
+```
+1. search_products            { "query": "billy", "countryCode": "KR", "size": 1 }
+   → "BILLY 빌리" 책장, 화이트, 80x28x202 cm, 89900 KRW, itemNo 00522047; langCode defaults to "ko",
+     and { "langCode": "en" } gives "BILLY" Bookcase, white, at the same price
+
+2. find_best_store_for_item   { "itemNo": "00522047", "near": { "latitude": 37.57, "longitude": 126.98 }, "maxResults": 3 }
+   → 522 (Goyang, Seoul, KR) 12.3 km, 810 in stock
+     726 (Gangdong, Seoul, KR) 15.6 km, 19 in stock
+     373 (Gwangmyeong, Seoul, KR) 18.3 km, 1159 in stock
+
+3. check_store_stock          { "itemNo": "00522047", "storeId": "522" }
+   → 810, HIGH_IN_STOCK, salesLocations[0]: AISLE_AND_BIN, "Self serve furniture area", aisle "29", bin "00"
+```
+
+Results from a real call on 3 December 2026. `compare_store_stock` with `"countryCode": "KR"` gives one row per Korean
+store; the small store in Daejeon answers `inRange: false` for the bookcase, because it does not sell it.
+
 ---
 
 ## Build and test
@@ -776,7 +796,7 @@ npm test             # unit tests
 node smoke.mjs       # end-to-end stdio smoke test
 ```
 
-`smoke.mjs` (`npm run smoke`) drives the built server over stdio against the live IKEA API, including five Norway steps, and prints pass/fail lines to stdout; `smoke-http.mjs` does the same over HTTP.
+`smoke.mjs` (`npm run smoke`) drives the built server over stdio against the live IKEA API, including the same five steps for Norway and for South Korea from one table of countries, and prints pass/fail lines to stdout; `smoke-http.mjs` does the same over HTTP.
 
 ## Transports
 
@@ -862,7 +882,7 @@ The `Accept: application/json, text/event-stream` header is required by the MCP 
 
 ## Store IDs
 
-Store metadata (ID → city label) lives in `src/data/stores.ts`. 61 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 7 Norway stores confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API.
+Store metadata (ID → city label) lives in `src/data/stores.ts`. 61 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 7 Norway stores confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API. 6 South Korea stores from IKEA's Korean store list, each probed with `node scripts/audit-catalog.mjs --probe`.
 
 Confirmed compatible `storeId` formats:
 - Standard 3-digit: `"399"` (Burbank, CA, US), `"921"` (Brooklyn, NY, US), `"216"` (Calgary, AB, CA)
@@ -870,6 +890,8 @@ Confirmed compatible `storeId` formats:
 - 4-digit: `"1129"` (Syracuse, NY, US)
 
 Norwegian IDs use the same 3-digit formats, e.g. `"095"` (Furuset, Oslo, NO) and the leading-zero `"007"` (Sørlandet, Kristiansand, NO).
+
+Outside the US and Canada, a label follows IKEA's own store name: "IKEA Seoul - Goyang" is `"522"` (Goyang, Seoul, KR), and the small store "IKEA Daejeon - Hyundai Premium" is `"1358"` (Hyundai Premium, Daejeon, KR).
 
 An invalid or unsupported `storeId` returns a 405 error in the `errors` array.
 
@@ -886,7 +908,7 @@ An invalid or unsupported `storeId` returns a 405 error in the `errors` array.
 
 6- and 7-digit inputs are left-padded to 8 digits. 8- and 9-digit inputs are kept as-is. Values outside 6–9 digits after stripping are rejected.
 
-Item numbers are per market. An item found with `countryCode: "US"` may not exist in the Norwegian range; stock tools then return `inRange: false`. Search with the country you intend to shop in.
+Item numbers are per market. An item found with `countryCode: "US"` may not exist in the Norwegian range; stock tools then return `inRange: false` (in South Korea, a 404 "item not stocked at this store" error). Search with the country you intend to shop in.
 
 ## Supported countries
 
@@ -895,6 +917,10 @@ Item numbers are per market. An item found with `countryCode: "US"` may not exis
 | United States | `US` | 61 |
 | Canada | `CA` | 16 |
 | Norway | `NO` | 7 |
+| South Korea | `KR` | 6 |
+
+Searches default to the country's language: Norwegian (`no`) in Norway and Korean (`ko`) in South Korea. Pass
+`"langCode": "en"` for English product names; the prices and item numbers stay the same.
 
 Use `list_stores` to get the current catalog. Every store in it answered the stock API when it was added, and a weekly job checks the catalog against IKEA's store lists. To add a store or a country, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

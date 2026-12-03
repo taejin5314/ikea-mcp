@@ -194,60 +194,65 @@ try {
     console.log(`find_best_store_for_item[countryCode=CA] ${shapeOk2 ? "OK" : "SHAPE_MISMATCH"} — ${d.length} result(s): ${d.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}`);
   }
 
-  // ── Norway ──────────────────────────────────────────────────────────────────
-  // search_products — countryCode NO, langCode defaults to "no", prices in NOK
-  send({ jsonrpc: "2.0", id: 16, method: "tools/call", params: { name: "search_products", arguments: { query: "billy", countryCode: "NO", size: 1 } } });
-  const spNO = await readNext(15000);
-  if (spNO.error) {
-    console.log("search_products[NO] FAIL:", JSON.stringify(spNO.error));
-  } else {
-    const d = JSON.parse(spNO.result.content[0].text);
-    const item = d.items?.[0];
-    const ok = item?.salesPrice?.currencyCode === "NOK" && String(item?.pipUrl).includes("/no/no/");
-    console.log(`search_products[NO] ${ok ? "OK" : "LOCALE_MISMATCH"} — name: ${item?.name} ${item?.typeName} price: ${item?.salesPrice?.amount} ${item?.salesPrice?.currencyCode}`);
+  // ── Countries outside North America ─────────────────────────────────────────
+  // One row per country: a search in its language and currency, a stock check at one of its stores, a US-only item
+  // there (no quantity, and what that market's stock API answers for it), a country-wide comparison and its store list.
+  const COUNTRIES = [
+    { code: "NO", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 7, foreign: { inRange: false, errors: "" } },
+    { code: "KR", query: "billy", itemNo: "00522047", storeId: "522", currency: "KRW", stores: 6, foreign: { inRange: null, errors: "404" } },
+  ];
+  let rpcId = 100;
+  async function call(name, args, timeout = 10000) {
+    send({ jsonrpc: "2.0", id: rpcId++, method: "tools/call", params: { name, arguments: args } });
+    return readNext(timeout);
   }
+  for (const c of COUNTRIES) {
+    const ofCountry = (r) => String(r.storeLabel).endsWith(`${c.code})`);
 
-  // check_store_stock — Norwegian store 095 Furuset, Norwegian BILLY item
-  send({ jsonrpc: "2.0", id: 17, method: "tools/call", params: { name: "check_store_stock", arguments: { itemNo: "00263850", storeId: "095" } } });
-  const csNO = await readNext(10000);
-  if (csNO.error) {
-    console.log("check_store_stock[095/NO] FAIL:", JSON.stringify(csNO.error));
-  } else {
-    const d = JSON.parse(csNO.result.content[0].text);
-    const ok = String(d.storeLabel).endsWith("NO)") && d.inRange === true;
-    console.log(`check_store_stock[095/NO] ${ok ? "OK" : "MISMATCH"} — label: ${d.storeLabel} qty: ${d.quantity} inRange: ${d.inRange} status: ${d.messageType}`);
-  }
+    const sp = await call("search_products", { query: c.query, countryCode: c.code, size: 1 }, 15000);
+    if (sp.error) {
+      console.log(`search_products[${c.code}] FAIL:`, JSON.stringify(sp.error));
+    } else {
+      const item = JSON.parse(sp.result.content[0].text).items?.[0];
+      const ok = item?.salesPrice?.currencyCode === c.currency && String(item?.pipUrl).includes(`/${c.code.toLowerCase()}/`);
+      console.log(`search_products[${c.code}] ${ok ? "OK" : "LOCALE_MISMATCH"} — name: ${item?.name} ${item?.typeName} price: ${item?.salesPrice?.amount} ${item?.salesPrice?.currencyCode}`);
+    }
 
-  // check_store_stock — US-only item at a Norwegian store → inRange false, no error
-  send({ jsonrpc: "2.0", id: 18, method: "tools/call", params: { name: "check_store_stock", arguments: { itemNo: "20522046", storeId: "095" } } });
-  const csNotInRange = await readNext(10000);
-  if (csNotInRange.error) {
-    console.log("check_store_stock[095/not-in-range] FAIL:", JSON.stringify(csNotInRange.error));
-  } else {
-    const d = JSON.parse(csNotInRange.result.content[0].text);
-    const ok = d.inRange === false && d.quantity === null && Array.isArray(d.errors) && d.errors.length === 0;
-    console.log(`check_store_stock[095/not-in-range] ${ok ? "OK" : "MISMATCH"} — inRange: ${d.inRange} qty: ${d.quantity} errors: ${d.errors?.length}`);
-  }
+    const cs = await call("check_store_stock", { itemNo: c.itemNo, storeId: c.storeId });
+    if (cs.error) {
+      console.log(`check_store_stock[${c.storeId}/${c.code}] FAIL:`, JSON.stringify(cs.error));
+    } else {
+      const d = JSON.parse(cs.result.content[0].text);
+      const ok = ofCountry(d) && d.inRange === true;
+      console.log(`check_store_stock[${c.storeId}/${c.code}] ${ok ? "OK" : "MISMATCH"} — label: ${d.storeLabel} qty: ${d.quantity} inRange: ${d.inRange} status: ${d.messageType}`);
+    }
 
-  // compare_store_stock — countryCode NO (no storeIds) → seven Norwegian rows
-  send({ jsonrpc: "2.0", id: 19, method: "tools/call", params: { name: "compare_store_stock", arguments: { itemNo: "00263850", countryCode: "NO" } } });
-  const cmpNO = await readNext(30000);
-  if (cmpNO.error) {
-    console.log("compare_store_stock[countryCode=NO] FAIL:", JSON.stringify(cmpNO.error));
-  } else {
-    const d = JSON.parse(cmpNO.result.content[0].text);
-    const ok = d.length === 7 && d.every((r) => String(r.storeLabel).endsWith("NO)"));
-    console.log(`compare_store_stock[countryCode=NO] ${ok ? "OK" : "MISMATCH"} — ${d.length} store(s): ${d.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}`);
-  }
+    const nr = await call("check_store_stock", { itemNo: "20522046", storeId: c.storeId });
+    if (nr.error) {
+      console.log(`check_store_stock[${c.storeId}/not-in-range] FAIL:`, JSON.stringify(nr.error));
+    } else {
+      const d = JSON.parse(nr.result.content[0].text);
+      const errors = Array.isArray(d.errors) ? d.errors.map((e) => e.code).join(",") : "none";
+      const ok = d.inRange === c.foreign.inRange && d.quantity === null && errors === c.foreign.errors;
+      console.log(`check_store_stock[${c.storeId}/not-in-range] ${ok ? "OK" : "MISMATCH"} — inRange: ${d.inRange} qty: ${d.quantity} errors: ${errors || 0}`);
+    }
 
-  // list_stores — countryCode NO
-  send({ jsonrpc: "2.0", id: 20, method: "tools/call", params: { name: "list_stores", arguments: { countryCode: "NO" } } });
-  const lsNO = await readNext(10000);
-  if (lsNO.error) {
-    console.log("list_stores[NO] FAIL:", JSON.stringify(lsNO.error));
-  } else {
-    const d = JSON.parse(lsNO.result.content[0].text);
-    console.log(`list_stores[NO] ${d.stores?.length === 7 ? "OK" : "MISMATCH"} — ${d.stores?.length} store(s)`);
+    const cmp = await call("compare_store_stock", { itemNo: c.itemNo, countryCode: c.code }, 30000);
+    if (cmp.error) {
+      console.log(`compare_store_stock[countryCode=${c.code}] FAIL:`, JSON.stringify(cmp.error));
+    } else {
+      const d = JSON.parse(cmp.result.content[0].text);
+      const ok = d.length === c.stores && d.every(ofCountry);
+      console.log(`compare_store_stock[countryCode=${c.code}] ${ok ? "OK" : "MISMATCH"} — ${d.length} store(s): ${d.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}`);
+    }
+
+    const ls = await call("list_stores", { countryCode: c.code });
+    if (ls.error) {
+      console.log(`list_stores[${c.code}] FAIL:`, JSON.stringify(ls.error));
+    } else {
+      const d = JSON.parse(ls.result.content[0].text);
+      console.log(`list_stores[${c.code}] ${d.stores?.length === c.stores ? "OK" : "MISMATCH"} — ${d.stores?.length} store(s)`);
+    }
   }
 
   // ── Distance search ─────────────────────────────────────────────────────────

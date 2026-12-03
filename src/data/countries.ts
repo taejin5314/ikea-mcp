@@ -1,7 +1,7 @@
 // Supported countries for the stock tools and the store catalog.
-// Adding a country: add it here, add its stores to ./stores.ts, add README rows.
+// Adding a country: CONTRIBUTING.md, "Adding a country". The tool descriptions are built from this file.
 
-export const COUNTRY_CODES = ["US", "CA", "NO"] as const;
+export const COUNTRY_CODES = ["US", "CA", "NO", "KR"] as const;
 
 export type CountryCode = (typeof COUNTRY_CODES)[number];
 
@@ -10,6 +10,7 @@ export const DEFAULT_LANG_CODE: Readonly<Record<CountryCode, string>> = {
   US: "en",
   CA: "en",
   NO: "no",
+  KR: "ko",
 };
 
 export function isCountryCode(value: string): value is CountryCode {
@@ -20,3 +21,16 @@ export function isCountryCode(value: string): value is CountryCode {
 export function defaultLangCode(countryCode: string): string {
   return isCountryCode(countryCode) ? DEFAULT_LANG_CODE[countryCode] : "en";
 }
+
+/** "a, b and c" (or with "or"). */
+function phrase(items: readonly string[], word: "and" | "or"): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
+}
+
+/** The supported countries for tool descriptions: "'US', 'CA', 'NO' or 'KR'". */
+export const COUNTRY_CODES_TEXT = phrase(COUNTRY_CODES.map((cc) => `'${cc}'`), "or");
+
+/** Each default search language with its countries: "en for US and CA, no for NO, ko for KR". */
+export const DEFAULT_LANG_TEXT = [...new Set(Object.values(DEFAULT_LANG_CODE))]
+  .map((lang) => `${lang} for ${phrase(COUNTRY_CODES.filter((cc) => DEFAULT_LANG_CODE[cc] === lang), "and")}`)
+  .join(", ");

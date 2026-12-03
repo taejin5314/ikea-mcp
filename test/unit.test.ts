@@ -18,6 +18,7 @@ import { toToolError, UpstreamShapeError } from "../src/utils/errors.js";
 import { fetchJson, REQUEST_TIMEOUT_MS } from "../src/utils/http.js";
 import { ZodError } from "zod";
 import { distanceKm, nearestStores } from "../src/data/geo.js";
+import { catalogRecord, recordLine } from "../scripts/feeds.mjs";
 import { STORE_COORDINATES } from "../src/data/store-coordinates.js";
 import { findNearbyStoresTool } from "../src/tools/find_nearby_stores.js";
 import { resolveTargets } from "../src/tools/targets.js";
@@ -581,15 +582,17 @@ test("storeIdsByCountry — NO returns exactly the seven Norwegian stores", () =
   assert.deepEqual(storeIdsByCountry("NO"), ["007", "091", "095", "126", "371", "390", "441"]);
 });
 
-test("storeIdsByCountry — US, CA and NO partition all stores exactly", () => {
-  const us = storeIdsByCountry("US");
-  const ca = storeIdsByCountry("CA");
-  const no = storeIdsByCountry("NO");
+test("storeIdsByCountry — KR returns the six Korean stores in store-ID order", () => {
+  assert.deepEqual(storeIdsByCountry("KR"), ["373", "522", "582", "602", "726", "1358"]);
+});
+
+test("storeIdsByCountry — the countries partition all stores exactly", () => {
+  const byCountry = COUNTRY_CODES.map((cc) => storeIdsByCountry(cc));
   const all = allStoreIds();
-  assert.equal(us.length + ca.length + no.length, all.length);
-  assert.equal(new Set([...us, ...ca, ...no]).size, all.length);
-  assert.equal(all.length, 84);
-  assert.equal(Object.keys(STORE_LABELS).length, 84);
+  assert.ok(byCountry.every((ids) => ids.length > 0), "every country has stores");
+  assert.equal(byCountry.flat().length, all.length);
+  assert.equal(new Set(byCountry.flat()).size, all.length);
+  assert.equal(Object.keys(STORE_LABELS).length, all.length);
 });
 
 test("storeIdsByCountry — known CA store 149 is in CA set", () => {
@@ -860,8 +863,9 @@ if (process.env.CANARY) {
 
 // ── countries ─────────────────────────────────────────────────────────────────
 
-test("countries — COUNTRY_CODES lists US, CA and NO in that order", () => {
-  assert.deepEqual([...COUNTRY_CODES], ["US", "CA", "NO"]);
+test("countries — COUNTRY_CODES starts with US, CA, NO and KR in that order, without repeats", () => {
+  assert.deepEqual(COUNTRY_CODES.slice(0, 4), ["US", "CA", "NO", "KR"]);
+  assert.equal(new Set(COUNTRY_CODES).size, COUNTRY_CODES.length);
 });
 
 test("countries — every country has a default language", () => {
@@ -871,11 +875,13 @@ test("countries — every country has a default language", () => {
   assert.equal(DEFAULT_LANG_CODE.NO, "no");
   assert.equal(DEFAULT_LANG_CODE.US, "en");
   assert.equal(DEFAULT_LANG_CODE.CA, "en");
+  assert.equal(DEFAULT_LANG_CODE.KR, "ko");
 });
 
 test("countries — defaultLangCode falls back to en for unknown countries", () => {
   assert.equal(defaultLangCode("NO"), "no");
   assert.equal(defaultLangCode("US"), "en");
+  assert.equal(defaultLangCode("KR"), "ko");
   assert.equal(defaultLangCode("SE"), "en");
   assert.equal(defaultLangCode(""), "en");
 });
@@ -912,7 +918,7 @@ test("stores — US and CA labels from the v1.6.2 catalog are byte-identical; ch
   for (const id of REMOVED_SINCE_V162) delete expected[id];
   const actual: Record<string, string> = {};
   for (const s of STORES) {
-    if (s.countryCode !== "NO") actual[s.storeId] = storeLabelFor(s);
+    if (s.countryCode === "US" || s.countryCode === "CA") actual[s.storeId] = storeLabelFor(s);
   }
   assert.deepEqual(actual, { ...expected, ...ADDED_SINCE_V162 });
   for (const id of REMOVED_SINCE_V162) assert.equal(storeLabel(id), undefined, `${id} is gone`);
@@ -930,6 +936,38 @@ test("stores — Norwegian labels use name, city and NO", () => {
   assert.equal(storeLabel("007"), "007 (Sørlandet, Kristiansand, NO)");
   assert.equal(storeLabel("441"), "441 (Åsane, Bergen, NO)");
   assert.equal(STORE_LABELS["390"], "390 (Ringsaker, Hamar, NO)");
+});
+
+test("stores — Korean labels follow IKEA's store name: area, city and KR", () => {
+  assert.equal(storeLabel("522"), "522 (Goyang, Seoul, KR)");
+  assert.equal(storeLabel("602"), "602 (Dongbusan, Busan, KR)");
+  assert.equal(storeLabel("1358"), "1358 (Hyundai Premium, Daejeon, KR)");
+  assert.equal(storeCountry("726"), "KR");
+});
+
+test("catalogRecord — outside US and CA, IKEA's store name gives the city and the name", () => {
+  const korea = [
+    { id: 522, name: "IKEA Seoul - Goyang", address: { city: "고양시" } },
+    { id: 373, name: "IKEA Seoul - Gwangmyeong", address: { city: "광명시" } },
+    { id: 582, name: "IKEA Seoul - Giheung", address: { city: "용인시" } },
+    { id: 602, name: "IKEA Busan - Dongbusan", address: { city: "부산광역시 기장군" } },
+    { id: 726, name: "IKEA Seoul - Gangdong", address: { city: "서울특별시" } },
+    { id: 1358, name: "IKEA Daejeon - Hyundai Premium", address: { city: "대전" } },
+  ];
+  for (const store of korea) {
+    const record = catalogRecord("KR", store);
+    assert.equal(storeLabelFor(record), storeLabel(String(store.id)), `${store.name} matches the catalog`);
+  }
+  assert.deepEqual(catalogRecord("KR", korea[5]), { storeId: "1358", name: "Hyundai Premium", city: "Daejeon", countryCode: "KR" });
+  assert.equal(recordLine(catalogRecord("KR", korea[0])), '{ storeId: "522", name: "Goyang", city: "Seoul", countryCode: "KR" },');
+  assert.deepEqual(catalogRecord("KR", { id: 9, name: "IKEA Ulsan" }), { storeId: "9", city: "Ulsan", countryCode: "KR" });
+});
+
+test("catalogRecord — US and CA records keep the address city and the state or province", () => {
+  const record = catalogRecord("US", { id: 1244, name: "IKEA Sarasota", address: { city: "Sarasota", stateProvinceCode: "USFL" } });
+  assert.deepEqual(record, { storeId: "1244", city: "Sarasota", region: "FL", countryCode: "US" });
+  assert.equal(recordLine(record), '{ storeId: "1244", city: "Sarasota", region: "FL", countryCode: "US" },');
+  assert.equal(storeLabelFor(catalogRecord("CA", { id: 1340, name: "IKEA London", address: { city: "London", stateProvinceCode: "CAON" } })), storeLabel("1340"));
 });
 
 test("stores — storeLabel and storeCountry are undefined for unknown IDs", () => {
@@ -950,6 +988,7 @@ test("stores — no duplicate store IDs", () => {
 test("ListStoresInput — accepts lowercase no and normalises to NO", () => {
   assert.equal(ListStoresInput.parse({ countryCode: "no" }).countryCode, "NO");
   assert.equal(ListStoresInput.parse({ countryCode: "CA" }).countryCode, "CA");
+  assert.equal(ListStoresInput.parse({ countryCode: "kr" }).countryCode, "KR");
 });
 
 test("ListStoresInput — rejects countries outside the catalog", () => {
@@ -960,9 +999,12 @@ test("CompareStoreStockInput — countryCode NO is accepted", () => {
   const input = CompareStoreStockInput.parse({ itemNo: "00263850", countryCode: "no" });
   assert.equal(input.countryCode, "NO");
   assert.equal(input.storeIds, undefined);
+  assert.equal(CompareStoreStockInput.parse({ itemNo: "00522047", countryCode: "kr" }).countryCode, "KR");
 });
 
 test("SearchProductsInput — langCode defaults to the country's language", () => {
+  assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "KR" }).langCode, "ko");
+  assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "kr" }).langCode, "ko");
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "NO" }).langCode, "no");
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "no" }).langCode, "no");
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "CA" }).langCode, "en");
@@ -980,6 +1022,7 @@ test("SearchProductsInput — explicit langCode wins over the country default", 
 test("GetProductDetailsInput — langCode defaults to the country's language", () => {
   assert.equal(GetProductDetailsInput.parse({ itemNo: "00263850", countryCode: "NO" }).langCode, "no");
   assert.equal(GetProductDetailsInput.parse({ itemNo: "00263850" }).langCode, "en");
+  assert.equal(GetProductDetailsInput.parse({ itemNo: "00522047", countryCode: "KR" }).langCode, "ko");
   assert.equal(GetProductDetailsInput.parse({ itemNo: "00263850", countryCode: "NO", langCode: "en" }).langCode, "en");
 });
 
@@ -1606,12 +1649,23 @@ test("list_stores — countryCode NO returns the seven Norwegian stores", async 
   assert.equal(stores[2].storeLabel, "095 (Furuset, Oslo, NO)");
 });
 
-test("list_stores — no filter returns all 84 stores with correct country tags", async () => {
+test("list_stores — countryCode KR returns the six Korean stores", async () => {
+  const { stores } = await listStores({ countryCode: "kr" });
+  assert.deepEqual(stores.map((s) => s.storeId), ["373", "522", "582", "602", "726", "1358"]);
+  assert.ok(stores.every((s) => s.countryCode === "KR"));
+  assert.equal(stores[1].storeLabel, "522 (Goyang, Seoul, KR)");
+});
+
+test("list_stores — no filter returns every store with correct country tags", async () => {
   const { stores } = await listStores({});
-  assert.equal(stores.length, 84);
+  assert.equal(stores.length, 90);
   assert.equal(stores.filter((s) => s.countryCode === "US").length, 61);
   assert.equal(stores.filter((s) => s.countryCode === "CA").length, 16);
   assert.equal(stores.filter((s) => s.countryCode === "NO").length, 7);
+  assert.equal(stores.filter((s) => s.countryCode === "KR").length, 6);
+  for (const cc of COUNTRY_CODES) {
+    assert.equal(stores.filter((s) => s.countryCode === cc).length, storeIdsByCountry(cc).length, cc);
+  }
   assert.equal(stores.find((s) => s.storeId === "149")?.countryCode, "CA");
   assert.equal(stores.find((s) => s.storeId === "399")?.countryCode, "US");
 });
@@ -1622,11 +1676,18 @@ test("list_stores — countryCode CA returns the 16 Canadian stores", async () =
   assert.ok(stores.every((s) => s.countryCode === "CA"));
 });
 
-test("tool schemas — every countryCode enum lists US, CA and NO", () => {
-  for (const tool of [listStoresTool, compareStoreStockTool, findBestStoreForItemTool, findBestStoreForCartTool]) {
+test("tool schemas — every countryCode enum and description lists every country", () => {
+  assert.ok(COUNTRY_CODES.includes("KR"));
+  for (const tool of [listStoresTool, compareStoreStockTool, findBestStoreForItemTool, findBestStoreForCartTool, findNearbyStoresTool]) {
     const prop = (tool.inputSchema.properties as unknown as Record<string, { enum?: string[] }>).countryCode;
-    assert.deepEqual(prop.enum, ["US", "CA", "NO"], `${tool.name} countryCode enum`);
-    assert.match(tool.description, /'US', 'CA' or 'NO'/, `${tool.name} description`);
+    assert.deepEqual(prop.enum, [...COUNTRY_CODES], `${tool.name} countryCode enum`);
+  }
+  for (const tool of [listStoresTool, compareStoreStockTool, findBestStoreForItemTool, findBestStoreForCartTool]) {
+    for (const cc of COUNTRY_CODES) assert.match(tool.description, new RegExp(`'${cc}'`), `${tool.name} description names ${cc}`);
+  }
+  for (const tool of [searchProductsTool, getProductDetailsTool]) {
+    const props = tool.inputSchema.properties as unknown as Record<string, { description?: string }>;
+    for (const cc of COUNTRY_CODES) assert.match(props.countryCode.description ?? "", new RegExp(`\\b${cc}\\b`), `${tool.name} countryCode names ${cc}`);
   }
 });
 
@@ -1635,6 +1696,8 @@ test("tool schemas — search tools document the langCode default and no longer 
     const props = tool.inputSchema.properties as unknown as Record<string, { default?: unknown; description?: string }>;
     assert.equal(props.langCode.default, undefined, `${tool.name} langCode default`);
     assert.match(props.langCode.description ?? "", /no for NO/, `${tool.name} langCode description`);
+    assert.match(props.langCode.description ?? "", /en for US and CA/, `${tool.name} langCode description`);
+    assert.match(props.langCode.description ?? "", /ko for KR/, `${tool.name} langCode description`);
     assert.equal(props.countryCode.default, "US", `${tool.name} countryCode default`);
   }
 });
@@ -1793,6 +1856,7 @@ test("fetchJson gives every request a timeout signal", async () => {
 
 const TORONTO = { lat: 43.6532, lon: -79.3832 };
 const OSLO = { lat: 59.9139, lon: 10.7522 };
+const SEOUL = { lat: 37.57, lon: 126.98 };
 
 test("distanceKm matches a known city pair within one percent", () => {
   // Toronto to Montreal city centres: about 504 km great-circle.
@@ -1802,7 +1866,7 @@ test("distanceKm matches a known city pair within one percent", () => {
 });
 
 test("every coordinate belongs to a catalog store and is a plausible place for its country", () => {
-  const box = { US: [18, 72, -170, -66], CA: [41, 70, -141, -52], NO: [57, 72, 4, 32] } as const;
+  const box = { US: [18, 72, -170, -66], CA: [41, 70, -141, -52], NO: [57, 72, 4, 32], KR: [33, 39, 124, 132] } as const;
   for (const [storeId, at] of Object.entries(STORE_COORDINATES)) {
     const country = storeCountry(storeId);
     assert.ok(country, `${storeId} is in the catalog`);
@@ -1820,6 +1884,7 @@ test("nearestStores returns the closest stores first and respects country, limit
 
   assert.ok(nearestStores(TORONTO, { limit: 5, countryCode: "US" }).every((s) => s.countryCode === "US"));
   assert.deepEqual(nearestStores(OSLO, { limit: 20, maxDistanceKm: 30 }).map((s) => s.countryCode), ["NO", "NO"]);
+  assert.deepEqual(nearestStores(SEOUL, { limit: 4 }).map((s) => s.countryCode), ["KR", "KR", "KR", "KR"]);
   assert.deepEqual(nearestStores(TORONTO, { limit: 5, maxDistanceKm: 0.001 }), []);
 });
 

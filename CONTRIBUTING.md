@@ -22,9 +22,10 @@ return and should not change by accident.
 
 1. Run `node scripts/audit-catalog.mjs`. It compares the catalog with IKEA's public store list for each country
    and prints what is missing or stale, with a ready-to-paste record for each missing store.
-2. Check a missing store against the stock API before adding it: `check_store_stock` with a common item number
-   should return a quantity, not `inRange: false`. Plan-and-order points carry no stock and stay out. If a listed
-   store must stay out, add it to `EXCLUDED` in the audit script with the reason.
+2. Check each missing store against the stock API before adding it: `npm run build`, then
+   `node scripts/audit-catalog.mjs --probe`. It searches the country for three items and sends one stock request per
+   missing store. A store that answers a quantity for at least one item goes in. For a store where none does, it
+   prints the line to paste into `EXCLUDED` in the audit script, with the reason and the date.
 3. Edit `src/data/stores.ts`. Keep the records in store-ID order within their country, and note the change in the
    comment at the top of the file.
 4. Run `node scripts/update-store-coordinates.mjs` to regenerate `src/data/store-coordinates.ts`.
@@ -33,16 +34,20 @@ return and should not change by accident.
 
 ## Adding a country
 
-[#1](https://github.com/taejin5314/ikea-mcp/pull/1) added Norway and is a good template.
+The South Korea pull request is the template.
 
-1. `src/data/countries.ts`: add the country code and its default search language.
-2. `scripts/feeds.mjs`: add the locale path of that country's ikea.com site to `FEEDS`.
-3. `src/data/stores.ts`: add the stores. `node scripts/audit-catalog.mjs` lists them once the feed is added.
-   Probe each one against the stock API with an item that country sells.
+1. `src/data/countries.ts`: add the country code and its default search language, the country's own language. The
+   input schemas and the tool descriptions are built from this file.
+2. `scripts/feeds.mjs`: add the locale path of that country's ikea.com site to `FEEDS`, for example `KR: "kr/ko"`.
+3. `npm run build`, then `node scripts/audit-catalog.mjs --probe`. It prints a record for each store, with the label
+   taken from IKEA's store name ("IKEA Seoul - Goyang" is name `Goyang`, city `Seoul`), and what the stock API
+   answered there. Paste the records of the stores that answer into `src/data/stores.ts` under a heading for the
+   country, in store-ID order, and note the probe in the comment at the top of the file.
 4. `node scripts/update-store-coordinates.mjs`.
-5. Tests: the country's store IDs, its labels, and the `inRange` behaviour for an item from another market.
-6. `smoke.mjs`: a search, a stock check and a country-wide comparison for the new country.
-7. README: the country table, the limitations and an example.
+5. Tests: the country's store IDs, a label, its default language and its box in the coordinate test. The tests for
+   the schema enums, the tool descriptions and the catalog partition already cover every country.
+6. `smoke.mjs`: a row in the `COUNTRIES` table, with an item found by searching that country.
+7. README: the supported countries table, the limitations, the `countryCode` cells, the store totals and an example.
 
 Item numbers are per market. Use an item found by searching with the new country's code, not a US one.
 
