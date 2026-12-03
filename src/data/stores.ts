@@ -177,7 +177,7 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "385", name: "Rhodes", city: "Sydney", countryCode: "AU" },
   { storeId: "446", city: "Tempe", countryCode: "AU" },
   { storeId: "451", city: "Canberra", countryCode: "AU" },
-  { storeId: "460", city: "Brisbane, North Lakes", countryCode: "AU" },
+  { storeId: "460", name: "North Lakes", city: "Brisbane", countryCode: "AU" },
   { storeId: "556", city: "Perth", countryCode: "AU" },
   { storeId: "557", city: "Adelaide", countryCode: "AU" },
   { storeId: "919", name: "Logan", city: "Brisbane", countryCode: "AU" },

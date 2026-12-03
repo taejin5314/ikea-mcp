@@ -20,7 +20,8 @@ export function readCatalog() {
 /**
  * The catalog record for one location in IKEA's store list. US and CA records carry the city and the state or
  * province. Elsewhere the label follows IKEA's own store name: "IKEA Seoul - Goyang" gives city "Seoul" and
- * name "Goyang", and a name without " - " gives the city only.
+ * name "Goyang", "IKEA Brisbane, North Lakes" gives city "Brisbane" and name "North Lakes", and a name with
+ * neither separator gives the city only.
  */
 export function catalogRecord(countryCode, store) {
   const storeId = String(store.id);
@@ -28,8 +29,10 @@ export function catalogRecord(countryCode, store) {
     const region = (store.address?.stateProvinceCode ?? "").replace(/^(US|CA)/, "").trim();
     return { storeId, city: store.address?.city ?? "", ...(region && { region }), countryCode };
   }
-  const [city, ...rest] = String(store.name).replace(/^IKEA /, "").split(" - ");
-  const name = rest.join(" - ");
+  const plain = String(store.name).replace(/^IKEA /, "");
+  const separator = plain.includes(" - ") ? " - " : ", ";
+  const [city, ...rest] = plain.split(separator);
+  const name = rest.join(separator);
   return { storeId, ...(name && { name }), city, countryCode };
 }
 

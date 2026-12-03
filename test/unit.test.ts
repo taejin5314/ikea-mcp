@@ -976,6 +976,9 @@ test("catalogRecord — outside US and CA, IKEA's store name gives the city and 
   assert.deepEqual(catalogRecord("KR", korea[5]), { storeId: "1358", name: "Hyundai Premium", city: "Daejeon", countryCode: "KR" });
   assert.equal(recordLine(catalogRecord("KR", korea[0])), '{ storeId: "522", name: "Goyang", city: "Seoul", countryCode: "KR" },');
   assert.deepEqual(catalogRecord("KR", { id: 9, name: "IKEA Ulsan" }), { storeId: "9", city: "Ulsan", countryCode: "KR" });
+  assert.deepEqual(catalogRecord("AU", { id: 460, name: "IKEA Brisbane, North Lakes" }), { storeId: "460", name: "North Lakes", city: "Brisbane", countryCode: "AU" });
+  assert.equal(storeLabel("460"), "460 (North Lakes, Brisbane, AU)");
+  assert.equal(storeLabelFor(catalogRecord("IE", { id: 1168, name: "IKEA Dublin - The Park, Carrickmines" })), storeLabel("1168"));
 });
 
 test("catalogRecord — US and CA records keep the address city and the state or province", () => {
