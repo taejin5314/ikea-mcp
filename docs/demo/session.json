@@ -6,152 +6,446 @@
     "name": "ikea-mcp",
     "version": "2.0.0"
   },
-  "durationMs": 7408,
-  "prompt": "Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?",
+  "durationMs": 11138,
+  "prompt": "Which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock?",
   "calls": [
     {
       "tool": "search_products",
       "args": {
-        "query": "BILLY bookcase white",
-        "countryCode": "CA"
+        "query": "BILLY 책장 화이트",
+        "countryCode": "KR"
       },
       "result": {
-        "total": 78,
+        "total": 85,
         "items": [
           {
-            "itemNo": "20522046",
-            "name": "BILLY",
-            "typeName": "Bookcase",
+            "itemNo": "70522044",
+            "name": "BILLY 빌리",
+            "typeName": "책장",
             "salesPrice": {
-              "amount": 90,
-              "currencyCode": "CAD"
+              "amount": 64900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-20522046/",
-            "designText": "white",
-            "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")",
-            "ratingValue": 4.5,
-            "ratingCount": 2152,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
-          },
-          {
-            "itemNo": "50522040",
-            "name": "BILLY",
-            "typeName": "Bookcase",
-            "salesPrice": {
-              "amount": 70,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-50522040/",
-            "designText": "white",
-            "measureText": "40x28x202 cm (15 3/4x11x79 1/2 \")",
-            "ratingValue": 4.7,
-            "ratingCount": 1711,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
-          },
-          {
-            "itemNo": "90522043",
-            "name": "BILLY",
-            "typeName": "Bookcase",
-            "salesPrice": {
-              "amount": 65,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-90522043/",
-            "designText": "white",
-            "measureText": "80x28x106 cm (31 1/2x11x41 3/4 \")",
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-bookcase-white-70522044/",
+            "designText": "화이트",
+            "measureText": "80x28x106 cm",
             "ratingValue": 4.5,
             "ratingCount": 1057,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
           },
           {
-            "itemNo": "10522037",
+            "itemNo": "30522041",
+            "name": "BILLY 빌리",
+            "typeName": "책장",
+            "salesPrice": {
+              "amount": 64900,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-bookcase-white-30522041/",
+            "designText": "화이트",
+            "measureText": "40x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
+          },
+          {
+            "itemNo": "00522047",
+            "name": "BILLY 빌리",
+            "typeName": "책장",
+            "salesPrice": {
+              "amount": 89900,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-bookcase-white-00522047/",
+            "designText": "화이트",
+            "measureText": "80x28x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
+          },
+          {
+            "itemNo": "80579761",
+            "name": "BILLY 빌리",
+            "typeName": "책장+접이식테이블",
+            "salesPrice": {
+              "amount": 229000,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-bookcase-with-foldable-table-white-80579761/",
+            "designText": "화이트",
+            "measureText": "80x33/112x106 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 164,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-bookcase-with-foldable-table-white__1590454_pe1039092_s5.jpg"
+          },
+          {
+            "itemNo": "99528347",
+            "name": "BILLY 빌리 / OXBERG 옥스베리",
+            "typeName": "책장+도어",
+            "salesPrice": {
+              "amount": 139900,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-oxberg-bookcase-with-doors-white-s99528347/",
+            "designText": "화이트",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 272,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-oxberg-bookcase-with-doors-white__1602141_pe1043233_s5.jpg"
+          },
+          {
+            "itemNo": "89545187",
+            "name": "BILLY 빌리",
+            "typeName": "책장",
+            "salesPrice": {
+              "amount": 450600,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-bookcase-white-s89545187/",
+            "designText": "화이트",
+            "measureText": "215/135x28x237 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 33,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-bookcase-white__1590312_pe1038951_s5.jpg"
+          },
+          {
+            "itemNo": "99528366",
+            "name": "BILLY 빌리",
+            "typeName": "책장+상단추가유닛",
+            "salesPrice": {
+              "amount": 254700,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-bookcase-w-height-extension-units-white-s99528366/",
+            "designText": "화이트",
+            "measureText": "120x28x237 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 57,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-bookcase-w-height-extension-units-white__1590278_pe1038917_s5.jpg"
+          },
+          {
+            "itemNo": "29525719",
+            "name": "BILLY 빌리 / OXBERG 옥스베리",
+            "typeName": "책장+패널/유리도어",
+            "salesPrice": {
+              "amount": 449800,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-oxberg-bookcase-with-panel-glass-doors-brown-walnut-effect-clear-glass-s29525719/",
+            "designText": "브라운 월넛/유리",
+            "measureText": "160x30x202 cm",
+            "ratingValue": 4.9,
+            "ratingCount": 35,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-oxberg-bookcase-with-panel-glass-doors-brown-walnut-effect-clear-glass__1590477_pe1039115_s5.jpg"
+          },
+          {
+            "itemNo": "99545361",
+            "name": "BILLY 빌리 / OXBERG 옥스베리",
+            "typeName": "책장콤비네이션+도어",
+            "salesPrice": {
+              "amount": 294700,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/ko/p/billy-oxberg-bookcase-combination-with-doors-white-s99545361/",
+            "designText": "화이트",
+            "measureText": "240x30x106 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 27,
+            "imageUrl": "https://www.ikea.com/kr/ko/images/products/billy-oxberg-bookcase-combination-with-doors-white__1590375_pe1039013_s5.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "query": "BILLY bookcase white",
+        "countryCode": "GB"
+      },
+      "result": {
+        "total": 154,
+        "items": [
+          {
+            "itemNo": "00263850",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 55,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-white-00263850/",
+            "designText": "white",
+            "measureText": "80x28x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
+          },
+          {
+            "itemNo": "50263838",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 35,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-white-50263838/",
+            "designText": "white",
+            "measureText": "40x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
+          },
+          {
+            "itemNo": "30263844",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 35,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-white-30263844/",
+            "designText": "white",
+            "measureText": "80x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 1057,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
+          },
+          {
+            "itemNo": "90401932",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 80,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-white-90401932/",
+            "designText": "white",
+            "measureText": "80x39x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 486,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-white__1590325_pe1038963_s5.jpg"
+          },
+          {
+            "itemNo": "80263832",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 25,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-white-80263832/",
+            "designText": "white",
+            "measureText": "40x28x106 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 734,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg"
+          },
+          {
+            "itemNo": "99395936",
+            "name": "BILLY",
+            "typeName": "Bookcase combination/crnr solution",
+            "salesPrice": {
+              "amount": 110,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-combination-crnr-solution-white-s99395936/",
+            "designText": "white",
+            "measureText": "95/95x28x202 cm",
+            "ratingValue": 4.1,
+            "ratingCount": 94,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-combination-crnr-solution-white__1590381_pe1039019_s5.jpg"
+          },
+          {
+            "itemNo": "29281066",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bookcase with doors",
+            "salesPrice": {
+              "amount": 95,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-oxberg-bookcase-with-doors-white-s29281066/",
+            "designText": "white",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 272,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-oxberg-bookcase-with-doors-white__1602141_pe1043233_s5.jpg"
+          },
+          {
+            "itemNo": "49280042",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bookcase with doors",
+            "salesPrice": {
+              "amount": 75,
+              "currencyCode": "GBP"
+            },
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-oxberg-bookcase-with-doors-white-s49280042/",
+            "designText": "white",
+            "measureText": "80x30x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 315,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-oxberg-bookcase-with-doors-white__1602142_pe1043234_s5.jpg"
+          },
+          {
+            "itemNo": "10401931",
             "name": "BILLY",
             "typeName": "Bookcase",
             "salesPrice": {
               "amount": 50,
-              "currencyCode": "CAD"
+              "currencyCode": "GBP"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-10522037/",
+            "pipUrl": "https://www.ikea.com/gb/en/p/billy-bookcase-white-10401931/",
             "designText": "white",
-            "measureText": "40x28x106 cm (15 3/4x11x41 3/4 \")",
+            "measureText": "40x39x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 257,
+            "imageUrl": "https://www.ikea.com/gb/en/images/products/billy-bookcase-white__1590280_pe1038919_s5.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "query": "BILLY bookcase white",
+        "countryCode": "AU"
+      },
+      "result": {
+        "total": 27,
+        "items": [
+          {
+            "itemNo": "10616564",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 129,
+              "currencyCode": "AUD"
+            },
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-white-10616564/",
+            "designText": "white",
+            "measureText": "80x28x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
+          },
+          {
+            "itemNo": "30616563",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 79,
+              "currencyCode": "AUD"
+            },
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-white-30616563/",
+            "designText": "white",
+            "measureText": "80x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 1057,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
+          },
+          {
+            "itemNo": "10619162",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 139,
+              "currencyCode": "AUD"
+            },
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-blue-10619162/",
+            "designText": "blue",
+            "measureText": "40x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-blue__1590294_pe1038933_s5.jpg"
+          },
+          {
+            "itemNo": "90525273",
+            "name": "BILLY",
+            "typeName": "Shelf",
+            "salesPrice": {
+              "amount": 15,
+              "currencyCode": "AUD"
+            },
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-shelf-white-90525273/",
+            "designText": "white",
+            "measureText": "76x26 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 499,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-shelf-white__1355955_pe953248_s5.jpg"
+          },
+          {
+            "itemNo": "60616528",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 69,
+              "currencyCode": "AUD"
+            },
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-oak-effect-60616528/",
+            "designText": "oak effect",
+            "measureText": "40x28x106 cm",
             "ratingValue": 4.6,
             "ratingCount": 734,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg"
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-oak-effect__1590301_pe1038940_s5.jpg"
           },
           {
-            "itemNo": "49581511",
+            "itemNo": "89623420",
             "name": "BILLY",
-            "typeName": "Bookcase combination/crn solution",
+            "typeName": "Bookcase corner comb w ext units",
             "salesPrice": {
-              "amount": 220,
-              "currencyCode": "CAD"
+              "amount": 537,
+              "currencyCode": "AUD"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-combination-crn-solution-white-s49581511/",
-            "designText": "white",
-            "measureText": "95/95x28x202 cm (37 3/8/37 3/8x11x79 1/2 \")",
-            "ratingValue": 4.1,
-            "ratingCount": 94,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-combination-crn-solution-white__1590381_pe1039019_s5.jpg"
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect-s89623420/",
+            "designText": "brown walnut effect",
+            "measureText": "136/136x28x237 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 49,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect__1590385_pe1039023_s5.jpg"
           },
           {
-            "itemNo": "20323805",
+            "itemNo": "29591827",
             "name": "BILLY",
-            "typeName": "Bookcase with glass doors",
+            "typeName": "Bookcase combination",
             "salesPrice": {
-              "amount": 199,
-              "currencyCode": "CAD"
+              "amount": 258,
+              "currencyCode": "AUD"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-glass-doors-dark-blue-20323805/",
-            "designText": "dark blue",
-            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
-            "ratingValue": 4.7,
-            "ratingCount": 345,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-glass-doors-dark-blue__1602126_pe1043218_s5.jpg"
-          },
-          {
-            "itemNo": "39581494",
-            "name": "BILLY / OXBERG",
-            "typeName": "Bookcase with doors",
-            "salesPrice": {
-              "amount": 150,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-oxberg-bookcase-with-doors-white-s39581494/",
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-combination-white-s29591827/",
             "designText": "white",
-            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
-            "ratingValue": 4.6,
-            "ratingCount": 272,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-oxberg-bookcase-with-doors-white__1602141_pe1043233_s5.jpg"
-          },
-          {
-            "itemNo": "99581486",
-            "name": "BILLY / OXBERG",
-            "typeName": "Bookcase with panel/glass doors",
-            "salesPrice": {
-              "amount": 210,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-oxberg-bookcase-with-panel-glass-doors-white-s99581486/",
-            "designText": "white",
-            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
+            "measureText": "160x28x202 cm",
             "ratingValue": 4.7,
-            "ratingCount": 393,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-oxberg-bookcase-with-panel-glass-doors-white__1602140_pe1043232_s5.jpg"
+            "ratingCount": 842,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-combination-white__1590311_pe1038950_s5.jpg"
           },
           {
-            "itemNo": "59638673",
+            "itemNo": "79591820",
             "name": "BILLY",
             "typeName": "Bookcase with height extension unit",
             "salesPrice": {
-              "amount": 130,
-              "currencyCode": "CAD"
+              "amount": 129,
+              "currencyCode": "AUD"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-height-extension-unit-white-s59638673/",
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-with-height-extension-unit-white-s79591820/",
             "designText": "white",
-            "measureText": "80x28x237 cm (31 1/2x11x93 1/4 \")",
-            "ratingValue": 4.6,
-            "ratingCount": 224,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-height-extension-unit-white__1602153_pe1043245_s5.jpg"
+            "measureText": "40x28x237 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 206,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-with-height-extension-unit-white__1590296_pe1038935_s5.jpg"
+          },
+          {
+            "itemNo": "09623419",
+            "name": "BILLY",
+            "typeName": "Bookcase corner comb w ext units",
+            "salesPrice": {
+              "amount": 726,
+              "currencyCode": "AUD"
+            },
+            "pipUrl": "https://www.ikea.com/au/en/p/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect-s09623419/",
+            "designText": "brown walnut effect",
+            "measureText": "215/135x28x237 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 33,
+            "imageUrl": "https://www.ikea.com/au/en/images/products/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect__1590383_pe1039021_s5.jpg"
           }
         ]
       }
@@ -159,188 +453,156 @@
     {
       "tool": "find_best_store_for_item",
       "args": {
-        "itemNo": "20522046",
+        "itemNo": "00522047",
+        "countryCode": "KR",
         "near": {
-          "latitude": 43.65,
-          "longitude": -79.38
+          "latitude": 37.5665,
+          "longitude": 126.978
         },
-        "maxResults": 5
+        "maxResults": 5,
+        "maxDistanceKm": 80
       },
       "result": {
         "stores": [
           {
-            "storeId": "256",
-            "storeLabel": "256 (Etobicoke, ON, CA)",
+            "storeId": "522",
+            "storeLabel": "522 (Goyang, Seoul, KR)",
             "availableForCashCarry": true,
-            "quantity": 61,
+            "quantity": 810,
             "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 12.9
+            "distanceKm": 12.4
           },
           {
-            "storeId": "149",
-            "storeLabel": "149 (North York, ON, CA)",
+            "storeId": "726",
+            "storeLabel": "726 (Gangdong, Seoul, KR)",
             "availableForCashCarry": true,
-            "quantity": 25,
+            "quantity": 19,
             "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 13.1
+            "distanceKm": 15.8
           },
           {
-            "storeId": "372",
-            "storeLabel": "372 (Vaughan, ON, CA)",
+            "storeId": "373",
+            "storeLabel": "373 (Gwangmyeong, Seoul, KR)",
             "availableForCashCarry": true,
-            "quantity": 31,
+            "quantity": 1159,
             "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 19.5
+            "distanceKm": 17.9
           },
           {
-            "storeId": "040",
-            "storeLabel": "040 (Burlington, ON, CA)",
+            "storeId": "582",
+            "storeLabel": "582 (Giheung, Seoul, KR)",
             "availableForCashCarry": true,
-            "quantity": 60,
+            "quantity": 169,
             "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 51
+            "distanceKm": 40.1
           }
         ],
-        "searched": 5,
-        "leftOut": [
-          {
-            "storeId": "659",
-            "storeLabel": "659 (Toronto Downtown, ON, CA)",
-            "reason": "not_sold_here",
-            "distanceKm": 1.1
-          }
-        ]
+        "searched": 4,
+        "leftOut": []
       }
     },
     {
-      "tool": "compare_store_stock",
+      "tool": "find_best_store_for_item",
       "args": {
-        "itemNo": "20522046",
-        "storeIds": [
-          "256",
-          "149",
-          "372",
-          "040"
-        ]
+        "itemNo": "00263850",
+        "countryCode": "GB",
+        "near": {
+          "latitude": 51.5074,
+          "longitude": -0.1278
+        },
+        "maxResults": 5,
+        "maxDistanceKm": 80
       },
-      "result": [
-        {
-          "storeId": "256",
-          "storeLabel": "256 (Etobicoke, ON, CA)",
-          "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 61,
-          "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "restocks": [],
-          "salesLocations": [
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "38",
-              "bin": "00"
-            }
-          ],
-          "errors": []
+      "result": {
+        "stores": [
+          {
+            "storeId": "702",
+            "storeLabel": "702 (Oxford Street, London, GB)",
+            "availableForCashCarry": true,
+            "quantity": 2,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 1.3
+          },
+          {
+            "storeId": "642",
+            "storeLabel": "642 (Hammersmith, London, GB)",
+            "availableForCashCarry": true,
+            "quantity": 6,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 7.1
+          },
+          {
+            "storeId": "567",
+            "storeLabel": "567 (Greenwich, GB)",
+            "availableForCashCarry": true,
+            "quantity": 34,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 10.1
+          },
+          {
+            "storeId": "141",
+            "storeLabel": "141 (Wembley, London, GB)",
+            "availableForCashCarry": true,
+            "quantity": 146,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 10.5
+          },
+          {
+            "storeId": "144",
+            "storeLabel": "144 (Croydon, London, GB)",
+            "availableForCashCarry": true,
+            "quantity": 171,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 14.2
+          }
+        ],
+        "searched": 5,
+        "leftOut": []
+      }
+    },
+    {
+      "tool": "find_best_store_for_item",
+      "args": {
+        "itemNo": "10616564",
+        "countryCode": "AU",
+        "near": {
+          "latitude": -33.8688,
+          "longitude": 151.2093
         },
-        {
-          "storeId": "149",
-          "storeLabel": "149 (North York, ON, CA)",
-          "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 25,
-          "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "restocks": [],
-          "salesLocations": [
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "01"
-            },
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "02"
-            },
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "03"
-            }
-          ],
-          "errors": []
-        },
-        {
-          "storeId": "372",
-          "storeLabel": "372 (Vaughan, ON, CA)",
-          "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 31,
-          "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "restocks": [],
-          "salesLocations": [
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "16",
-              "bin": "00"
-            },
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "00"
-            },
-            {
-              "type": "CONTACT_STAFF",
-              "division": "WAREHOUSE",
-              "area": null,
-              "aisle": null,
-              "bin": null
-            }
-          ],
-          "errors": []
-        },
-        {
-          "storeId": "040",
-          "storeLabel": "040 (Burlington, ON, CA)",
-          "availableForCashCarry": true,
-          "inRange": true,
-          "quantity": 60,
-          "messageType": "HIGH_IN_STOCK",
-          "eligibleForStockNotification": false,
-          "restocks": [],
-          "salesLocations": [
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "04",
-              "bin": "00"
-            },
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "05",
-              "bin": "00"
-            }
-          ],
-          "errors": []
-        }
-      ]
+        "maxResults": 5,
+        "maxDistanceKm": 80
+      },
+      "result": {
+        "stores": [
+          {
+            "storeId": "446",
+            "storeLabel": "446 (Tempe, AU)",
+            "availableForCashCarry": true,
+            "quantity": 41,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 7.3
+          },
+          {
+            "storeId": "385",
+            "storeLabel": "385 (Rhodes, Sydney, AU)",
+            "availableForCashCarry": true,
+            "quantity": 78,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 12.1
+          },
+          {
+            "storeId": "377",
+            "storeLabel": "377 (Marsden Park, Sydney, AU)",
+            "availableForCashCarry": true,
+            "quantity": 51,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 37.8
+          }
+        ],
+        "searched": 3,
+        "leftOut": []
+      }
     }
   ],
-  "answer": "For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), **Etobicoke** has the most stock of the nearby stores checked: **61 units, aisle 38, bin 00**, Self Serve furniture area (12.9 km straight-line from central Toronto).\nNorth York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.\nBurlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.\nOther white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you want one of those.\nStock changes, so check again just before you go."
+  "answer": "White BILLY, 80×28×202 cm (other sizes not checked); stock counts per store, nearest to each city centre first:\n**Seoul** (#00522047, ₩89,900): Goyang 810 · Gangdong 19 · Gwangmyeong 1,159 · Giheung 169\n**London** (#00263850, £55; 5 closest stores): Oxford Street 2 · Hammersmith 6 · Greenwich 34 · Wembley 146 · Croydon 171\n**Sydney** (#10616564, A$129): Tempe 41 · Rhodes 78 · Marsden Park 51\nAll listed stores show cash-and-carry availability. Stock can change, so recheck before travelling, especially for Oxford Street.\nWant a different size, such as 40×28×202 or 80×28×106 cm?"
 }

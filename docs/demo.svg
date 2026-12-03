@@ -1,46 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="383" viewBox="0 0 860 383" role="img" aria-labelledby="title">
-<title id="title">Replay of a Claude Code 2.1.335 session with ikea-mcp 2.0.0: "Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?"</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="516" viewBox="0 0 860 516" role="img" aria-labelledby="title">
+<title id="title">Replay of a Claude Code 2.1.335 session with ikea-mcp 2.0.0: "Which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock?"</title>
 <style>
 text{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;fill:#e6edf3;white-space:pre}
 .d{fill:#8b949e}.t{fill:#79c0ff}.p{fill:#ffda1a}.b{font-weight:700}
 .h{fill:#8b949e;text-anchor:middle}
-.type{transform:scaleX(0);transform-box:fill-box;transform-origin:100% 50%;animation:type 20s steps(105) infinite}
+.type{transform:scaleX(0);transform-box:fill-box;transform-origin:100% 50%;animation:type 20s steps(87) infinite}
 @keyframes type{0%,2.00%{transform:scaleX(1)}12.00%,100%{transform:scaleX(0)}}
 
 .k1{animation:k1 20s linear infinite}@keyframes k1{0%,15.00%{opacity:0}16.00%,100%{opacity:1}}
-.k2{animation:k2 20s linear infinite}@keyframes k2{0%,18.75%{opacity:0}19.75%,100%{opacity:1}}
-.k3{animation:k3 20s linear infinite}@keyframes k3{0%,22.50%{opacity:0}23.50%,100%{opacity:1}}
-.k4{animation:k4 20s linear infinite}@keyframes k4{0%,26.25%{opacity:0}27.25%,100%{opacity:1}}
-.k5{animation:k5 20s linear infinite}@keyframes k5{0%,30.00%{opacity:0}31.00%,100%{opacity:1}}
-.k6{animation:k6 20s linear infinite}@keyframes k6{0%,33.75%{opacity:0}34.75%,100%{opacity:1}}
-.k7{animation:k7 20s linear infinite}@keyframes k7{0%,40.00%{opacity:0}41.00%,100%{opacity:1}}
-.k8{animation:k8 20s linear infinite}@keyframes k8{0%,42.86%{opacity:0}43.86%,100%{opacity:1}}
-.k9{animation:k9 20s linear infinite}@keyframes k9{0%,45.71%{opacity:0}46.71%,100%{opacity:1}}
-.k10{animation:k10 20s linear infinite}@keyframes k10{0%,48.57%{opacity:0}49.57%,100%{opacity:1}}
-.k11{animation:k11 20s linear infinite}@keyframes k11{0%,51.43%{opacity:0}52.43%,100%{opacity:1}}
-.k12{animation:k12 20s linear infinite}@keyframes k12{0%,54.29%{opacity:0}55.29%,100%{opacity:1}}
-.k13{animation:k13 20s linear infinite}@keyframes k13{0%,57.14%{opacity:0}58.14%,100%{opacity:1}}
-.k14{animation:k14 20s linear infinite}@keyframes k14{0%,60.00%{opacity:0}61.00%,100%{opacity:1}}
+.k2{animation:k2 20s linear infinite}@keyframes k2{0%,16.88%{opacity:0}17.88%,100%{opacity:1}}
+.k3{animation:k3 20s linear infinite}@keyframes k3{0%,18.75%{opacity:0}19.75%,100%{opacity:1}}
+.k4{animation:k4 20s linear infinite}@keyframes k4{0%,20.63%{opacity:0}21.63%,100%{opacity:1}}
+.k5{animation:k5 20s linear infinite}@keyframes k5{0%,22.50%{opacity:0}23.50%,100%{opacity:1}}
+.k6{animation:k6 20s linear infinite}@keyframes k6{0%,24.38%{opacity:0}25.38%,100%{opacity:1}}
+.k7{animation:k7 20s linear infinite}@keyframes k7{0%,26.25%{opacity:0}27.25%,100%{opacity:1}}
+.k8{animation:k8 20s linear infinite}@keyframes k8{0%,28.13%{opacity:0}29.13%,100%{opacity:1}}
+.k9{animation:k9 20s linear infinite}@keyframes k9{0%,30.00%{opacity:0}31.00%,100%{opacity:1}}
+.k10{animation:k10 20s linear infinite}@keyframes k10{0%,31.87%{opacity:0}32.88%,100%{opacity:1}}
+.k11{animation:k11 20s linear infinite}@keyframes k11{0%,33.75%{opacity:0}34.75%,100%{opacity:1}}
+.k12{animation:k12 20s linear infinite}@keyframes k12{0%,35.63%{opacity:0}36.63%,100%{opacity:1}}
+.k13{animation:k13 20s linear infinite}@keyframes k13{0%,40.00%{opacity:0}41.00%,100%{opacity:1}}
+.k14{animation:k14 20s linear infinite}@keyframes k14{0%,42.50%{opacity:0}43.50%,100%{opacity:1}}
+.k15{animation:k15 20s linear infinite}@keyframes k15{0%,45.00%{opacity:0}46.00%,100%{opacity:1}}
+.k16{animation:k16 20s linear infinite}@keyframes k16{0%,47.50%{opacity:0}48.50%,100%{opacity:1}}
+.k17{animation:k17 20s linear infinite}@keyframes k17{0%,50.00%{opacity:0}51.00%,100%{opacity:1}}
+.k18{animation:k18 20s linear infinite}@keyframes k18{0%,52.50%{opacity:0}53.50%,100%{opacity:1}}
+.k19{animation:k19 20s linear infinite}@keyframes k19{0%,55.00%{opacity:0}56.00%,100%{opacity:1}}
+.k20{animation:k20 20s linear infinite}@keyframes k20{0%,57.50%{opacity:0}58.50%,100%{opacity:1}}
+.k21{animation:k21 20s linear infinite}@keyframes k21{0%,60.00%{opacity:0}61.00%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<rect x="0.5" y="0.5" width="859" height="382" rx="10" fill="#0d1117" stroke="#30363d"/>
+<rect x="0.5" y="0.5" width="859" height="515" rx="10" fill="#0d1117" stroke="#30363d"/>
 <circle cx="20" cy="18" r="5.5" fill="#ff5f57"/><circle cx="38" cy="18" r="5.5" fill="#febc2e"/><circle cx="56" cy="18" r="5.5" fill="#28c840"/>
 <text class="h" x="430" y="22">Claude Code 2.1.335 · ikea-mcp 2.0.0</text>
 <line x1="0" y1="36" x2="860" y2="36" stroke="#30363d"/>
-<text class="k0" x="24.0" y="70"><tspan class="p">›</tspan> Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?</text>
-<text class="k1" x="24.0" y="98.5"><tspan class="t">● search_products</tspan> {"query":"BILLY bookcase white","countryCode":"CA"}</text>
-<text class="k2" x="38.4" y="117.5"><tspan class="d">└ {"total":78,"items":[{"itemNo":"20522046","name":"BILLY","typeName":"Bookcase","salesPrice":{"amount":9…</tspan></text>
-<text class="k3" x="24.0" y="136.5"><tspan class="t">● find_best_store_for_item</tspan> {"itemNo":"20522046","near":{"latitude":43.65,"longitude":-79.38},"maxResults":5}</text>
-<text class="k4" x="38.4" y="155.5"><tspan class="d">└ {"stores":[{"storeId":"256","storeLabel":"256 (Etobicoke, ON, CA)","availableForCashCarry":true,"quanti…</tspan></text>
-<text class="k5" x="24.0" y="174.5"><tspan class="t">● compare_store_stock</tspan> {"itemNo":"20522046","storeIds":["256","149","372","040"]}</text>
-<text class="k6" x="38.4" y="193.5"><tspan class="d">└ [{"storeId":"256","storeLabel":"256 (Etobicoke, ON, CA)","availableForCashCarry":true,"inRange":true,"q…</tspan></text>
-<text class="k7" x="24.0" y="222">For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), <tspan class="b">Etobicoke</tspan> has the most stock of the nearby</text>
-<text class="k8" x="24.0" y="241">stores checked: <tspan class="b">61</tspan> <tspan class="b">units,</tspan> <tspan class="b">aisle</tspan> <tspan class="b">38,</tspan> <tspan class="b">bin</tspan> <tspan class="b">00</tspan>, Self Serve furniture area (12.9 km straight-line from central</text>
-<text class="k9" x="24.0" y="260">Toronto).</text>
-<text class="k10" x="24.0" y="279">North York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.</text>
-<text class="k11" x="24.0" y="298">Burlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.</text>
-<text class="k12" x="24.0" y="317">Other white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you</text>
-<text class="k13" x="24.0" y="336">want one of those.</text>
-<text class="k14" x="24.0" y="355">Stock changes, so check again just before you go.</text>
-<rect class="type" transform="scale(0 1)" x="32.3" y="58" width="770.4" height="19" fill="#0d1117"/>
+<text class="k0" x="24.0" y="70"><tspan class="p">›</tspan> Which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock?</text>
+<text class="k1" x="24.0" y="98.5"><tspan class="t">● search_products</tspan> {"query":"BILLY 책장 화이트","countryCode":"KR"}</text>
+<text class="k2" x="38.4" y="117.5"><tspan class="d">└ {"total":85,"items":[{"itemNo":"70522044","name":"BILLY 빌리","typeName":"책장","salesPrice":{"amount":6490…</tspan></text>
+<text class="k3" x="24.0" y="136.5"><tspan class="t">● search_products</tspan> {"query":"BILLY bookcase white","countryCode":"GB"}</text>
+<text class="k4" x="38.4" y="155.5"><tspan class="d">└ {"total":154,"items":[{"itemNo":"00263850","name":"BILLY","typeName":"Bookcase","salesPrice":{"amount":…</tspan></text>
+<text class="k5" x="24.0" y="174.5"><tspan class="t">● search_products</tspan> {"query":"BILLY bookcase white","countryCode":"AU"}</text>
+<text class="k6" x="38.4" y="193.5"><tspan class="d">└ {"total":27,"items":[{"itemNo":"10616564","name":"BILLY","typeName":"Bookcase","salesPrice":{"amount":1…</tspan></text>
+<text class="k7" x="24.0" y="212.5"><tspan class="t">● find_best_store_for_item</tspan> {"itemNo":"00522047","countryCode":"KR","near":{"latitude":37.5665,"longitude":1…</text>
+<text class="k8" x="38.4" y="231.5"><tspan class="d">└ {"stores":[{"storeId":"522","storeLabel":"522 (Goyang, Seoul, KR)","availableForCashCarry":true,"quanti…</tspan></text>
+<text class="k9" x="24.0" y="250.5"><tspan class="t">● find_best_store_for_item</tspan> {"itemNo":"00263850","countryCode":"GB","near":{"latitude":51.5074,"longitude":-…</text>
+<text class="k10" x="38.4" y="269.5"><tspan class="d">└ {"stores":[{"storeId":"702","storeLabel":"702 (Oxford Street, London, GB)","availableForCashCarry":true…</tspan></text>
+<text class="k11" x="24.0" y="288.5"><tspan class="t">● find_best_store_for_item</tspan> {"itemNo":"10616564","countryCode":"AU","near":{"latitude":-33.8688,"longitude":…</text>
+<text class="k12" x="38.4" y="307.5"><tspan class="d">└ {"stores":[{"storeId":"446","storeLabel":"446 (Tempe, AU)","availableForCashCarry":true,"quantity":41,"…</tspan></text>
+<text class="k13" x="24.0" y="336">White BILLY, 80×28×202 cm (other sizes not checked); stock counts per store, nearest to each city centre</text>
+<text class="k14" x="24.0" y="355">first:</text>
+<text class="k15" x="24.0" y="374"><tspan class="b">Seoul</tspan> (#00522047, ₩89,900): Goyang 810 · Gangdong 19 · Gwangmyeong 1,159 · Giheung 169</text>
+<text class="k16" x="24.0" y="393"><tspan class="b">London</tspan> (#00263850, £55; 5 closest stores): Oxford Street 2 · Hammersmith 6 · Greenwich 34 · Wembley 146 ·</text>
+<text class="k17" x="24.0" y="412">Croydon 171</text>
+<text class="k18" x="24.0" y="431"><tspan class="b">Sydney</tspan> (#10616564, A$129): Tempe 41 · Rhodes 78 · Marsden Park 51</text>
+<text class="k19" x="24.0" y="450">All listed stores show cash-and-carry availability. Stock can change, so recheck before travelling,</text>
+<text class="k20" x="24.0" y="469">especially for Oxford Street.</text>
+<text class="k21" x="24.0" y="488">Want a different size, such as 40×28×202 or 80×28×106 cm?</text>
+<rect class="type" transform="scale(0 1)" x="32.3" y="58" width="640.8" height="19" fill="#0d1117"/>
 </svg>

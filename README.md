@@ -14,10 +14,10 @@ developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
-<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_best_store_for_item and compare_store_stock. It answers that the Etobicoke store has 61 in aisle 38, bin 00, names three other stores that have it, and says the downtown store does not sell it." width="860">
+<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock. Claude calls search_products for South Korea, the United Kingdom and Australia, the first in Korean, then find_best_store_for_item near each city with that country's item number. It answers with the stores near each city and how many each has, with the price in won, pounds and Australian dollars." width="860">
 
 A replay of a real Claude Code session with ikea-mcp 2.0.0 on 3 December 2026. The answer is unedited, each tool
-result is cut to one line, and the real run took 7.4 seconds.
+result is cut to one line, as is a long call, and the real run took 11.1 seconds.
 
 ## What you can do
 
@@ -63,7 +63,7 @@ it is slower than later starts.
    }
    ```
 
-3. Ask your assistant a question, such as the one in the demo:
+3. Ask your assistant a question, such as:
 
    > Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?
 
@@ -79,29 +79,34 @@ today gives different counts.
 
 The prompt:
 
-> Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?
+> Which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock?
 
-The assistant made three ikea-mcp calls, in this order:
+The assistant made six ikea-mcp calls, in this order:
 
-1. `search_products` `{"query":"BILLY bookcase white","countryCode":"CA"}`
-2. `find_best_store_for_item` `{"itemNo":"20522046","near":{"latitude":43.65,"longitude":-79.38},"maxResults":5}`
-3. `compare_store_stock` `{"itemNo":"20522046","storeIds":["256","149","372","040"]}`
+1. `search_products` `{"query":"BILLY 책장 화이트","countryCode":"KR"}`
+2. `search_products` `{"query":"BILLY bookcase white","countryCode":"GB"}`
+3. `search_products` `{"query":"BILLY bookcase white","countryCode":"AU"}`
+4. `find_best_store_for_item` `{"itemNo":"00522047","countryCode":"KR","near":{"latitude":37.5665,"longitude":126.978},"maxResults":5,"maxDistanceKm":80}`
+5. `find_best_store_for_item` `{"itemNo":"00263850","countryCode":"GB","near":{"latitude":51.5074,"longitude":-0.1278},"maxResults":5,"maxDistanceKm":80}`
+6. `find_best_store_for_item` `{"itemNo":"10616564","countryCode":"AU","near":{"latitude":-33.8688,"longitude":151.2093},"maxResults":5,"maxDistanceKm":80}`
 
 The answer, unedited:
 
-> For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), **Etobicoke** has the most stock of the nearby stores checked: **61 units, aisle 38, bin 00**, Self Serve furniture area (12.9 km straight-line from central Toronto).
+> White BILLY, 80×28×202 cm (other sizes not checked); stock counts per store, nearest to each city centre first:
 >
-> North York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.
+> **Seoul** (#00522047, ₩89,900): Goyang 810 · Gangdong 19 · Gwangmyeong 1,159 · Giheung 169
 >
-> Burlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.
+> **London** (#00263850, £55; 5 closest stores): Oxford Street 2 · Hammersmith 6 · Greenwich 34 · Wembley 146 · Croydon 171
 >
-> Other white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you want one of those.
+> **Sydney** (#10616564, A$129): Tempe 41 · Rhodes 78 · Marsden Park 51
 >
-> Stock changes, so check again just before you go.
+> All listed stores show cash-and-carry availability. Stock can change, so recheck before travelling, especially for Oxford Street.
+>
+> Want a different size, such as 40×28×202 or 80×28×106 cm?
 
-The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). `find_best_store_for_item` asked the
-5 stores closest to the coordinates, ranked 4 and put the downtown store in `leftOut` as `not_sold_here`, which is
-how the answer can say that it does not sell the bookcase.
+The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). The bookcase has a different item
+number in each of the three countries, and each number came from that country's search: `00522047` in South Korea,
+`00263850` in the United Kingdom and `10616564` in Australia.
 
 ## Use cases
 
