@@ -2332,6 +2332,9 @@ function readmeOutputExample(readme: string, tool: string): unknown {
 
 // Lists the keys that one side has and the other lacks. Values are ignored; an empty array on either side matches any array.
 function keyDifferences(documented: unknown, returned: unknown, path: string): string[] {
+  if (Array.isArray(documented) !== Array.isArray(returned)) {
+    return [`${path} is ${Array.isArray(returned) ? "" : "not "}a list, but the README shows ${Array.isArray(documented) ? "" : "no "}list`];
+  }
   if (Array.isArray(documented) && Array.isArray(returned)) {
     return documented.length > 0 && returned.length > 0 ? keyDifferences(documented[0], returned[0], `${path}[0]`) : [];
   }
