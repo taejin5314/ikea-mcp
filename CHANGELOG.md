@@ -3,6 +3,25 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## 1.13.0
+
+### Added
+
+- **Four more countries: South Korea, the United Kingdom, Ireland and Australia.** `countryCode` takes `KR`, `GB`,
+  `IE` and `AU` in every tool, and `near` finds their stores. The catalog has 129 stores: 6 in South Korea, 26 in
+  the United Kingdom, 2 in Ireland and 10 in Australia, next to 61 in the US, 16 in Canada and 8 in Norway.
+- **Search in the country's language.** `search_products` and `get_product_details` answer South Korea in Korean
+  (`ko`) with prices in KRW. Pass `"langCode": "en"` for English product names.
+- **IKEA Østfold** (Norway, store `1352`), a small store that answers for small items.
+
+### Notes
+
+- The label of a new store follows IKEA's store name: "IKEA Seoul - Goyang" is `522 (Goyang, Seoul, KR)` and
+  "IKEA Belfast" is `113 (Belfast, GB)`. The labels of the stores that 1.12.0 had are unchanged.
+- A US item number checked at a store in South Korea or Australia answers a 404 error, "item not stocked at this
+  store", where the other countries answer `inRange: false`. Search with the country you shop in.
+- A ranking call with no `storeIds`, `near` or `countryCode` asks all 129 stores. Pass one of the three.
+
 ## 1.12.0
 
 ### Added
