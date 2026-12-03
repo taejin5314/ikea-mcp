@@ -14,10 +14,10 @@ developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
-<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA stores near Seoul, Berlin and Tokyo have the white BILLY bookcase in stock. Claude makes twelve ikea-mcp calls: it searches in South Korea, Germany and Japan, finds the stores near each city and compares their stock. It answers with four stores and their stock counts for each city, and names two stores near Tokyo that do not sell the bookcase." width="860">
+<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock. Claude calls search_products for South Korea, the United Kingdom and Australia, the first in Korean, then find_best_store_for_item near each city with that country's item number. It answers with the stores near each city and how many each has, with the price in won, pounds and Australian dollars." width="860">
 
 A replay of a real Claude Code session with ikea-mcp 2.0.0 on 3 December 2026. The answer is unedited, each tool
-result is cut to one line, as is a long call, and the real run took 17.4 seconds.
+result is cut to one line, as is a long call, and the real run took 11.1 seconds.
 
 ## What you can do
 
@@ -63,7 +63,7 @@ it is slower than later starts.
    }
    ```
 
-3. Ask your assistant a question, such as the one in the demo:
+3. Ask your assistant a question, such as:
 
    > Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?
 
@@ -79,40 +79,34 @@ today gives different counts.
 
 The prompt:
 
-> Which IKEA stores near Seoul, Berlin and Tokyo have the white BILLY bookcase in stock?
+> Which IKEA stores near Seoul, London and Sydney have the white BILLY bookcase in stock?
 
-The assistant made twelve ikea-mcp calls, in this order:
+The assistant made six ikea-mcp calls, in this order:
 
-1. `search_products` `{"query":"BILLY bookcase white","countryCode":"KR","langCode":"en"}`
-2. `search_products` `{"query":"BILLY Bücherregal weiß","countryCode":"DE"}`
-3. `search_products` `{"query":"BILLY ビリー 本棚 ホワイト","countryCode":"JP"}`
-4. `find_nearby_stores` `{"latitude":37.5665,"longitude":126.978,"countryCode":"KR","maxDistanceKm":60,"maxResults":10}`
-5. `find_nearby_stores` `{"latitude":52.52,"longitude":13.405,"countryCode":"DE","maxDistanceKm":60,"maxResults":10}`
-6. `find_nearby_stores` `{"latitude":35.6812,"longitude":139.7671,"countryCode":"JP","maxDistanceKm":60,"maxResults":10}`
-7. `get_product_details` `{"itemNo":"00522047","countryCode":"DE"}`
-8. `compare_store_stock` `{"itemNo":"00522047","storeIds":["522","726","373","582"]}`
-9. `compare_store_stock` `{"itemNo":"00522047","storeIds":["1324","447","887","448","1176","359"]}`
-10. `search_products` `{"query":"BILLY Bücherregal weiß 80x28x202","countryCode":"DE","size":50}`
-11. `get_product_details` `{"itemNo":"00263850","countryCode":"DE"}`
-12. `compare_store_stock` `{"itemNo":"00263850","storeIds":["421","324","394","129"]}`
+1. `search_products` `{"query":"BILLY 책장 화이트","countryCode":"KR"}`
+2. `search_products` `{"query":"BILLY bookcase white","countryCode":"GB"}`
+3. `search_products` `{"query":"BILLY bookcase white","countryCode":"AU"}`
+4. `find_best_store_for_item` `{"itemNo":"00522047","countryCode":"KR","near":{"latitude":37.5665,"longitude":126.978},"maxResults":5,"maxDistanceKm":80}`
+5. `find_best_store_for_item` `{"itemNo":"00263850","countryCode":"GB","near":{"latitude":51.5074,"longitude":-0.1278},"maxResults":5,"maxDistanceKm":80}`
+6. `find_best_store_for_item` `{"itemNo":"10616564","countryCode":"AU","near":{"latitude":-33.8688,"longitude":151.2093},"maxResults":5,"maxDistanceKm":80}`
 
 The answer, unedited:
 
-> White BILLY 80×28×202 cm (I assumed this size), units in stock when checked just now:
+> White BILLY, 80×28×202 cm (other sizes not checked); stock counts per store, nearest to each city centre first:
 >
-> **Seoul** (#00522047): Gwangmyeong 1,159 · Goyang 810 · Giheung 169 · Gangdong 19
+> **Seoul** (#00522047, ₩89,900): Goyang 810 · Gangdong 19 · Gwangmyeong 1,159 · Giheung 169
 >
-> **Berlin** (#00263850): Lichtenberg 122 · Spandau 58 · Waltersdorf 54 · Tempelhof 33
+> **London** (#00263850, £55; 5 closest stores): Oxford Street 2 · Hammersmith 6 · Greenwich 34 · Wembley 146 · Croydon 171
 >
-> **Tokyo** (#00522047): Bay 62 · Tachikawa 47 · Shin Misato 33 · Kohoku 29
+> **Sydney** (#10616564, A$129): Tempe 41 · Rhodes 78 · Marsden Park 51
 >
-> Not sold at Lalaport Toyosu or Yokohama Bay Quarter. "Near" means the listed stores within 60 km of each city centre.
+> All listed stores show cash-and-carry availability. Stock can change, so recheck before travelling, especially for Oxford Street.
 >
-> Stock changes quickly; I can check other sizes (such as 40×28×202 or 80×28×106) if you meant one of those.
+> Want a different size, such as 40×28×202 or 80×28×106 cm?
 
-The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). Call 7 failed: it asked Germany
-for item `00522047`, the number that South Korea and Japan use for this bookcase, and item numbers differ by
-country. The assistant then searched Germany again and found `00263850`.
+The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). The bookcase has a different item
+number in each of the three countries, and each number came from that country's search: `00522047` in South Korea,
+`00263850` in the United Kingdom and `10616564` in Australia.
 
 ## Use cases
 
