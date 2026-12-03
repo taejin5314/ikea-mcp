@@ -226,80 +226,6 @@ test("projectProduct — projects expected fields and excludes raw fields", () =
   assert.equal("onlineSellable" in out, false);
 });
 
-// ── search_products output projection ────────────────────────────────────────
-// Tests the projection formula used in the tool handler against a fixture.
-
-test("search_products projection — selects expected fields only", () => {
-  // Minimal fake SearchResponse
-  const raw = {
-    searchResultPage: {
-      searchPhrase: "billy",
-      products: {
-        main: {
-          items: [
-            {
-              type: "PRODUCT",
-              product: {
-                id: "abc",
-                itemNo: "20522046",
-                itemNoGlobal: "20522046",
-                name: "BILLY",
-                typeName: "Bookcase",
-                itemMeasureReferenceText: '31 1/2x11x79 1/2"',
-                mainImageUrl: "https://example.com/img.jpg",
-                pipUrl: "https://www.ikea.com/us/en/p/billy/",
-                onlineSellable: true,
-                lastChance: false,
-                ratingValue: 4.8,
-                ratingCount: 1000,
-                salesPrice: { currencyCode: "USD", numeral: 69.99 },
-                validDesignText: "white",
-              },
-            },
-          ],
-          start: 0,
-          end: 1,
-          max: 97,
-          moreToken: null,
-        },
-      },
-    },
-  };
-
-  // Mirrors the projection in src/tools/search_products.ts
-  const main = raw.searchResultPage.products.main;
-  const output = {
-    total: main.max,
-    items: main.items.filter((i) => i.product != null).map(({ product: p }) => ({
-      itemNo: p.itemNo,
-      name: p.name,
-      typeName: p.typeName,
-      salesPrice: { amount: p.salesPrice.numeral, currencyCode: p.salesPrice.currencyCode },
-      pipUrl: p.pipUrl,
-      imageUrl: p.mainImageUrl,
-      ratingValue: p.ratingValue,
-      ratingCount: p.ratingCount,
-    })),
-  };
-
-  assert.equal(output.total, 97);
-  assert.equal(output.items.length, 1);
-
-  const item = output.items[0];
-  assert.deepEqual(Object.keys(item).sort(), [
-    "imageUrl", "itemNo", "name", "pipUrl", "ratingCount", "ratingValue", "salesPrice", "typeName",
-  ].sort());
-  assert.equal(item.itemNo, "20522046");
-  assert.equal(item.name, "BILLY");
-  assert.deepEqual(item.salesPrice, { amount: 69.99, currencyCode: "USD" });
-  assert.equal(item.imageUrl, "https://example.com/img.jpg");
-
-  // Fields that must NOT be present
-  assert.equal("id" in item, false);
-  assert.equal("mainImageUrl" in item, false);
-  assert.equal("onlineSellable" in item, false);
-});
-
 // ── projectMultiItemStock ─────────────────────────────────────────────────────
 
 function makeAvailability(itemNo: string, quantity: number) {
@@ -1276,6 +1202,38 @@ test("search_products still answers a search response in today's shape", async (
     assert.equal(parsed.items.length, 1);
     assert.deepEqual(parsed.items[0].salesPrice, { amount: 79, currencyCode: "USD" });
     assert.equal(parsed.items[0].name, "BILLY");
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("search_products gives each item the color and size IKEA sends, so variants can be told apart", async () => {
+  const body = makeSearchResponse();
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
+  try {
+    const result = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+    const item = JSON.parse(result.content[0].text).items[0];
+    assert.equal(item.designText, "white");
+    assert.equal(item.measureText, '31 1/2x11x79 1/2 "');
+    assert.deepEqual(Object.keys(item).sort(), [
+      "designText", "imageUrl", "itemNo", "measureText", "name", "pipUrl", "ratingCount", "ratingValue", "salesPrice",
+      "typeName",
+    ]);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("search_products answers null color and size when IKEA leaves them out", async () => {
+  const product = makeSearchProduct();
+  delete product.validDesignText;
+  delete product.itemMeasureReferenceText;
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct(product))));
+  try {
+    const result = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+    const item = JSON.parse(result.content[0].text).items[0];
+    assert.equal(item.designText, null);
+    assert.equal(item.measureText, null);
   } finally {
     fetchMock.mock.restore();
   }
