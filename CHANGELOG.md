@@ -31,6 +31,10 @@ and meaning do not change within a major version.
 
 ### Changed
 
+- **A search in a newly supported country answers in that country's language.** 1.13.0 took any two-letter
+  `countryCode` in `search_products` and `get_product_details` and used `en` outside its seven countries, so a call
+  for `DE`, `SE` or `JP` answered in English. It now answers in German, Swedish or Japanese. Pass
+  `"langCode": "en"` to get the English answer.
 - **A country and language IKEA has no site for gets its own message.** `search_products` and
   `get_product_details` answered `HTTP 404` for a pair such as `FR` with `en`, or for `UK`. They now say that IKEA
   has no site for that `countryCode` and `langCode`, and for `UK` that the United Kingdom is `GB`.
