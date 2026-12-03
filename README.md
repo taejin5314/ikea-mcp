@@ -6,30 +6,109 @@
 [![CI](https://github.com/taejin5314/ikea-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/taejin5314/ikea-mcp/actions/workflows/ci.yml)
 [![Live smoke](https://github.com/taejin5314/ikea-mcp/actions/workflows/live-smoke.yml/badge.svg)](https://github.com/taejin5314/ikea-mcp/actions/workflows/live-smoke.yml)
 
-An MCP server that lets an AI assistant search IKEA products and check live in-store stock in the US, Canada and Norway.
-Ask "which store near me has everything on this list?" and the assistant answers from IKEA's own stock data.
+ikea-mcp is an MCP server that lets an AI assistant search IKEA products and check live in-store stock in the US,
+Canada and Norway. Before a trip, you want to know which nearby store has an item, or every item on your list. With
+ikea-mcp, you ask your assistant once instead of checking store by store. It is for people who plan an IKEA trip with
+Claude or another MCP client, and for developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
-## Quick start
+<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock. Claude calls search_products, find_nearby_stores and compare_store_stock, then answers that four stores near Toronto have it, with the distance and stock count of each." width="860">
 
-Add it to Claude Desktop (`claude_desktop_config.json`), Claude Code (`.mcp.json`) or any MCP client that speaks
-stdio:
+A replay of a real Claude Code session with ikea-mcp 1.11.0 on 3 December 2026. The answer is unedited, each tool
+result is cut to one line, and the real run took 8.6 seconds.
 
-```json
-{
-  "mcpServers": {
-    "ikea-mcp": {
-      "command": "npx",
-      "args": ["-y", "ikea-mcp"]
-    }
-  }
-}
-```
+## What you can do
 
-Then ask in plain language:
+Ask your assistant in plain language. ikea-mcp gives it these abilities:
 
-> Find the white BILLY bookcase and tell me which store near Toronto has it in stock.
+- Search IKEA products by keyword, with price and rating (`search_products`).
+- Check the live stock of an item at one store (`check_store_stock`), or of several items at once
+  (`check_multi_item_stock`).
+- Find the nearest stores that have an item (`find_best_store_for_item` with `near`, and `maxDistanceKm` to set a
+  radius).
+- Find the store that can fill a whole shopping list, or most of it (`find_best_store_for_cart`).
+- Compare the stock of an item across every store in a country (`compare_store_stock` with `countryCode`).
+- Run the server locally over stdio, or host it over Streamable HTTP for remote clients (see [Transports](#transports)).
+
+## Get started
+
+You add ikea-mcp to your MCP client and ask it a stock question. The first start downloads the package with `npx`, so
+it is slower than later starts.
+
+1. Install Node.js 20 or later. Run `node --version`. You should see `v20` or a higher version.
+2. Add the server to your MCP client.
+
+   - **Claude Code.** Run `claude mcp add ikea-mcp -- npx -y ikea-mcp`. Then run `claude mcp list`. You should see
+     `ikea-mcp: npx -y ikea-mcp - ✔ Connected`.
+   - **Claude Desktop.** Open the Claude menu and choose **Settings**, then **Developer**, then **Edit Config**.
+     Add the JSON below to the file, then quit Claude Desktop completely and start it again. The file is
+     `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and
+     `%APPDATA%\Claude\claude_desktop_config.json` on Windows.
+   - **Other MCP clients.** Use the same `command` and `args` in the client's MCP server settings. The server talks
+     MCP over stdio.
+
+   ```json
+   {
+     "mcpServers": {
+       "ikea-mcp": {
+         "command": "npx",
+         "args": ["-y", "ikea-mcp"]
+       }
+     }
+   }
+   ```
+
+3. Ask your assistant a question, such as the one in the demo:
+
+   > Which IKEA store near Toronto has the white BILLY bookcase in stock?
+
+   Your client may ask you to allow each ikea-mcp tool the first time. The assistant then calls the tools and answers
+   with the stores near Toronto that have the bookcase and how many each one has.
+
+## Example
+
+This is the session in the demo, captured on 3 December 2026 with Claude Code 2.1.335 and `claude-sonnet-5-5`.
+Stock numbers change, so the same prompt today gives different counts.
+
+The prompt:
+
+> Which IKEA store near Toronto has the white BILLY bookcase in stock?
+
+The assistant made three ikea-mcp calls, in this order:
+
+1. `search_products` `{"query":"BILLY bookcase white","countryCode":"CA"}`
+2. `find_nearby_stores` `{"latitude":43.65,"longitude":-79.38,"countryCode":"CA","maxResults":5}`
+3. `compare_store_stock` `{"itemNo":"20522046","storeIds":["659","256","149","372","040"],"sortBy":"quantity"}`
+
+The answer, unedited:
+
+> The white BILLY bookcase (item 20522046, CA$90) is in stock at four stores near Toronto:
+>
+> - **Etobicoke** (12.9 km): 65 in stock
+> - **North York** (13.1 km): 28 in stock
+> - **Vaughan** (19.5 km): 34 in stock
+> - **Burlington** (51 km): 71 in stock
+>
+> The Toronto Downtown store doesn't carry it for cash-and-carry. Etobicoke and North York are the closest options.
+>
+> Several white BILLY sizes are listed, from CA$50 to CA$100. I checked the first search result, so tell me if you want a different size.
+
+The full tool results are in [`docs/demo/session.json`](docs/demo/session.json).
+
+## Use cases
+
+Each use case below names a situation, a prompt you could type, and the tools it uses.
+
+- **Plan a trip for one item.** "I want two white KALLAX shelf units. Which store near Seattle has at least 2?" uses
+  `search_products`, then `find_best_store_for_item` with `near` and `minQuantity`.
+- **Make one trip for a whole list.** "I need two BILLY bookcases, a POÄNG armchair and a LACK side table. Which store
+  near Calgary has all of them?" uses `search_products`, then `find_best_store_for_cart` with `near`.
+- **Find a scarce item anywhere in a country.** "Which IKEA stores in Norway have the KLIPPAN sofa in stock?" uses
+  `search_products`, then `compare_store_stock` with `countryCode`.
+- **Serve a team or a remote agent, or learn from the code.** Host the server over HTTP with an `API_KEY` (see
+  [Deploy](#deploy-http-transport)) and point remote clients at `/mcp`. To read it as a small reference MCP server,
+  start with [How it is built](#how-it-is-built).
 
 ## What it answers
 
