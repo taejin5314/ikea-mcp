@@ -9,6 +9,7 @@ import type { CountryCode } from "./countries.js";
 // Small-format stores added 2026-11-11 from IKEA's public store lists (buClassification SMALL with
 //   cash-and-carry), each probed against the stock API with item 20522046 and returning a quantity:
 //   US 658, 1013, 1100, 1130, 1132, 1232, 1253, 1284, 1309; CA 1340.
+// 1244 (Sarasota, FL) added 2026-12-03 from IKEA's US store list, probed the same way: quantity 31.
 // 508 (Memphis, TN) removed 2026-11-11: the stock API answers 422 "The store is currently inactive"
 //   and IKEA's store list no longer has it.
 // 698 (CA — unknown city) returns 422 from stock API — excluded.
@@ -90,6 +91,7 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "1130", city: "Chantilly", region: "VA", countryCode: "US" },
   { storeId: "1132", city: "Scottsdale", region: "AZ", countryCode: "US" },
   { storeId: "1232", city: "Huntsville", region: "AL", countryCode: "US" },
+  { storeId: "1244", city: "Sarasota", region: "FL", countryCode: "US" },
   { storeId: "1253", city: "Webster", region: "TX", countryCode: "US" },
   { storeId: "1284", city: "Culver City", region: "CA", countryCode: "US" },
   { storeId: "1309", city: "Tulsa", region: "OK", countryCode: "US" },
