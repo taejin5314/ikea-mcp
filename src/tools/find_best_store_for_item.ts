@@ -3,12 +3,12 @@ import { getStoreStock, projectStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
 import { pMap } from "../utils/http.js";
-import { COUNTRY_CODES } from "../data/countries.js";
+import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForItemTool = {
   name: "find_best_store_for_item",
   description:
-    "Find stores with the highest in-stock quantity for an item. Returns up to maxResults stores sorted by quantity descending, or nearest first when `near` is given. Optionally filter by countryCode ('US', 'CA' or 'NO'). Explicit storeIds take precedence over countryCode.",
+    "Find stores with the highest in-stock quantity for an item. Returns up to maxResults stores sorted by quantity descending, or nearest first when `near` is given. Optionally filter by countryCode (" + COUNTRY_CODES_TEXT + "). Explicit storeIds take precedence over countryCode.",
   inputSchema: {
     type: "object",
     properties: {

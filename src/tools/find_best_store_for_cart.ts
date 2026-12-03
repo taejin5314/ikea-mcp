@@ -3,12 +3,12 @@ import { getMultiItemStock, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
 import { pMap } from "../utils/http.js";
-import { COUNTRY_CODES } from "../data/countries.js";
+import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForCartTool = {
   name: "find_best_store_for_cart",
   description:
-    "Find the best store to buy multiple items in one trip. Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. Optionally filter by countryCode ('US', 'CA' or 'NO'). Explicit storeIds take precedence over countryCode.",
+    "Find the best store to buy multiple items in one trip. Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. Optionally filter by countryCode (" + COUNTRY_CODES_TEXT + "). Explicit storeIds take precedence over countryCode.",
   inputSchema: {
     type: "object",
     properties: {

@@ -92,4 +92,10 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "371": { lat: 63.4286, lon: 10.4738 }, // IKEA Trondheim - Leangen
   "390": { lat: 60.8402, lon: 11.0575 }, // IKEA Hamar - Ringsaker
   "441": { lat: 60.4761, lon: 5.3320 }, // IKEA Bergen - Åsane
+  "373": { lat: 37.4242, lon: 126.8832 }, // IKEA Seoul - Gwangmyeong
+  "522": { lat: 37.6303, lon: 126.8632 }, // IKEA Seoul - Goyang
+  "582": { lat: 37.2230, lon: 127.1159 }, // IKEA Seoul - Giheung
+  "602": { lat: 35.1905, lon: 129.2101 }, // IKEA Busan - Dongbusan
+  "726": { lat: 37.5669, lon: 127.1570 }, // IKEA Seoul - Gangdong
+  "1358": { lat: 36.4232, lon: 127.3989 }, // IKEA Daejeon - Hyundai Premium
 };

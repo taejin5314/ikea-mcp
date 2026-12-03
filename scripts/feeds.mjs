@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Country code → the locale path of that country's ikea.com site. Add a line here when adding a country. */
-export const FEEDS = { US: "us/en", CA: "ca/en", NO: "no/no" };
+export const FEEDS = { US: "us/en", CA: "ca/en", NO: "no/no", KR: "kr/ko" };
 
 /** The store records in src/data/stores.ts, as { storeId, countryCode }. */
 export function readCatalog() {
@@ -15,6 +15,27 @@ export function readCatalog() {
   );
   if (records.length === 0) throw new Error("no store records found in src/data/stores.ts");
   return records;
+}
+
+/**
+ * The catalog record for one location in IKEA's store list. US and CA records carry the city and the state or
+ * province. Elsewhere the label follows IKEA's own store name: "IKEA Seoul - Goyang" gives city "Seoul" and
+ * name "Goyang", and a name without " - " gives the city only.
+ */
+export function catalogRecord(countryCode, store) {
+  const storeId = String(store.id);
+  if (countryCode === "US" || countryCode === "CA") {
+    const region = (store.address?.stateProvinceCode ?? "").replace(/^(US|CA)/, "").trim();
+    return { storeId, city: store.address?.city ?? "", ...(region && { region }), countryCode };
+  }
+  const [city, ...rest] = String(store.name).replace(/^IKEA /, "").split(" - ");
+  const name = rest.join(" - ");
+  return { storeId, ...(name && { name }), city, countryCode };
+}
+
+/** A catalog record as the line to paste into src/data/stores.ts. */
+export function recordLine(record) {
+  return `{ ${Object.entries(record).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")} },`;
 }
 
 /** IKEA's public store list for one country: every location, including ones without stock. */

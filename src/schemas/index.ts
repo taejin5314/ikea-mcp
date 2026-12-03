@@ -42,7 +42,7 @@ const toUpper = (v: unknown): unknown =>
 const CountryCode2 = z.preprocess(toUpper, z.string().length(2));
 
 // Uppercase-normalised enum restricted to the countries in the store catalog.
-// Accepts "us"/"ca"/"no" and normalises to "US"/"CA"/"NO".
+// Accepts any case ("kr") and normalises to uppercase ("KR").
 const CountryCodeEnum = z.preprocess(toUpper, z.enum(COUNTRY_CODES));
 
 // Two-letter language code for the search API. Optional on input; filled from the
