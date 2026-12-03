@@ -3,6 +3,23 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## 1.12.0
+
+### Added
+
+- **Size and color in search results.** Each item of `search_products` carries `designText` and `measureText`, the
+  two fields `get_product_details` already returns, so a model can tell variants of one product apart.
+- **Where an item is in the store, and when more arrives.** Rows of `check_store_stock`, `compare_store_stock` and
+  `check_multi_item_stock` carry `salesLocations` (aisle and bin, or the department) and `restocks` (the deliveries
+  IKEA plans). Both are `[]` when IKEA sends nothing.
+- **IKEA Sarasota** (US, store `1244`). The catalog has 84 stores, 61 of them in the US.
+
+### Fixed
+
+- **A product with no reviews no longer fails a search.** IKEA leaves `ratingValue` and `ratingCount` out of such a
+  product. Since 1.11.0 the response check rejected the whole `search_products` or `get_product_details` call. Both
+  keys now answer `null`.
+
 ## 1.11.0
 
 ### Changed
