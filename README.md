@@ -16,7 +16,7 @@ Read-only, no account or API key needed, runs with one `npx` command.
 <img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_nearby_stores, find_best_store_for_item and check_store_stock twice. It answers that the Etobicoke store has 63 in aisle 38, bin 00, and names three other stores that have it." width="860">
 
 A replay of a real Claude Code session with ikea-mcp 1.12.0 on 3 December 2026. The answer is unedited, each tool
-result is cut to one line, and the real run took 8.6 seconds.
+result is cut to one line, as is a long call, and the real run took 8.6 seconds.
 
 ## What you can do
 
@@ -296,7 +296,8 @@ Captured with ikea-mcp 1.12.0 against the live API on 3 December 2026. The sampl
 ### `search_products`
 
 Search IKEA products by keyword. Each item has its color in `designText` and its size in `measureText`, so a model
-can tell variants apart. Either field is `null` when IKEA leaves it out.
+can tell variants apart. `measureText` is an empty string when IKEA sends no size for the product. On 3 December 2026
+that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leaves it out.
 
 **Input**
 | param | type | default | required |
