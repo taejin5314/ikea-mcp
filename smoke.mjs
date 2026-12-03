@@ -31,6 +31,24 @@ function send(msg) {
   server.stdin.write(JSON.stringify(msg) + "\n");
 }
 
+const LEFT_OUT_REASONS = ["unknown_store", "not_stocked", "store_error", "not_sold_here", "no_quantity", "below_min_quantity"];
+
+// A ranking tool's answer: { stores, searched, leftOut }, where every store asked is ranked, left out with a reason, or below the maxResults cut.
+function rankingOk(d, searched) {
+  return (
+    Array.isArray(d.stores) &&
+    Array.isArray(d.leftOut) &&
+    d.searched === searched &&
+    d.stores.length + d.leftOut.length <= searched &&
+    d.stores.every((r) => typeof r.storeId === "string" && typeof r.storeLabel === "string" && (r.quantity === undefined || typeof r.quantity === "number")) &&
+    d.leftOut.every((r) => typeof r.storeLabel === "string" && LEFT_OUT_REASONS.includes(r.reason))
+  );
+}
+
+function leftOutText(d) {
+  return d.leftOut.map((r) => `${r.storeId}:${r.reason}`).join(", ") || "none";
+}
+
 function readNext(timeout = 10000) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error("timeout")), timeout);
@@ -127,7 +145,7 @@ try {
     console.log("find_best_store_for_item FAIL:", JSON.stringify(best.error));
   } else {
     const d = JSON.parse(best.result.content[0].text);
-    console.log(`find_best_store_for_item OK — ${d.length} result(s), top: storeId=${d[0]?.storeId} qty=${d[0]?.quantity}`);
+    console.log(`find_best_store_for_item ${rankingOk(d, 3) ? "OK" : "SHAPE_MISMATCH"} — ${d.stores?.length} result(s), top: storeId=${d.stores?.[0]?.storeId} qty=${d.stores?.[0]?.quantity}, left out: ${leftOutText(d)}`);
   }
   // get_product_details
   send({ jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "get_product_details", arguments: { itemNo: "20522046" } } });
@@ -168,8 +186,7 @@ try {
     console.log("find_best_store_for_item[mixed] FAIL:", JSON.stringify(bestCA.error));
   } else {
     const d = JSON.parse(bestCA.result.content[0].text);
-    const shapeOk = Array.isArray(d) && d.every((r) => typeof r.storeId === "string" && typeof r.storeLabel === "string" && (r.quantity === null || typeof r.quantity === "number"));
-    console.log(`find_best_store_for_item[mixed] ${shapeOk ? "OK" : "SHAPE_MISMATCH"} — ${d.length} result(s): ${d.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}`);
+    console.log(`find_best_store_for_item[mixed] ${rankingOk(d, 4) ? "OK" : "SHAPE_MISMATCH"} — ${d.stores?.length} result(s): ${d.stores?.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}, left out: ${leftOutText(d)}`);
   }
 
   // compare_store_stock — countryCode=CA (no storeIds)
@@ -190,8 +207,31 @@ try {
     console.log("find_best_store_for_item[countryCode=CA] FAIL:", JSON.stringify(bestCCFilter.error));
   } else {
     const d = JSON.parse(bestCCFilter.result.content[0].text);
-    const shapeOk2 = Array.isArray(d) && d.every((r) => typeof r.storeId === "string" && typeof r.storeLabel === "string" && (r.quantity === null || typeof r.quantity === "number"));
-    console.log(`find_best_store_for_item[countryCode=CA] ${shapeOk2 ? "OK" : "SHAPE_MISMATCH"} — ${d.length} result(s): ${d.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}`);
+    const allCA = [...(d.stores ?? []), ...(d.leftOut ?? [])].every((r) => String(r.storeLabel).endsWith("CA)"));
+    console.log(`find_best_store_for_item[countryCode=CA] ${rankingOk(d, 16) && allCA ? "OK" : "SHAPE_MISMATCH"} — ${d.stores?.length} result(s): ${d.stores?.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}, searched: ${d.searched}, left out: ${leftOutText(d)}`);
+  }
+
+  // The ranking tools need a place: a call with none of near, countryCode and storeIds is an error, and asks IKEA nothing.
+  for (const [name, args] of [
+    ["find_best_store_for_item", { itemNo: "20522046" }],
+    ["find_best_store_for_cart", { items: [{ itemNo: "20522046" }] }],
+  ]) {
+    send({ jsonrpc: "2.0", id: `${name}-no-place`, method: "tools/call", params: { name, arguments: args } });
+    const r = await readNext(10000);
+    const text = r.result?.content?.[0]?.text ?? JSON.stringify(r.error);
+    const ok = r.result?.isError === true && text.includes("Say where to look: pass near");
+    console.log(`${name}[no place] ${ok ? "OK (rejected)" : "MISMATCH"} — ${text.slice(0, 90)}`);
+  }
+
+  // find_best_store_for_cart — a known store and a made-up one
+  send({ jsonrpc: "2.0", id: 16, method: "tools/call", params: { name: "find_best_store_for_cart", arguments: { items: [{ itemNo: "20522046" }], storeIds: ["256", "999"] } } });
+  const cart = await readNext(15000);
+  if (cart.error || cart.result?.isError) {
+    console.log("find_best_store_for_cart FAIL:", JSON.stringify(cart.error ?? cart.result.content[0].text));
+  } else {
+    const d = JSON.parse(cart.result.content[0].text);
+    const ok = rankingOk(d, 2) && d.stores[0]?.storeId === "256" && d.leftOut[0]?.storeId === "999" && d.leftOut[0]?.reason === "unknown_store";
+    console.log(`find_best_store_for_cart ${ok ? "OK" : "MISMATCH"} — ranked: ${d.stores?.map((r) => `${r.storeId}(${r.fulfilledCount}/${r.totalCount})`).join(", ")}, left out: ${leftOutText(d)}`);
   }
 
   // ── Countries outside North America ─────────────────────────────────────────
@@ -275,8 +315,8 @@ try {
     console.log("find_best_store_for_item[near Toronto] FAIL:", JSON.stringify(bestNear.error ?? bestNear.result.content[0].text));
   } else {
     const d = JSON.parse(bestNear.result.content[0].text);
-    const ok = d.every((r) => typeof r.distanceKm === "number" && String(r.storeLabel).endsWith("CA)"));
-    console.log(`find_best_store_for_item[near Toronto] ${ok ? "OK" : "MISMATCH"} — ${d.length} result(s): ${d.map((r) => `${r.storeId}(${r.quantity}, ${r.distanceKm} km)`).join(", ")}`);
+    const ok = rankingOk(d, 4) && [...d.stores, ...d.leftOut].every((r) => typeof r.distanceKm === "number" && String(r.storeLabel).endsWith("CA)"));
+    console.log(`find_best_store_for_item[near Toronto] ${ok ? "OK" : "MISMATCH"} — ${d.stores?.length} result(s): ${d.stores?.map((r) => `${r.storeId}(${r.quantity}, ${r.distanceKm} km)`).join(", ")}, left out: ${leftOutText(d)}`);
   }
 
   // check_store_stock — where in the store, and when more arrives (256 Etobicoke, ON, CA)

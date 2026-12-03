@@ -2,13 +2,17 @@ import { FindBestStoreForCartInput } from "../schemas/index.js";
 import { getMultiItemStock, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
+import { leftOutStore, type Ranking } from "./ranking.js";
 import { pMap } from "../utils/http.js";
 import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForCartTool = {
   name: "find_best_store_for_cart",
   description:
-    "Find the best store to buy multiple items in one trip. Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. Optionally filter by countryCode (" + COUNTRY_CODES_TEXT + "). Explicit storeIds take precedence over countryCode.",
+    "Find the best store to buy multiple items in one trip. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
+    "Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. " +
+    "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store). " +
+    "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   inputSchema: {
     type: "object",
     properties: {
@@ -25,11 +29,11 @@ export const findBestStoreForCartTool = {
         minItems: 1,
         maxItems: 20,
       },
-      storeIds: { type: "array", items: { type: "string" } },
-      countryCode: { type: "string", enum: [...COUNTRY_CODES] },
+      storeIds: { type: "array", items: { type: "string" }, description: "Search exactly these stores. One of near, countryCode or storeIds is required." },
+      countryCode: { type: "string", enum: [...COUNTRY_CODES], description: "Search every store in this country, or with near, only its stores. One of near, countryCode or storeIds is required." },
       near: {
         type: "object",
-        description: "Search only the stores closest to this point (the user's city or address). Use this instead of countryCode when you know where the user is.",
+        description: "Search only the stores closest to this point (the user's city or address). Use this instead of countryCode when you know where the user is. One of near, countryCode or storeIds is required.",
         properties: { latitude: { type: "number" }, longitude: { type: "number" } },
         required: ["latitude", "longitude"],
       },
@@ -54,12 +58,11 @@ export const findBestStoreForCartTool = {
       10,
     );
 
+    // A 405 means IKEA does not know the store, and it comes back on every item.
+    const isUnknown = (r: (typeof storeResults)[number]) => r.projected[0]?.errors.some((e) => e.code === 405) ?? false;
+    const leftOut = storeResults.filter(isUnknown).map((r) => leftOutStore(r.storeId, "unknown_store", distances));
     const scored = storeResults
-      .filter((r) => {
-        // Exclude stores where a 405 store error hit all items
-        const firstErrors = r.projected[0]?.errors ?? [];
-        return !firstErrors.some((e) => e.code === 405);
-      })
+      .filter((r) => !isUnknown(r))
       .map(({ storeId, projected }) => {
         const items = input.items.map((item, i) => {
           const p = projected[i];
@@ -87,7 +90,7 @@ export const findBestStoreForCartTool = {
       return a.storeId.localeCompare(b.storeId);
     });
 
-    const ranked = scored.slice(0, input.maxResults).map(({ storeId, fulfilledCount, totalStock: _ts, items }) => ({
+    const stores = scored.slice(0, input.maxResults).map(({ storeId, fulfilledCount, totalStock: _ts, items }) => ({
       storeId,
       storeLabel: storeLabel(storeId) ?? storeId,
       allSufficient: fulfilledCount === input.items.length,
@@ -97,6 +100,7 @@ export const findBestStoreForCartTool = {
       items,
     }));
 
-    return { content: [{ type: "text", text: JSON.stringify(ranked, null, 2) }] };
+    const answer: Ranking<(typeof stores)[number]> = { stores, searched: targetIds.length, leftOut };
+    return { content: [{ type: "text", text: JSON.stringify(answer, null, 2) }] };
   },
 };

@@ -14,6 +14,11 @@ developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
+> **This page describes ikea-mcp 2.0.0, which is not on npm yet.** `npx -y ikea-mcp` installs 1.13.0. There,
+> `find_best_store_for_item` and `find_best_store_for_cart` return a plain array of stores, and a call with no
+> `storeIds`, `near` or `countryCode` searches every store. The page for 1.13.0 is the
+> [README at v1.13.0](https://github.com/taejin5314/ikea-mcp/blob/v1.13.0/README.md).
+
 <img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_nearby_stores, find_best_store_for_item and check_store_stock twice. It answers that the Etobicoke store has 63 in aisle 38, bin 00, and names three other stores that have it." width="860">
 
 A replay of a real Claude Code session with ikea-mcp 1.12.0 on 3 December 2026. The answer is unedited, each tool
@@ -100,7 +105,9 @@ The answer, unedited:
 >
 > Stock counts change during the day, so confirm on the IKEA site before you drive out.
 
-The full tool results are in [`docs/demo/session.json`](docs/demo/session.json).
+The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). They are 1.12.0 results. From 2.0.0,
+`find_best_store_for_item` answers `{ stores, searched, leftOut }` instead of a bare list, so the downtown store
+would appear in `leftOut` as `not_sold_here`.
 
 ## Use cases
 
@@ -121,7 +128,9 @@ Each use case below names a situation, a prompt you could type, and the tools it
 
 ## What it answers
 
-These are real responses from ikea-mcp 1.12.0 against the live IKEA API, captured on 3 December 2026.
+These are real responses from the live IKEA API, captured on 3 December 2026. The `search_products` and
+`check_store_stock` samples come from ikea-mcp 1.12.0. The two ranking samples come from the 2.0.0 code, captured
+before its release, because their answer changed shape in 2.0.0.
 
 `search_products` `{ "query": "BILLY bookcase", "countryCode": "CA", "size": 3 }`. `designText` and `measureText` tell
 the two white BILLY sizes apart.
@@ -159,30 +168,44 @@ the two white BILLY sizes apart.
 `find_best_store_for_item` `{ "itemNo": "20522046", "countryCode": "CA", "maxResults": 3 }`
 
 ```json
-[
-  { "storeId": "003", "storeLabel": "003 (Richmond, BC, CA)", "quantity": 224, "messageType": "HIGH_IN_STOCK" },
-  { "storeId": "040", "storeLabel": "040 (Burlington, ON, CA)", "quantity": 66, "messageType": "HIGH_IN_STOCK" },
-  { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 63, "messageType": "HIGH_IN_STOCK" }
-]
+{
+  "stores": [
+    { "storeId": "003", "storeLabel": "003 (Richmond, BC, CA)", "quantity": 224, "messageType": "HIGH_IN_STOCK" },
+    { "storeId": "040", "storeLabel": "040 (Burlington, ON, CA)", "quantity": 64, "messageType": "HIGH_IN_STOCK" },
+    { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 61, "messageType": "HIGH_IN_STOCK" }
+  ],
+  "searched": 16,
+  "leftOut": [
+    { "storeId": "349", "storeLabel": "349 (Edmonton, AB, CA)", "reason": "no_quantity" },
+    { "storeId": "659", "storeLabel": "659 (Toronto Downtown, ON, CA)", "reason": "not_sold_here" }
+  ]
+}
 ```
+
+The tool asked all 16 stores in Canada. It ranked 3 and left out 2, each with its reason. The other 11 have the
+bookcase but did not make the top 3.
 
 `find_best_store_for_cart` with the two BILLY sizes, ranked by how much of the cart each store can fill:
 `{ "items": [{ "itemNo": "20522046", "quantity": 2 }, { "itemNo": "50522040", "quantity": 1 }], "countryCode": "CA", "maxResults": 2 }`
 
 ```json
-[
-  {
-    "storeId": "003",
-    "storeLabel": "003 (Richmond, BC, CA)",
-    "allSufficient": true,
-    "fulfilledCount": 2,
-    "totalCount": 2,
-    "items": [
-      { "itemNo": "20522046", "quantity": 2, "inStock": 224, "sufficient": true },
-      { "itemNo": "50522040", "quantity": 1, "inStock": 1, "sufficient": true }
-    ]
-  }
-]
+{
+  "stores": [
+    {
+      "storeId": "040",
+      "storeLabel": "040 (Burlington, ON, CA)",
+      "allSufficient": true,
+      "fulfilledCount": 2,
+      "totalCount": 2,
+      "items": [
+        { "itemNo": "20522046", "quantity": 2, "inStock": 64, "sufficient": true },
+        { "itemNo": "50522040", "quantity": 1, "inStock": 65, "sufficient": true }
+      ]
+    }
+  ],
+  "searched": 16,
+  "leftOut": []
+}
 ```
 
 `check_store_stock` `{ "itemNo": "20522046", "storeId": "256" }`. `salesLocations` names the shelf in the Etobicoke
@@ -219,9 +242,9 @@ out `availableForCashCarry`. The cart sample shows one of two stores. The `check
 | `check_store_stock`        | Check cash-and-carry stock at one store                                |
 | `check_multi_item_stock`   | Check stock for multiple items at one store                            |
 | `compare_store_stock`      | Compare stock across explicit stores or a whole country                |
-| `find_best_store_for_item` | Rank stores by in-stock quantity, or the nearest stores that have it   |
+| `find_best_store_for_item` | Rank the stores in one place by stock, and say why others were left out |
 | `check_cart_availability`  | Check whether every item in a shopping list is available at one store  |
-| `find_best_store_for_cart` | Rank stores by how much of a multi-item cart they can fill             |
+| `find_best_store_for_cart` | Rank the stores in one place by how much of a cart they can fill       |
 
 ## Finding stores by place
 
@@ -232,23 +255,33 @@ and answer nearest first:
 `find_best_store_for_item` `{ "itemNo": "20522046", "near": { "latitude": 43.65, "longitude": -79.38 } }`
 
 ```json
-[
-  { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 63, "messageType": "HIGH_IN_STOCK", "distanceKm": 12.9 },
-  { "storeId": "149", "storeLabel": "149 (North York, ON, CA)", "quantity": 27, "messageType": "HIGH_IN_STOCK", "distanceKm": 13.1 },
-  { "storeId": "372", "storeLabel": "372 (Vaughan, ON, CA)", "quantity": 33, "messageType": "HIGH_IN_STOCK", "distanceKm": 19.5 }
-]
+{
+  "stores": [
+    { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 61, "messageType": "HIGH_IN_STOCK", "distanceKm": 12.9 },
+    { "storeId": "149", "storeLabel": "149 (North York, ON, CA)", "quantity": 27, "messageType": "HIGH_IN_STOCK", "distanceKm": 13.1 },
+    { "storeId": "372", "storeLabel": "372 (Vaughan, ON, CA)", "quantity": 31, "messageType": "HIGH_IN_STOCK", "distanceKm": 19.5 }
+  ],
+  "searched": 5,
+  "leftOut": [
+    { "storeId": "659", "storeLabel": "659 (Toronto Downtown, ON, CA)", "reason": "not_sold_here", "distanceKm": 1.1 }
+  ]
+}
 ```
 
-Captured with ikea-mcp 1.12.0 against the live API on 3 December 2026. The sample leaves out `availableForCashCarry`.
+Captured from the 2.0.0 code, before its release, against the live API on 3 December 2026. The sample leaves out
+`availableForCashCarry`. The closest store, Toronto Downtown, does not sell this bookcase, so it is in `leftOut`
+instead of missing without a word.
 
 - `near` searches the 5 closest stores by default; set `nearestStores` (1–20) to widen it. Add `countryCode` to stay
   inside one country near a border.
 - `maxDistanceKm` (a number greater than 0), used together with `near`, leaves out stores farther than that
   straight-line distance, as in `{ "itemNo": "20522046", "near": { "latitude": 43.65, "longitude": -79.38 }, "maxDistanceKm": 100 }`.
-  If no store is within it the tools return `[]` and send no request to IKEA. It is ignored when explicit `storeIds`
-  are given; without `near` and without `storeIds` the call is rejected with `maxDistanceKm needs near`.
+  If no store is within it the tools return `{ "stores": [], "searched": 0, "leftOut": [] }` and send no request to
+  IKEA. It is ignored when explicit `storeIds` are given; without `near` and without `storeIds` the call is rejected
+  with `maxDistanceKm needs near`.
 - Which stores are searched: explicit `storeIds`, else the stores closest to `near`, else every store in
-  `countryCode`, else the whole catalog.
+  `countryCode`. A call with none of the three is rejected, because item numbers differ by country. The tools never
+  search every store.
 - `find_nearby_stores` returns just the stores and distances, without a stock lookup.
 - Distances are straight-line. Coordinates come from IKEA's public store lists and are generated by
   `scripts/update-store-coordinates.mjs`; a store without a known coordinate is left out of distance searches.
@@ -285,6 +318,8 @@ Captured with ikea-mcp 1.12.0 against the live API on 3 December 2026. The sampl
 - Only the countries under [Supported countries](#supported-countries), with 129 stores in all: every store and
   small-format store IKEA lists as selling cash-and-carry in those countries.
   Plan-and-order points are excluded because they carry no stock.
+- The ranking tools search one place per call: `near`, `countryCode` or `storeIds`. Item numbers differ by country,
+  so there is no search of every store.
 - Cash-and-carry availability only: click-and-collect and home delivery are not exposed.
 - Read-only: no cart, order or account operations.
 - `search_products` returns at most `size` items, and `size` is at most 50. The tool drops the entries in IKEA's
@@ -565,54 +600,74 @@ Items not stocked at that store appear with `availableForCashCarry: false`, `qua
 
 ### `find_best_store_for_item`
 
-Find stores with the highest in-stock quantity for an item. Queries stores in parallel, excludes invalid stores (405), out-of-stock stores (404), and stores with unknown quantity. Results are sorted by quantity, highest first, with ties broken by `storeId`. With `near`, the closest store comes first.
+Find the stores that have an item in stock. The tool asks each store in parallel and ranks the ones with a cash-and-carry quantity. Ranked stores are sorted by quantity, highest first, with ties broken by `storeId`. With `near`, the closest store comes first.
 
 **Input**
 | param | type | default | required |
 |---|---|---|---|
 | `itemNo` | string | — | yes |
-| `storeIds` | string[] | all known stores | no |
+| `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
 | `maxResults` | integer (1 to 50) | `3` | no |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | no |
-| `near` | `{ latitude, longitude }` (numbers) | — | no |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | one of `storeIds`, `near`, `countryCode` |
+| `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
 | `nearestStores` | integer (1 to 20) | `5` | no |
 | `minQuantity` | integer (≥ 1) | — | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
-`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 129 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place). `minQuantity` excludes stores with quantity below the threshold.
+Every call needs a place: `storeIds`, `near` or `countryCode`. `storeIds` takes precedence, then `near`, then `countryCode`. With only `countryCode`, the tool searches every store in that country. A call with none of the three is an error that tells the caller to pass one, because item numbers differ by country. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place). `minQuantity` leaves out stores with less than that quantity.
 
-**Output** for `{ "itemNo": "20522046", "storeIds": ["399", "039", "216", "149", "026"], "maxResults": 3 }`:
+**Output** for `{ "itemNo": "20522046", "storeIds": ["399", "039", "216", "149", "026", "659"], "maxResults": 3 }`, captured from the 2.0.0 code on 3 December 2026:
 ```json
-[
-  {
-    "storeId": "026",
-    "storeLabel": "026 (Canton, MI)",
-    "availableForCashCarry": true,
-    "quantity": 361,
-    "messageType": "HIGH_IN_STOCK"
-  },
-  {
-    "storeId": "399",
-    "storeLabel": "399 (Burbank, CA)",
-    "availableForCashCarry": true,
-    "quantity": 75,
-    "messageType": "HIGH_IN_STOCK"
-  },
-  {
-    "storeId": "216",
-    "storeLabel": "216 (Calgary, AB, CA)",
-    "availableForCashCarry": true,
-    "quantity": 61,
-    "messageType": "HIGH_IN_STOCK"
-  }
-]
+{
+  "stores": [
+    {
+      "storeId": "026",
+      "storeLabel": "026 (Canton, MI)",
+      "availableForCashCarry": true,
+      "quantity": 358,
+      "messageType": "HIGH_IN_STOCK"
+    },
+    {
+      "storeId": "399",
+      "storeLabel": "399 (Burbank, CA)",
+      "availableForCashCarry": true,
+      "quantity": 74,
+      "messageType": "HIGH_IN_STOCK"
+    },
+    {
+      "storeId": "216",
+      "storeLabel": "216 (Calgary, AB, CA)",
+      "availableForCashCarry": true,
+      "quantity": 58,
+      "messageType": "HIGH_IN_STOCK"
+    }
+  ],
+  "searched": 6,
+  "leftOut": [
+    {
+      "storeId": "659",
+      "storeLabel": "659 (Toronto Downtown, ON, CA)",
+      "reason": "not_sold_here"
+    }
+  ]
+}
 ```
 
-With `near`, each row also has `distanceKm`, as in [Finding stores by place](#finding-stores-by-place).
+- `stores` holds the ranked stores, at most `maxResults`. With `near`, each row also has `distanceKm`, as in [Finding stores by place](#finding-stores-by-place).
+- `searched` is how many stores the tool asked.
+- `leftOut` lists every store it asked and did not rank, in the order it asked them, with the reason. With `near`, each entry also has `distanceKm`.
+- The stores that have the item but did not make the cut are in neither list. There are `searched - stores.length - leftOut.length` of them: 2 in the sample above.
 
-Returns `[]` if no store has the item in stock. "All known stores" means the 129 entries in `src/data/stores.ts`.
+| `reason` | Meaning |
+|---|---|
+| `unknown_store` | IKEA does not know the store ID (error 405). Use `list_stores` to find valid IDs |
+| `not_stocked` | The store does not stock the item (error 404) |
+| `store_error` | IKEA answered another error for this store |
+| `not_sold_here` | The item is not sold at this store (`inRange: false`) |
+| `no_quantity` | IKEA gave no cash-and-carry quantity, as when the store is out of stock |
+| `below_min_quantity` | The store has the item, but less than `minQuantity` |
 
-**Note on failures:** stores that return a store-level error (405 invalid store ID) are silently excluded from results rather than appearing as rows. Use `compare_store_stock` with the same `storeIds` to inspect per-store `errors` directly.
+`stores` is `[]` when no store asked has the item in stock. `leftOut` then says why for each one. Use `check_store_stock` on a left-out store for its full answer, such as when IKEA expects more.
 
 ---
 
@@ -654,7 +709,7 @@ Check whether all items in a shopping list are available in sufficient quantity 
 
 ### `find_best_store_for_cart`
 
-Find the best store to buy multiple items in one trip. Ranks stores by how many cart items are available in sufficient quantity, then by total in-stock sum. Optionally pass `countryCode`, `near` or explicit `storeIds`.
+Find the best store to buy several items in one trip. Ranks stores by how many cart items they have enough of, then by total stock.
 
 **Input**
 | param | type | default | required |
@@ -662,34 +717,41 @@ Find the best store to buy multiple items in one trip. Ranks stores by how many 
 | `items` | array of `{ itemNo, quantity }` (1 to 20 items) | — | yes |
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
-| `storeIds` | string[] | — | no |
-| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | no |
-| `near` | `{ latitude, longitude }` (numbers) | — | no |
+| `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
+| `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` \| `"GB"` \| `"IE"` \| `"AU"` | — | one of `storeIds`, `near`, `countryCode` |
+| `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
 | `nearestStores` | integer (1 to 20) | `5` | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 | `maxResults` | integer (1 to 50) | `3` | no |
 
-`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 129 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place).
+Every call needs a place, as for `find_best_store_for_item`: `storeIds` takes precedence, then `near`, then `countryCode`, and a call with none of them is an error. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place).
 
-**Output** for workflow 4 below, shortened to the first of three stores:
+**Output** for `{ "items": [{ "itemNo": "20522046", "quantity": 2 }, { "itemNo": "40477340", "quantity": 1 }], "storeIds": ["256", "149", "999"], "maxResults": 1 }`, captured from the 2.0.0 code on 3 December 2026. Store `999` does not exist:
 ```json
-[
-  {
-    "storeId": "003",
-    "storeLabel": "003 (Richmond, BC, CA)",
-    "allSufficient": false,
-    "fulfilledCount": 2,
-    "totalCount": 3,
-    "items": [
-      { "itemNo": "20522046", "quantity": 2, "inStock": 224, "sufficient": true },
-      { "itemNo": "40477340", "quantity": 1, "inStock": 10, "sufficient": true },
-      { "itemNo": "89268919", "quantity": 1, "inStock": null, "sufficient": false }
-    ]
-  }
-]
+{
+  "stores": [
+    {
+      "storeId": "256",
+      "storeLabel": "256 (Etobicoke, ON, CA)",
+      "allSufficient": true,
+      "fulfilledCount": 2,
+      "totalCount": 2,
+      "items": [
+        { "itemNo": "20522046", "quantity": 2, "inStock": 61, "sufficient": true },
+        { "itemNo": "40477340", "quantity": 1, "inStock": 31, "sufficient": true }
+      ]
+    }
+  ],
+  "searched": 3,
+  "leftOut": [
+    { "storeId": "999", "storeLabel": "999", "reason": "unknown_store" }
+  ]
+}
 ```
 
-`fulfilledCount` is the number of items with `sufficient: true`. Stores are sorted by `fulfilledCount`, highest first. Ties are broken by distance when `near` is given, then by total stock, highest first, then by `storeId`. With `near`, each row also has `distanceKm`. Stores with invalid IDs (405) are excluded.
+`fulfilledCount` is the number of items with `sufficient: true`. Stores are sorted by `fulfilledCount`, highest first. Ties are broken by distance when `near` is given, then by total stock, highest first, then by `storeId`. With `near`, each row also has `distanceKm`.
+
+`searched` and `leftOut` work as for `find_best_store_for_item`. This tool ranks every store it asked, even one that has none of the items, so the only reason it leaves a store out is `unknown_store`. Store `149` above was ranked too, but `maxResults` is 1.
 
 ---
 
@@ -735,7 +797,7 @@ Returns one entry per item in the same order — items not stocked appear with `
 }
 ```
 
-Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 129 known stores.
+Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset in `stores`. Any store it asked and did not rank is in `leftOut` with the reason. To search more widely, pass `near` or `countryCode` instead of `storeIds`.
 
 ### 4. Best store for a shopping list
 
@@ -754,7 +816,7 @@ Find which store can fulfill the most items from a multi-item cart:
 }
 ```
 
-Returns the top 3 Canada stores ranked by how many items they can fully supply. Use `check_cart_availability` to then verify exact quantities at the chosen store.
+Returns, in `stores`, the top 3 Canada stores ranked by how many items they can fully supply. Use `check_cart_availability` to then verify exact quantities at the chosen store.
 
 ### 5. Norway: search in Norwegian, then compare every Norwegian store
 
@@ -777,13 +839,15 @@ Returns the top 3 Canada stores ranked by how many items they can fully supply. 
    → 522 (Goyang, Seoul, KR) 12.3 km, 810 in stock
      726 (Gangdong, Seoul, KR) 15.6 km, 19 in stock
      373 (Gwangmyeong, Seoul, KR) 18.3 km, 1159 in stock
+     searched 5; leftOut: 1358 (Hyundai Premium, Daejeon, KR) 132.8 km, not_sold_here
 
 3. check_store_stock          { "itemNo": "00522047", "storeId": "522" }
    → 810, HIGH_IN_STOCK, salesLocations[0]: AISLE_AND_BIN, "Self serve furniture area", aisle "29", bin "00"
 ```
 
-Results from a real call on 3 December 2026. `compare_store_stock` with `"countryCode": "KR"` gives one row per Korean
-store; the small store in Daejeon answers `inRange: false` for the bookcase, because it does not sell it.
+Results from real calls on 3 December 2026; step 2 is from the 2.0.0 code. The small store in Daejeon does not sell
+the bookcase, so it is left out as `not_sold_here`. `compare_store_stock` with `"countryCode": "KR"` gives one row per
+Korean store, and Daejeon's row has `inRange: false`.
 
 ### 7. United Kingdom: the white BILLY near central London
 
@@ -795,9 +859,10 @@ store; the small store in Daejeon answers `inRange: false` for the bookcase, bec
    → 702 (Oxford Street, London, GB) 1 km, 2 in stock
      642 (Hammersmith, London, GB) 7.1 km, 6 in stock
      141 (Wembley, London, GB) 10.3 km, 149 in stock
+     searched 5; leftOut: none
 ```
 
-Results from a real call on 3 December 2026. The two closest stores have few; Wembley, 10 km out, has
+Results from real calls on 3 December 2026; step 2 is from the 2.0.0 code. The two closest stores have few; Wembley, 10 km out, has
 149. Ireland and Australia work the same way with `"countryCode": "IE"` or `"AU"`.
 
 ---
@@ -958,7 +1023,8 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `405` in `errors` | Invalid `storeId` — use `list_stores` to find valid IDs |
 | `404` in `errors` | Item not stocked at that store |
 | `inRange: false`, empty `errors` | Item not sold at that store or in that market — search with the matching `countryCode` |
-| Empty `find_best_store_for_item` result | No searched store has the item in stock, `minQuantity` is too high, or no store is within `maxDistanceKm` |
+| `find_best_store_for_item` returns `"stores": []` | No store asked could be ranked. `leftOut` gives each store's reason, such as `not_sold_here` or `below_min_quantity`. With `"searched": 0`, no store is within `maxDistanceKm` |
+| `Say where to look` error from a ranking tool | The call had none of `near`, `countryCode` and `storeIds`. Pass one; the tools never search every store |
 | `restocks: []` | IKEA sent no planned delivery of the item to that store. It usually sends none for an item in stock |
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
