@@ -4,9 +4,9 @@
   "model": "claude-sonnet-5-5",
   "server": {
     "name": "ikea-mcp",
-    "version": "1.12.0"
+    "version": "2.0.0"
   },
-  "durationMs": 8553,
+  "durationMs": 7408,
   "prompt": "Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?",
   "calls": [
     {
@@ -157,48 +157,6 @@
       }
     },
     {
-      "tool": "find_nearby_stores",
-      "args": {
-        "latitude": 43.65,
-        "longitude": -79.38,
-        "countryCode": "CA"
-      },
-      "result": {
-        "stores": [
-          {
-            "storeId": "659",
-            "storeLabel": "659 (Toronto Downtown, ON, CA)",
-            "countryCode": "CA",
-            "distanceKm": 1.1
-          },
-          {
-            "storeId": "256",
-            "storeLabel": "256 (Etobicoke, ON, CA)",
-            "countryCode": "CA",
-            "distanceKm": 12.9
-          },
-          {
-            "storeId": "149",
-            "storeLabel": "149 (North York, ON, CA)",
-            "countryCode": "CA",
-            "distanceKm": 13.1
-          },
-          {
-            "storeId": "372",
-            "storeLabel": "372 (Vaughan, ON, CA)",
-            "countryCode": "CA",
-            "distanceKm": 19.5
-          },
-          {
-            "storeId": "040",
-            "storeLabel": "040 (Burlington, ON, CA)",
-            "countryCode": "CA",
-            "distanceKm": 51
-          }
-        ]
-      }
-    },
-    {
       "tool": "find_best_store_for_item",
       "args": {
         "itemNo": "20522046",
@@ -206,92 +164,183 @@
           "latitude": 43.65,
           "longitude": -79.38
         },
-        "nearestStores": 5,
         "maxResults": 5
+      },
+      "result": {
+        "stores": [
+          {
+            "storeId": "256",
+            "storeLabel": "256 (Etobicoke, ON, CA)",
+            "availableForCashCarry": true,
+            "quantity": 61,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 12.9
+          },
+          {
+            "storeId": "149",
+            "storeLabel": "149 (North York, ON, CA)",
+            "availableForCashCarry": true,
+            "quantity": 25,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 13.1
+          },
+          {
+            "storeId": "372",
+            "storeLabel": "372 (Vaughan, ON, CA)",
+            "availableForCashCarry": true,
+            "quantity": 31,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 19.5
+          },
+          {
+            "storeId": "040",
+            "storeLabel": "040 (Burlington, ON, CA)",
+            "availableForCashCarry": true,
+            "quantity": 60,
+            "messageType": "HIGH_IN_STOCK",
+            "distanceKm": 51
+          }
+        ],
+        "searched": 5,
+        "leftOut": [
+          {
+            "storeId": "659",
+            "storeLabel": "659 (Toronto Downtown, ON, CA)",
+            "reason": "not_sold_here",
+            "distanceKm": 1.1
+          }
+        ]
+      }
+    },
+    {
+      "tool": "compare_store_stock",
+      "args": {
+        "itemNo": "20522046",
+        "storeIds": [
+          "256",
+          "149",
+          "372",
+          "040"
+        ]
       },
       "result": [
         {
           "storeId": "256",
           "storeLabel": "256 (Etobicoke, ON, CA)",
           "availableForCashCarry": true,
-          "quantity": 63,
+          "inRange": true,
+          "quantity": 61,
           "messageType": "HIGH_IN_STOCK",
-          "distanceKm": 12.9
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "38",
+              "bin": "00"
+            }
+          ],
+          "errors": []
         },
         {
           "storeId": "149",
           "storeLabel": "149 (North York, ON, CA)",
           "availableForCashCarry": true,
-          "quantity": 27,
+          "inRange": true,
+          "quantity": 25,
           "messageType": "HIGH_IN_STOCK",
-          "distanceKm": 13.1
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "17",
+              "bin": "01"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "17",
+              "bin": "02"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "17",
+              "bin": "03"
+            }
+          ],
+          "errors": []
         },
         {
           "storeId": "372",
           "storeLabel": "372 (Vaughan, ON, CA)",
           "availableForCashCarry": true,
-          "quantity": 33,
+          "inRange": true,
+          "quantity": 31,
           "messageType": "HIGH_IN_STOCK",
-          "distanceKm": 19.5
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "16",
+              "bin": "00"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "17",
+              "bin": "00"
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            }
+          ],
+          "errors": []
         },
         {
           "storeId": "040",
           "storeLabel": "040 (Burlington, ON, CA)",
           "availableForCashCarry": true,
-          "quantity": 66,
+          "inRange": true,
+          "quantity": 60,
           "messageType": "HIGH_IN_STOCK",
-          "distanceKm": 51
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "04",
+              "bin": "00"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "05",
+              "bin": "00"
+            }
+          ],
+          "errors": []
         }
       ]
-    },
-    {
-      "tool": "check_store_stock",
-      "args": {
-        "itemNo": "20522046",
-        "storeId": "256",
-        "countryCode": "CA"
-      },
-      "result": {
-        "storeId": "256",
-        "storeLabel": "256 (Etobicoke, ON, CA)",
-        "availableForCashCarry": true,
-        "inRange": true,
-        "quantity": 63,
-        "messageType": "HIGH_IN_STOCK",
-        "eligibleForStockNotification": false,
-        "restocks": [],
-        "salesLocations": [
-          {
-            "type": "AISLE_AND_BIN",
-            "division": "SELF_SERVE",
-            "area": "Self serve furniture area",
-            "aisle": "38",
-            "bin": "00"
-          }
-        ],
-        "errors": []
-      }
-    },
-    {
-      "tool": "check_store_stock",
-      "args": {
-        "itemNo": "20522046",
-        "storeId": "659",
-        "countryCode": "CA"
-      },
-      "result": {
-        "storeId": "659",
-        "storeLabel": "659 (Toronto Downtown, ON, CA)",
-        "availableForCashCarry": false,
-        "inRange": false,
-        "quantity": null,
-        "messageType": null,
-        "eligibleForStockNotification": false,
-        "restocks": [],
-        "salesLocations": [],
-        "errors": []
-      }
     }
   ],
-  "answer": "**Best bet: IKEA Etobicoke**, about 13 km from downtown. It has 63 of the white BILLY bookcase (80x28x202 cm, item 20522046, C$90) in stock.\n\n- **Where to find it:** Self-serve furniture area, **aisle 38, bin 00**.\n- **Other stores with stock:** North York has 27, Vaughan 33 and Burlington 66.\n- **Downtown Toronto:** the small downtown store doesn't carry it for cash-and-carry.\n- **Other sizes:** I checked only the standard 80 cm wide, 202 cm tall model. For the 40 cm, 106 cm or other white BILLY variants, I can check those too.\n\nStock counts change during the day, so confirm on the IKEA site before you drive out."
+  "answer": "For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), **Etobicoke** has the most stock of the nearby stores checked: **61 units, aisle 38, bin 00**, Self Serve furniture area (12.9 km straight-line from central Toronto).\nNorth York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.\nBurlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.\nOther white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you want one of those.\nStock changes, so check again just before you go."
 }

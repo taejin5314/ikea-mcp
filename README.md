@@ -14,10 +14,10 @@ developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
-<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_nearby_stores, find_best_store_for_item and check_store_stock twice. It answers that the Etobicoke store has 63 in aisle 38, bin 00, and names three other stores that have it." width="860">
+<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_best_store_for_item and compare_store_stock. It answers that the Etobicoke store has 61 in aisle 38, bin 00, names three other stores that have it, and says the downtown store does not sell it." width="860">
 
-A replay of a real Claude Code session with ikea-mcp 1.12.0 on 3 December 2026. The answer is unedited, each tool
-result is cut to one line, as is a long call, and the real run took 8.6 seconds.
+A replay of a real Claude Code session with ikea-mcp 2.0.0 on 3 December 2026. The answer is unedited, each tool
+result is cut to one line, and the real run took 7.4 seconds.
 
 ## What you can do
 
@@ -73,7 +73,7 @@ it is slower than later starts.
 ## Example
 
 This is the session in the demo, captured on 3 December 2026 with Claude Code 2.1.335, `claude-sonnet-5-5` and
-ikea-mcp 1.12.0 (`npx -y ikea-mcp@1.12.0`). The session was asked for a short answer. It ran with
+ikea-mcp 2.0.0 (`npx -y ikea-mcp@2.0.0`). The session was asked for a short answer. It ran with
 `--append-system-prompt "Answer in English, in at most six short lines."`. Stock numbers change, so the same prompt
 today gives different counts.
 
@@ -81,28 +81,27 @@ The prompt:
 
 > Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?
 
-The assistant made five ikea-mcp calls, in this order:
+The assistant made three ikea-mcp calls, in this order:
 
 1. `search_products` `{"query":"BILLY bookcase white","countryCode":"CA"}`
-2. `find_nearby_stores` `{"latitude":43.65,"longitude":-79.38,"countryCode":"CA"}`
-3. `find_best_store_for_item` `{"itemNo":"20522046","near":{"latitude":43.65,"longitude":-79.38},"nearestStores":5,"maxResults":5}`
-4. `check_store_stock` `{"itemNo":"20522046","storeId":"256","countryCode":"CA"}`
-5. `check_store_stock` `{"itemNo":"20522046","storeId":"659","countryCode":"CA"}`
+2. `find_best_store_for_item` `{"itemNo":"20522046","near":{"latitude":43.65,"longitude":-79.38},"maxResults":5}`
+3. `compare_store_stock` `{"itemNo":"20522046","storeIds":["256","149","372","040"]}`
 
 The answer, unedited:
 
-> **Best bet: IKEA Etobicoke**, about 13 km from downtown. It has 63 of the white BILLY bookcase (80x28x202 cm, item 20522046, C$90) in stock.
+> For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), **Etobicoke** has the most stock of the nearby stores checked: **61 units, aisle 38, bin 00**, Self Serve furniture area (12.9 km straight-line from central Toronto).
 >
-> - **Where to find it:** Self-serve furniture area, **aisle 38, bin 00**.
-> - **Other stores with stock:** North York has 27, Vaughan 33 and Burlington 66.
-> - **Downtown Toronto:** the small downtown store doesn't carry it for cash-and-carry.
-> - **Other sizes:** I checked only the standard 80 cm wide, 202 cm tall model. For the 40 cm, 106 cm or other white BILLY variants, I can check those too.
+> North York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.
 >
-> Stock counts change during the day, so confirm on the IKEA site before you drive out.
+> Burlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.
+>
+> Other white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you want one of those.
+>
+> Stock changes, so check again just before you go.
 
-The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). They are 1.12.0 results. From 2.0.0,
-`find_best_store_for_item` answers `{ stores, searched, leftOut }` instead of a bare list, so the downtown store
-would appear in `leftOut` as `not_sold_here`.
+The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). `find_best_store_for_item` asked the
+5 stores closest to the coordinates, ranked 4 and put the downtown store in `leftOut` as `not_sold_here`, which is
+how the answer can say that it does not sell the bookcase.
 
 ## Use cases
 
@@ -123,9 +122,7 @@ Each use case below names a situation, a prompt you could type, and the tools it
 
 ## What it answers
 
-These are real responses from the live IKEA API, captured on 3 December 2026. The `search_products` and
-`check_store_stock` samples come from ikea-mcp 1.12.0. The two ranking samples come from the 2.0.0 code,
-because their answer changed shape in 2.0.0.
+These are real responses from the live IKEA API, captured on 3 December 2026 with ikea-mcp 2.0.0 from npm.
 
 `search_products` `{ "query": "BILLY bookcase", "countryCode": "CA", "size": 3 }`. `designText` and `measureText` tell
 the two white BILLY sizes apart.
@@ -166,8 +163,8 @@ the two white BILLY sizes apart.
 {
   "stores": [
     { "storeId": "003", "storeLabel": "003 (Richmond, BC, CA)", "quantity": 224, "messageType": "HIGH_IN_STOCK" },
-    { "storeId": "040", "storeLabel": "040 (Burlington, ON, CA)", "quantity": 64, "messageType": "HIGH_IN_STOCK" },
-    { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 61, "messageType": "HIGH_IN_STOCK" }
+    { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 61, "messageType": "HIGH_IN_STOCK" },
+    { "storeId": "040", "storeLabel": "040 (Burlington, ON, CA)", "quantity": 60, "messageType": "HIGH_IN_STOCK" }
   ],
   "searched": 16,
   "leftOut": [
@@ -193,8 +190,8 @@ bookcase but did not make the top 3.
       "fulfilledCount": 2,
       "totalCount": 2,
       "items": [
-        { "itemNo": "20522046", "quantity": 2, "inStock": 64, "sufficient": true },
-        { "itemNo": "50522040", "quantity": 1, "inStock": 65, "sufficient": true }
+        { "itemNo": "20522046", "quantity": 2, "inStock": 60, "sufficient": true },
+        { "itemNo": "50522040", "quantity": 1, "inStock": 64, "sufficient": true }
       ]
     }
   ],
@@ -212,7 +209,7 @@ store.
   "storeLabel": "256 (Etobicoke, ON, CA)",
   "availableForCashCarry": true,
   "inRange": true,
-  "quantity": 63,
+  "quantity": 61,
   "messageType": "HIGH_IN_STOCK",
   "eligibleForStockNotification": false,
   "restocks": [],
@@ -253,7 +250,7 @@ and answer nearest first:
 {
   "stores": [
     { "storeId": "256", "storeLabel": "256 (Etobicoke, ON, CA)", "quantity": 61, "messageType": "HIGH_IN_STOCK", "distanceKm": 12.9 },
-    { "storeId": "149", "storeLabel": "149 (North York, ON, CA)", "quantity": 27, "messageType": "HIGH_IN_STOCK", "distanceKm": 13.1 },
+    { "storeId": "149", "storeLabel": "149 (North York, ON, CA)", "quantity": 25, "messageType": "HIGH_IN_STOCK", "distanceKm": 13.1 },
     { "storeId": "372", "storeLabel": "372 (Vaughan, ON, CA)", "quantity": 31, "messageType": "HIGH_IN_STOCK", "distanceKm": 19.5 }
   ],
   "searched": 5,
@@ -263,7 +260,7 @@ and answer nearest first:
 }
 ```
 
-Captured from the 2.0.0 code against the live API on 3 December 2026. The sample leaves out
+Captured with ikea-mcp 2.0.0 from npm on 3 December 2026. The sample leaves out
 `availableForCashCarry`. The closest store, Toronto Downtown, does not sell this bookcase, so it is in `leftOut`
 instead of missing without a word.
 
@@ -466,7 +463,7 @@ item `20522046` at store `256` returned the same row with `countryCode` `"US"`, 
   "storeLabel": "256 (Etobicoke, ON, CA)",
   "availableForCashCarry": true,
   "inRange": true,
-  "quantity": 63,
+  "quantity": 61,
   "messageType": "HIGH_IN_STOCK",
   "eligibleForStockNotification": false,
   "restocks": [],
