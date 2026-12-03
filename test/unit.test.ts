@@ -2087,3 +2087,62 @@ test("docs — README shows docs/demo.svg before the first section", () => {
   const intro = readme.slice(0, readme.indexOf("\n## "));
   assert.ok(intro.includes('<img src="docs/demo.svg"'));
 });
+
+// The tool whose README section holds each tool's Output example, and a call that reaches the IKEA mock.
+// compare_store_stock has no example of its own: its README says the rows have the check_store_stock shape.
+const OUTPUT_EXAMPLE_CALLS: { tool: string; example: string; args: object; body: unknown }[] = [
+  { tool: "search_products", example: "search_products", args: { query: "BILLY" }, body: makeSearchResponse() },
+  { tool: "get_product_details", example: "get_product_details", args: { itemNo: "20522046" }, body: makeSearchResponse() },
+  { tool: "list_stores", example: "list_stores", args: { countryCode: "NO" }, body: {} },
+  { tool: "find_nearby_stores", example: "find_nearby_stores", args: { latitude: 43.65, longitude: -79.38 }, body: {} },
+  ...[
+    { tool: "check_store_stock", example: "check_store_stock", args: { itemNo: "20522046", storeId: "256" } },
+    { tool: "compare_store_stock", example: "check_store_stock", args: { itemNo: "20522046", storeIds: ["256", "149"] } },
+    { tool: "check_multi_item_stock", example: "check_multi_item_stock", args: { storeId: "256", itemNos: ["20522046"] } },
+    { tool: "find_best_store_for_item", example: "find_best_store_for_item", args: { itemNo: "20522046", storeIds: ["256"] } },
+    { tool: "check_cart_availability", example: "check_cart_availability", args: { storeId: "256", items: [{ itemNo: "20522046" }] } },
+    { tool: "find_best_store_for_cart", example: "find_best_store_for_cart", args: { items: [{ itemNo: "20522046" }], storeIds: ["256"] } },
+  ].map((call) => ({ ...call, body: { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])] } })),
+];
+
+function readmeOutputExample(readme: string, tool: string): unknown {
+  const start = readme.indexOf(`### \`${tool}\``);
+  assert.ok(start !== -1, `README has no section for ${tool}`);
+  const next = readme.slice(start + 1).search(/\n##+ /);
+  const section = readme.slice(start, next === -1 ? undefined : start + 1 + next);
+  const output = section.indexOf("**Output**");
+  assert.ok(output !== -1, `README section of ${tool} has no **Output**`);
+  const block = /```json\r?\n([\s\S]*?)\r?\n```/.exec(section.slice(output));
+  assert.ok(block, `README section of ${tool} has no JSON block under **Output**`);
+  return JSON.parse(block[1]);
+}
+
+// Lists the keys that one side has and the other lacks. Values are ignored; an empty array on either side matches any array.
+function keyDifferences(documented: unknown, returned: unknown, path: string): string[] {
+  if (Array.isArray(documented) && Array.isArray(returned)) {
+    return documented.length > 0 && returned.length > 0 ? keyDifferences(documented[0], returned[0], `${path}[0]`) : [];
+  }
+  const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
+  if (!isObject(documented) || !isObject(returned)) return [];
+  return [
+    ...Object.keys(returned).filter((k) => !(k in documented)).map((k) => `${path}.${k} is returned but missing from the README`),
+    ...Object.keys(documented).filter((k) => !(k in returned)).map((k) => `${path}.${k} is in the README but not returned`),
+    ...Object.keys(documented).filter((k) => k in returned).flatMap((k) => keyDifferences(documented[k], returned[k], `${path}.${k}`)),
+  ];
+}
+
+test("docs — each README Output example has the keys its tool returns", async () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const differences: string[] = [];
+  for (const { tool, example, args, body } of OUTPUT_EXAMPLE_CALLS) {
+    const output = await callStockTool(tool, args, body);
+    // compare_store_stock returns rows, and the check_store_stock example shows one row.
+    const returned = example === tool ? output : output[0];
+    try {
+      differences.push(...keyDifferences(readmeOutputExample(readme, example), returned, tool));
+    } catch (error) {
+      differences.push(`${tool}: ${(error as Error).message}`);
+    }
+  }
+  assert.deepEqual(differences, []);
+});
