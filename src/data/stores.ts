@@ -25,6 +25,9 @@ import type { CountryCode } from "./countries.js";
 //   (1358, a small store, for FRAKTA and POKAL only).
 // 1352 (Østfold, NO, a small store) added 2026-12-03: left out 2026-11-11 as answering no stock, but
 //   `node scripts/audit-catalog.mjs --probe` got a quantity for FRAKTA (637) and POKAL (292), none for BILLY.
+// GB, IE and AU stores added 2026-12-03 from IKEA's store lists with `node scripts/audit-catalog.mjs --probe`, one
+//   stock request per store for BILLY, FRAKTA and POKAL (GB and IE 00263850, 20611108, 10270478; AU 10616564,
+//   00611114, 60623185): every store that sells cash-and-carry answered a quantity for at least one.
 // TODO: 448, 612, 634, 652, 661, 663, 692, 693 — valid API IDs, city/country unknown.
 
 export interface StoreRecord {
@@ -137,6 +140,47 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "602", name: "Dongbusan", city: "Busan", countryCode: "KR" },
   { storeId: "726", name: "Gangdong", city: "Seoul", countryCode: "KR" },
   { storeId: "1358", name: "Hyundai Premium", city: "Daejeon", countryCode: "KR" },
+  // ── United Kingdom ───────────────────────────────────────────────────────────
+  { storeId: "113", city: "Belfast", countryCode: "GB" },
+  { storeId: "125", city: "Southampton", countryCode: "GB" },
+  { storeId: "140", city: "Warrington", countryCode: "GB" },
+  { storeId: "141", name: "Wembley", city: "London", countryCode: "GB" },
+  { storeId: "142", name: "Wednesbury", city: "Birmingham", countryCode: "GB" },
+  { storeId: "143", name: "Gateshead", city: "Newcastle", countryCode: "GB" },
+  { storeId: "144", name: "Croydon", city: "London", countryCode: "GB" },
+  { storeId: "185", city: "Milton Keynes", countryCode: "GB" },
+  { storeId: "186", city: "Manchester", countryCode: "GB" },
+  { storeId: "261", city: "Leeds", countryCode: "GB" },
+  { storeId: "262", city: "Lakeside", countryCode: "GB" },
+  { storeId: "263", city: "Nottingham", countryCode: "GB" },
+  { storeId: "264", city: "Bristol", countryCode: "GB" },
+  { storeId: "265", name: "Straiton", city: "Edinburgh", countryCode: "GB" },
+  { storeId: "266", name: "Braehead", city: "Glasgow", countryCode: "GB" },
+  { storeId: "267", city: "Cardiff", countryCode: "GB" },
+  { storeId: "461", city: "Reading", countryCode: "GB" },
+  { storeId: "519", city: "Sheffield", countryCode: "GB" },
+  { storeId: "548", city: "Exeter", countryCode: "GB" },
+  { storeId: "567", city: "Greenwich", countryCode: "GB" },
+  { storeId: "642", name: "Hammersmith", city: "London", countryCode: "GB" },
+  { storeId: "702", name: "Oxford Street", city: "London", countryCode: "GB" },
+  { storeId: "1010", name: "Churchill Sq", city: "Brighton", countryCode: "GB" },
+  { storeId: "1201", name: "Harlow Retail Park", city: "Harlow", countryCode: "GB" },
+  { storeId: "1202", name: "Greyhound Retail Park", city: "Chester", countryCode: "GB" },
+  { storeId: "1203", name: "Hall Road Retail Park", city: "Norwich", countryCode: "GB" },
+  // ── Ireland ──────────────────────────────────────────────────────────────────
+  { storeId: "038", name: "Ballymun", city: "Dublin", countryCode: "IE" },
+  { storeId: "1168", name: "The Park, Carrickmines", city: "Dublin", countryCode: "IE" },
+  // ── Australia ────────────────────────────────────────────────────────────────
+  { storeId: "006", name: "Springvale", city: "Melbourne", countryCode: "AU" },
+  { storeId: "377", name: "Marsden Park", city: "Sydney", countryCode: "AU" },
+  { storeId: "384", name: "Richmond", city: "Melbourne", countryCode: "AU" },
+  { storeId: "385", name: "Rhodes", city: "Sydney", countryCode: "AU" },
+  { storeId: "446", city: "Tempe", countryCode: "AU" },
+  { storeId: "451", city: "Canberra", countryCode: "AU" },
+  { storeId: "460", city: "Brisbane, North Lakes", countryCode: "AU" },
+  { storeId: "556", city: "Perth", countryCode: "AU" },
+  { storeId: "557", city: "Adelaide", countryCode: "AU" },
+  { storeId: "919", name: "Logan", city: "Brisbane", countryCode: "AU" },
 ];
 
 /**

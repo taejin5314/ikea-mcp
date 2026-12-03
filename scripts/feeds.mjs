@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Country code → the locale path of that country's ikea.com site. Add a line here when adding a country. */
-export const FEEDS = { US: "us/en", CA: "ca/en", NO: "no/no", KR: "kr/ko" };
+export const FEEDS = { US: "us/en", CA: "ca/en", NO: "no/no", KR: "kr/ko", GB: "gb/en", IE: "ie/en", AU: "au/en" };
 
 /** The store records in src/data/stores.ts, as { storeId, countryCode }. */
 export function readCatalog() {

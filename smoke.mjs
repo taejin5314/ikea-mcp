@@ -200,6 +200,9 @@ try {
   const COUNTRIES = [
     { code: "NO", locale: "no/no", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 8, foreign: { inRange: false, errors: "" } },
     { code: "KR", locale: "kr/ko", query: "billy", itemNo: "00522047", storeId: "522", currency: "KRW", stores: 6, foreign: { inRange: null, errors: "404" } },
+    { code: "GB", locale: "gb/en", query: "billy", itemNo: "00263850", storeId: "113", currency: "GBP", stores: 26, foreign: { inRange: false, errors: "" } },
+    { code: "IE", locale: "ie/en", query: "billy", itemNo: "00263850", storeId: "038", currency: "EUR", stores: 2, foreign: { inRange: false, errors: "" } },
+    { code: "AU", locale: "au/en", query: "billy", itemNo: "10616564", storeId: "557", currency: "AUD", stores: 10, foreign: { inRange: null, errors: "404" } },
   ];
   let rpcId = 100;
   async function call(name, args, timeout = 10000) {
