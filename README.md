@@ -253,7 +253,8 @@ and answer nearest first:
 
 ### `search_products`
 
-Search IKEA products by keyword.
+Search IKEA products by keyword. Each item has its color in `designText` and its size in `measureText`, so a model
+can tell variants apart. Either field is `null` when IKEA leaves it out.
 
 **Input**
 | param | type | default | required |
@@ -274,6 +275,8 @@ Search IKEA products by keyword.
       "typeName": "Bookcase",
       "salesPrice": { "amount": 69.99, "currencyCode": "USD" },
       "pipUrl": "https://www.ikea.com/us/en/p/...",
+      "designText": "white",
+      "measureText": "31 1/2x11x79 1/2 \"",
       "ratingValue": 4.8,
       "ratingCount": 1234
     }

@@ -1,9 +1,10 @@
 import { SearchProductsInput } from "../schemas/index.js";
-import { searchProducts, type SearchResponse } from "../services/ikea.js";
+import { projectProduct, searchProducts, type SearchResponse } from "../services/ikea.js";
 
 export const searchProductsTool = {
   name: "search_products",
-  description: "Search IKEA products by keyword.",
+  description:
+    "Search IKEA products by keyword. Each item has its color (designText) and size (measureText), so you can tell variants apart.",
   inputSchema: {
     type: "object",
     properties: {
@@ -25,16 +26,7 @@ export const searchProductsTool = {
     const main = result.searchResultPage.products.main;
     const output = {
       total: main.max,
-      items: main.items.filter((i) => i.product != null).map(({ product: p }) => ({
-        itemNo: p.itemNo,
-        name: p.name,
-        typeName: p.typeName,
-        salesPrice: { amount: p.salesPrice.numeral, currencyCode: p.salesPrice.currencyCode },
-        pipUrl: p.pipUrl,
-        imageUrl: p.mainImageUrl,
-        ratingValue: p.ratingValue,
-        ratingCount: p.ratingCount,
-      })),
+      items: main.items.filter((i) => i.product != null).map((i) => projectProduct(i.product)),
     };
     return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
   },

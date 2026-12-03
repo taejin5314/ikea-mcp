@@ -22,7 +22,7 @@ interface SearchProduct {
   itemNoGlobal: string;
   name: string;
   typeName: string;
-  itemMeasureReferenceText: string;
+  itemMeasureReferenceText?: string | null;
   mainImageUrl: string;
   pipUrl: string;
   onlineSellable: boolean;
@@ -30,7 +30,7 @@ interface SearchProduct {
   ratingValue: number | null;
   ratingCount: number | null;
   salesPrice: SearchSalesPrice;
-  validDesignText: string;
+  validDesignText?: string | null;
   // TODO: gprDescription (variants), colors, badge, categoryPath not typed
 }
 
