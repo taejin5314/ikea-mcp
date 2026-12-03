@@ -2053,16 +2053,13 @@ test("docs — README mentions the stock response check under How it is built", 
   assert.ok(section.includes("stock response"));
 });
 
-/** The newest changelog section, Unreleased or a version, so a release does not break the docs tests. */
-function newestChangelogSection(): string {
+function changelogOf1110(): string {
   const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
-  const start = changelog.indexOf("\n## ");
-  const end = changelog.indexOf("\n## ", start + 1);
-  return changelog.slice(start, end === -1 ? undefined : end);
+  return sectionBetween(changelog, "## 1.11.0", "## 1.10.0");
 }
 
-test("docs — the newest CHANGELOG section mentions the stock response check", () => {
-  assert.ok(newestChangelogSection().includes("stock response"));
+test("docs — CHANGELOG lists the stock response check under 1.11.0", () => {
+  assert.ok(changelogOf1110().includes("stock response"));
 });
 
 test("docs — README mentions the search response check under How it is built", () => {
@@ -2071,8 +2068,8 @@ test("docs — README mentions the search response check under How it is built",
   assert.ok(section.includes("search response"));
 });
 
-test("docs — the newest CHANGELOG section mentions the search response check", () => {
-  assert.ok(newestChangelogSection().includes("search response"));
+test("docs — CHANGELOG lists the search response check under 1.11.0", () => {
+  assert.ok(changelogOf1110().includes("search response"));
 });
 
 test("docs — docs/demo.svg is the render of docs/demo/session.json", () => {
