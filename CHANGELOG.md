@@ -3,6 +3,46 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## 2.0.0
+
+### Breaking
+
+- **The ranking tools need a place.** `find_best_store_for_item` and `find_best_store_for_cart` reject a call that
+  has none of `near`, `countryCode` and `storeIds`. Until 1.13.0 such a call asked every store in the catalog. Item
+  numbers differ by country, so most of those answers were noise, and the catalog now has 341 stores. To migrate,
+  pass `near` (a latitude and longitude), a `countryCode`, or the `storeIds` to compare.
+- **The ranking tools answer an object.** The result is `{ stores, searched, leftOut }`, where 1.13.0 answered an
+  array. `stores` is that array, with the same rows in the same order. To migrate, read `stores` from the result.
+
+### Added
+
+- **Why a store is not in the ranking.** `searched` is the number of stores the tool asked. `leftOut` has one entry
+  for each store it asked and did not rank, with a `reason`: `unknown_store`, `not_stocked`, `store_error`,
+  `not_sold_here`, `no_quantity` or `below_min_quantity`. With `near`, an entry carries `distanceKm`.
+  `find_best_store_for_cart` ranks every store that answers, so it leaves out only `unknown_store`.
+- **Ten more countries: Germany, France, Italy, Sweden, Spain, the Netherlands, Poland, Denmark, Finland and
+  Japan.** `countryCode` takes `DE`, `FR`, `IT`, `SE`, `ES`, `NL`, `PL`, `DK`, `FI` and `JP` in every tool, and
+  `near` finds their stores. The catalog has 341 stores in 17 countries: 55 in Germany, 38 in France, 25 in Italy,
+  22 in Sweden, 22 in Spain, 13 in the Netherlands, 13 in Poland, 6 in Denmark, 6 in Finland and 12 in Japan, next
+  to the 129 that 1.13.0 had.
+- **Search in each country's language.** `search_products` and `get_product_details` default to `de`, `fr`, `it`,
+  `sv`, `es`, `nl`, `pl`, `da`, `fi` and `ja`. Pass `"langCode": "en"` for English names where the country's site
+  has an English version.
+
+### Changed
+
+- **A country and language IKEA has no site for gets its own message.** `search_products` and
+  `get_product_details` answered `HTTP 404` for a pair such as `FR` with `en`, or for `UK`. They now say that IKEA
+  has no site for that `countryCode` and `langCode`, and for `UK` that the United Kingdom is `GB`.
+
+### Notes
+
+- The labels of the 129 stores that 1.13.0 had are unchanged. A new label follows IKEA's store name, as in 1.13.0.
+- Japan's labels come from IKEA's English store list, so `447 (Bay, Tokyo, JP)` is "IKEA Tokyo - Bay".
+- An item number from another country answers `inRange: false` at some stores and a 404 error at others. The
+  ranking tools report these as `not_sold_here` and `not_stocked`, and the README's Item numbers section says which
+  markets answer which. Search with the country you shop in.
+
 ## 1.13.0
 
 ### Added
