@@ -108,7 +108,7 @@ export type Place = PlaceFields &
   );
 
 const NO_PLACE =
-  "Say where to look: pass near (a latitude and longitude), countryCode or storeIds. Item numbers differ by country, so a search of every store is not supported.";
+  "Say where to look: pass near (a latitude and longitude), countryCode or storeIds. Item numbers differ by country, so a search of every store is not supported";
 
 function hasPlace<T extends PlaceFields>(d: T): d is T & Place {
   return d.storeIds !== undefined || d.near !== undefined || d.countryCode !== undefined;

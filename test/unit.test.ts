@@ -1930,7 +1930,7 @@ test("find_nearby_stores answers from the catalog without calling IKEA", async (
 });
 
 const NO_PLACE =
-  "Say where to look: pass near (a latitude and longitude), countryCode or storeIds. Item numbers differ by country, so a search of every store is not supported.";
+  "Say where to look: pass near (a latitude and longitude), countryCode or storeIds. Item numbers differ by country, so a search of every store is not supported";
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
