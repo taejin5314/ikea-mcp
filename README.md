@@ -239,7 +239,7 @@ and answer nearest first:
 ## Limitations
 
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
-- US, Canada and Norway only: 60 US stores, 16 in Canada and 7 in Norway, which is every store and small-format
+- US, Canada and Norway only: 61 US stores, 16 in Canada and 7 in Norway, which is every store and small-format
   store IKEA lists as selling cash-and-carry in those countries. Plan-and-order points are excluded because they
   carry no stock, and so is the Østfold small store in Norway, whose stock the API does not report.
 - Cash-and-carry availability only: click-and-collect and home delivery are not exposed.
@@ -426,7 +426,7 @@ Find stores with the highest in-stock quantity for an item. Queries stores in pa
 | `minQuantity` | number (int ≥ 1) | — | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
-`storeIds` takes precedence. If only `countryCode` is given, searches all catalog stores for that country. If neither is given, searches all 83 known stores. `minQuantity` excludes stores with quantity below the threshold. `maxDistanceKm` applies only with `near` (see "Finding stores by place").
+`storeIds` takes precedence. If only `countryCode` is given, searches all catalog stores for that country. If neither is given, searches all 84 known stores. `minQuantity` excludes stores with quantity below the threshold. `maxDistanceKm` applies only with `near` (see "Finding stores by place").
 
 **Output** — array of matching stores, up to `maxResults`:
 ```json
@@ -441,7 +441,7 @@ Find stores with the highest in-stock quantity for an item. Queries stores in pa
 ]
 ```
 
-Returns `[]` if no store has the item in stock. "All known stores" means the 83 US, Canada and Norway entries in `src/data/stores.ts`.
+Returns `[]` if no store has the item in stock. "All known stores" means the 84 US, Canada and Norway entries in `src/data/stores.ts`.
 
 **Note on failures:** stores that return a store-level error (405 invalid store ID) are silently excluded from results rather than appearing as rows. Use `compare_store_stock` with the same `storeIds` to inspect per-store `errors` directly.
 
@@ -498,7 +498,7 @@ Find the best store to buy multiple items in one trip. Ranks stores by how many 
 | `maxResults` | number | `3` (max 50) | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
-`storeIds` takes precedence. If only `countryCode` is given, searches all catalog stores for that country. If neither is given, searches all 83 known stores. `maxDistanceKm` applies only with `near` (see "Finding stores by place").
+`storeIds` takes precedence. If only `countryCode` is given, searches all catalog stores for that country. If neither is given, searches all 84 known stores. `maxDistanceKm` applies only with `near` (see "Finding stores by place").
 
 **Output** — array of stores ranked by cart fulfillment, up to `maxResults`:
 ```json
@@ -562,7 +562,7 @@ Returns one entry per item in the same order — items not stocked appear with `
 }
 ```
 
-Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 83 known stores.
+Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 84 known stores.
 
 ### 4. Best store for a shopping list
 
@@ -691,7 +691,7 @@ The `Accept: application/json, text/event-stream` header is required by the MCP 
 
 ## Store IDs
 
-Store metadata (ID → city label) lives in `src/data/stores.ts`. 60 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 7 Norway stores confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API.
+Store metadata (ID → city label) lives in `src/data/stores.ts`. 61 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 7 Norway stores confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API.
 
 Confirmed compatible `storeId` formats:
 - Standard 3-digit: `"399"` (Burbank, CA, US), `"216"` (Calgary, AB, CA)
@@ -721,7 +721,7 @@ Item numbers are per market. An item found with `countryCode: "US"` may not exis
 
 | Country | Code | Store count |
 |---|---|---|
-| United States | `US` | 60 |
+| United States | `US` | 61 |
 | Canada | `CA` | 16 |
 | Norway | `NO` | 7 |
 

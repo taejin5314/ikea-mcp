@@ -65,6 +65,7 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "1130": { lat: 38.8881, lon: -77.4399 }, // IKEA Washington - Chantilly
   "1132": { lat: 33.5998, lon: -111.9837 }, // IKEA Phoenix - Scottsdale
   "1232": { lat: 34.7415, lon: -86.6762 }, // IKEA Huntsville - University Place
+  "1244": { lat: 27.3833, lon: -82.4582 }, // IKEA Sarasota - University Town center
   "1253": { lat: 29.5385, lon: -95.1360 }, // IKEA Webster - Bay Area
   "1284": { lat: 34.0307, lon: -118.3848 }, // IKEA Los Angeles - Culver City
   "1309": { lat: 36.0574, lon: -96.0012 }, // IKEA Tulsa - Tulsa Hills
