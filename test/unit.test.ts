@@ -370,8 +370,10 @@ function withRestocks(itemNo: string, quantity: number, restocks: object[]) {
   };
 }
 
+/** `body` is IKEA's answer, or a function from the store id in the request URL to that store's answer. */
 async function callStockTool(name: string, args: object, body: unknown) {
-  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
+  const answer = (url: unknown) => (typeof body === "function" ? body(String(url).match(/\/sto\/(\d+)/)?.[1]) : body);
+  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => new Response(JSON.stringify(answer(url))));
   try {
     const result = (await callTool(name, args)) as { isError?: boolean; content: { text: string }[] };
     assert.notEqual(result.isError, true, result.content[0].text);
@@ -487,9 +489,9 @@ test("the ranking tools and check_cart_availability keep their row keys when IKE
   };
   const items = [{ itemNo: "20522046", quantity: 1 }];
   const best = await callStockTool("find_best_store_for_item", { itemNo: "20522046", storeIds: ["256"] }, body);
-  assert.deepEqual(Object.keys(best[0]), ["storeId", "storeLabel", "availableForCashCarry", "quantity", "messageType"]);
+  assert.deepEqual(Object.keys(best.stores[0]), ["storeId", "storeLabel", "availableForCashCarry", "quantity", "messageType"]);
   const cart = await callStockTool("find_best_store_for_cart", { items, storeIds: ["256"] }, body);
-  assert.deepEqual(Object.keys(cart[0].items[0]), ["itemNo", "quantity", "inStock", "sufficient"]);
+  assert.deepEqual(Object.keys(cart.stores[0].items[0]), ["itemNo", "quantity", "inStock", "sufficient"]);
   const check = await callStockTool("check_cart_availability", { storeId: "256", items }, body);
   assert.ok(!JSON.stringify(check).includes("salesLocations") && !JSON.stringify(check).includes("restocks"));
 });
@@ -776,7 +778,7 @@ test("findBestStoreForCart schema — valid input parses and normalizes itemNo",
 });
 
 test("findBestStoreForCart schema — quantity defaults to 1", () => {
-  const input = FindBestStoreForCartInput.parse({ items: [{ itemNo: "20522046" }] });
+  const input = FindBestStoreForCartInput.parse({ items: [{ itemNo: "20522046" }], countryCode: "CA" });
   assert.equal(input.items[0].quantity, 1);
 });
 
@@ -811,12 +813,12 @@ test("checkMultiItemStock schema — rejects empty itemNos array", () => {
 // ── FindBestStoreInput schema ────────────────────────────────────────────────
 
 test("findBestStore schema — defaults maxResults to 3", () => {
-  const input = FindBestStoreInput.parse({ itemNo: "20522046" });
+  const input = FindBestStoreInput.parse({ itemNo: "20522046", countryCode: "CA" });
   assert.equal(input.maxResults, 3);
 });
 
 test("findBestStore schema — normalizes itemNo", () => {
-  const input = FindBestStoreInput.parse({ itemNo: "005.221.32" });
+  const input = FindBestStoreInput.parse({ itemNo: "005.221.32", countryCode: "CA" });
   assert.equal(input.itemNo, "00522132");
 });
 
@@ -1927,7 +1929,14 @@ test("find_nearby_stores answers from the catalog without calling IKEA", async (
   await assert.rejects(() => findNearbyStoresTool.handler({ latitude: 91, longitude: 0 }));
 });
 
-test("resolveTargets: storeIds win, then near, then countryCode, then the whole catalog", () => {
+const NO_PLACE =
+  "Say where to look: pass near (a latitude and longitude), countryCode or storeIds. Item numbers differ by country, so a search of every store is not supported.";
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+test("resolveTargets: storeIds win, then near, then countryCode, and a call with none of them is rejected", () => {
   const near = { latitude: TORONTO.lat, longitude: TORONTO.lon };
   assert.deepEqual(resolveTargets({ storeIds: ["399"], near, countryCode: "NO", nearestStores: 5 }).storeIds, ["399"]);
 
@@ -1940,7 +1949,115 @@ test("resolveTargets: storeIds win, then near, then countryCode, then the whole 
   assert.ok(nearInCountry.storeIds.every((id) => storeCountry(id) === "US"));
 
   assert.deepEqual(resolveTargets({ countryCode: "NO", nearestStores: 5 }).storeIds, storeIdsByCountry("NO"));
-  assert.deepEqual(resolveTargets({ nearestStores: 5 }).storeIds, allStoreIds());
+  assert.throws(() => FindBestStoreInput.parse({ itemNo: "20522046" }), new RegExp(escapeRegExp(NO_PLACE)));
+  assert.throws(() => FindBestStoreForCartInput.parse({ items: [{ itemNo: "20522046" }] }), new RegExp(escapeRegExp(NO_PLACE)));
+});
+
+test("the ranking tools reject a call that names no place, say how to fix it, and ask IKEA nothing", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
+  try {
+    const calls: [string, object][] = [
+      ["find_best_store_for_item", { itemNo: "20522046" }],
+      ["find_best_store_for_cart", { items: [{ itemNo: "20522046" }] }],
+    ];
+    for (const [name, args] of calls) {
+      const result = (await callTool(name, args)) as { isError?: boolean; content: { text: string }[] };
+      assert.equal(result.isError, true, name);
+      assert.equal(result.content[0].text, `Invalid input for ${name}: input: ${NO_PLACE}. Fix the arguments and call the tool again.`);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("tool schemas — the ranking tools say a place is required, without anyOf or oneOf at the top level", () => {
+  for (const tool of [findBestStoreForItemTool, findBestStoreForCartTool]) {
+    const schema = tool.inputSchema as Record<string, unknown>;
+    assert.equal(schema.anyOf ?? schema.oneOf ?? schema.allOf, undefined, tool.name);
+    assert.match(tool.description, /needs near, countryCode or storeIds/, tool.name);
+  }
+});
+
+// One answer per store: the ranked rows, the store below the maxResults cut, and one store for each reason to leave a store out.
+const NOT_AVAILABLE_ZERO = withRange(true, 0); // what store 602 (Busan) answered for 00522047 on 2026-12-03
+NOT_AVAILABLE_ZERO.availabilities![0].availableForCashCarry = false;
+const ANSWER_BY_STORE: Record<string, unknown> = {
+  "256": makeStockResponse(),
+  "149": withRange(true, 10),
+  "999": { availabilities: null, errors: [{ code: 405, message: "ClassUnitCode doesn't exist" }], timestamp: "t" },
+  "026": { availabilities: [], errors: [{ code: 404, message: "Not found" }], timestamp: "t" },
+  "921": withRange(false),
+  "399": { availabilities: [], timestamp: "t" },
+  "602": NOT_AVAILABLE_ZERO,
+  "216": withRange(true, 2),
+  "039": { availabilities: [], errors: [{ code: 500, message: "Internal Server Error" }], timestamp: "t" },
+};
+
+test("find_best_store_for_item says why each store it searched is not ranked, in the order it searched them", async () => {
+  const storeIds = ["256", "149", "999", "026", "921", "399", "602", "216", "039"];
+  const out = await callStockTool(
+    "find_best_store_for_item",
+    { itemNo: "20522046", storeIds, minQuantity: 5, maxResults: 1 },
+    (id: string) => ANSWER_BY_STORE[id]
+  );
+  assert.deepEqual(Object.keys(out), ["stores", "searched", "leftOut"]);
+  assert.deepEqual(out.stores, [
+    { storeId: "256", storeLabel: storeLabel("256"), availableForCashCarry: true, quantity: 42, messageType: "HIGH_IN_STOCK" },
+  ]);
+  assert.equal(out.searched, 9);
+  const reasons: [string, string][] = [
+    ["999", "unknown_store"],
+    ["026", "not_stocked"],
+    ["921", "not_sold_here"],
+    ["399", "no_quantity"],
+    ["602", "no_quantity"],
+    ["216", "below_min_quantity"],
+    ["039", "store_error"],
+  ];
+  assert.deepEqual(out.leftOut, reasons.map(([storeId, reason]) => ({ storeId, storeLabel: storeLabel(storeId) ?? storeId, reason })));
+  assert.equal(out.searched - out.stores.length - out.leftOut.length, 1, "149 qualified and fell below the maxResults cut");
+});
+
+test("find_best_store_for_item ranks stores by quantity and cuts at maxResults as before", async () => {
+  const qty: Record<string, number> = { "256": 5, "149": 30, "216": 30, "039": 12 };
+  const out = await callStockTool(
+    "find_best_store_for_item",
+    { itemNo: "20522046", storeIds: ["256", "149", "216", "039"], maxResults: 3 },
+    (id: string) => withRange(true, qty[id])
+  );
+  assert.deepEqual(out.stores.map((r: { storeId: string }) => r.storeId), ["149", "216", "039"]);
+  assert.deepEqual(out.leftOut, []);
+  assert.equal(out.searched, 4);
+});
+
+test("find_best_store_for_cart leaves out an unknown store and says so", async () => {
+  const out = await callStockTool(
+    "find_best_store_for_cart",
+    { items: [{ itemNo: "20522046", quantity: 1 }], storeIds: ["256", "999", "026"] },
+    (id: string) => ANSWER_BY_STORE[id]
+  );
+  assert.deepEqual(Object.keys(out), ["stores", "searched", "leftOut"]);
+  assert.deepEqual(out.stores.map((r: { storeId: string; allSufficient: boolean }) => [r.storeId, r.allSufficient]), [["256", true], ["026", false]]);
+  assert.equal(out.searched, 3);
+  assert.deepEqual(out.leftOut, [{ storeId: "999", storeLabel: "999", reason: "unknown_store" }]);
+});
+
+test("with near, a left-out store carries its distance", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(ANSWER_BY_STORE["026"])));
+  try {
+    const out = JSON.parse(
+      (await findBestStoreForItemTool.handler({ itemNo: "20522046", near: { latitude: TORONTO.lat, longitude: TORONTO.lon }, nearestStores: 2 }))
+        .content[0].text
+    );
+    assert.deepEqual(out.stores, []);
+    assert.equal(out.searched, 2);
+    assert.deepEqual(out.leftOut.map((s: { reason: string }) => s.reason), ["not_stocked", "not_stocked"]);
+    assert.ok(out.leftOut.every((s: { distanceKm?: number }) => typeof s.distanceKm === "number"));
+    assert.ok(out.leftOut[0].distanceKm <= out.leftOut[1].distanceKm, "in the order searched, nearest first");
+  } finally {
+    fetchMock.mock.restore();
+  }
 });
 
 test("find_best_store_for_item with near searches only the closest stores and reports their distance", async () => {
@@ -1950,9 +2067,12 @@ test("find_best_store_for_item with near searches only the closest stores and re
     return new Response(JSON.stringify(makeStockResponse()));
   });
   try {
-    const rows = JSON.parse(
+    const out = JSON.parse(
       (await findBestStoreForItemTool.handler({ itemNo: "20522046", near: { latitude: TORONTO.lat, longitude: TORONTO.lon }, nearestStores: 3 })).content[0].text
     );
+    const rows = out.stores;
+    assert.equal(out.searched, 3);
+    assert.deepEqual(out.leftOut, []);
     assert.equal(asked.length, 3, "only the three closest stores were queried");
     assert.ok(asked.every((id) => storeCountry(id) === "CA"));
     assert.equal(rows.length, 3);
@@ -1963,10 +2083,10 @@ test("find_best_store_for_item with near searches only the closest stores and re
   }
 });
 
-test("find_best_store_for_item without near keeps its old output shape", async () => {
+test("find_best_store_for_item without near keeps its row keys", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   try {
-    const rows = JSON.parse((await findBestStoreForItemTool.handler({ itemNo: "20522046", storeIds: ["399", "026"] })).content[0].text);
+    const rows = JSON.parse((await findBestStoreForItemTool.handler({ itemNo: "20522046", storeIds: ["399", "026"] })).content[0].text).stores;
     assert.deepEqual(Object.keys(rows[0]), ["storeId", "storeLabel", "availableForCashCarry", "quantity", "messageType"]);
   } finally {
     fetchMock.mock.restore();
@@ -1985,7 +2105,7 @@ test("find_best_store_for_cart with near ranks equally good stores nearest first
           maxResults: 4,
         })
       ).content[0].text
-    );
+    ).stores;
     assert.equal(rows.length, 4);
     const km = rows.map((r: { distanceKm: number }) => r.distanceKm);
     assert.deepEqual(km, [...km].sort((a, b) => a - b));
@@ -2058,7 +2178,7 @@ test("find_best_store_for_item returns an empty list without calling IKEA when n
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   try {
     const result = await findBestStoreForItemTool.handler({ itemNo: "20522046", near: NEAR_TORONTO, maxDistanceKm: 0.1 });
-    assert.deepEqual(JSON.parse(result.content[0].text), []);
+    assert.deepEqual(JSON.parse(result.content[0].text), { stores: [], searched: 0, leftOut: [] });
     assert.equal(fetchMock.mock.callCount(), 0);
   } finally {
     fetchMock.mock.restore();
@@ -2073,7 +2193,7 @@ test("find_best_store_for_cart returns an empty list without calling IKEA when n
       near: NEAR_TORONTO,
       maxDistanceKm: 0.1,
     });
-    assert.deepEqual(JSON.parse(result.content[0].text), []);
+    assert.deepEqual(JSON.parse(result.content[0].text), { stores: [], searched: 0, leftOut: [] });
     assert.equal(fetchMock.mock.callCount(), 0);
   } finally {
     fetchMock.mock.restore();
@@ -2189,10 +2309,13 @@ const OUTPUT_EXAMPLE_CALLS: { tool: string; example: string; args: object; body:
     { tool: "check_store_stock", example: "check_store_stock", args: { itemNo: "20522046", storeId: "256" } },
     { tool: "compare_store_stock", example: "check_store_stock", args: { itemNo: "20522046", storeIds: ["256", "149"] } },
     { tool: "check_multi_item_stock", example: "check_multi_item_stock", args: { storeId: "256", itemNos: ["20522046"] } },
-    { tool: "find_best_store_for_item", example: "find_best_store_for_item", args: { itemNo: "20522046", storeIds: ["256"] } },
     { tool: "check_cart_availability", example: "check_cart_availability", args: { storeId: "256", items: [{ itemNo: "20522046" }] } },
-    { tool: "find_best_store_for_cart", example: "find_best_store_for_cart", args: { items: [{ itemNo: "20522046" }], storeIds: ["256"] } },
   ].map((call) => ({ ...call, body: { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])] } })),
+  // The ranking tools rank store 256 and leave out the made-up store 999, so the check reaches into stores[0] and leftOut[0].
+  ...[
+    { tool: "find_best_store_for_item", example: "find_best_store_for_item", args: { itemNo: "20522046", storeIds: ["256", "999"] } },
+    { tool: "find_best_store_for_cart", example: "find_best_store_for_cart", args: { items: [{ itemNo: "20522046" }], storeIds: ["256", "999"] } },
+  ].map((call) => ({ ...call, body: (id: string) => ANSWER_BY_STORE[id] })),
 ];
 
 function readmeOutputExample(readme: string, tool: string): unknown {
@@ -2228,6 +2351,9 @@ test("docs — each README Output example has the keys its tool returns", async 
     const output = await callStockTool(tool, args, body);
     // compare_store_stock returns rows, and the check_store_stock example shows one row.
     const returned = example === tool ? output : output[0];
+    if (tool.startsWith("find_best_store_for_")) {
+      assert.ok(returned.stores.length > 0 && returned.leftOut.length > 0, `${tool} mock ranks one store and leaves one out`);
+    }
     try {
       differences.push(...keyDifferences(readmeOutputExample(readme, example), returned, tool));
     } catch (error) {
