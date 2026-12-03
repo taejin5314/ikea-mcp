@@ -76,6 +76,33 @@ interface StockAvailability {
     thisDay: StockProbabilityLevel;
     // TODO: other probability levels (inStore etc.) not confirmed
   };
+  /** Left out when no delivery is planned. A date can be in the past and a quantity can be 0 (live, 2026-12-03). */
+  restocks?: StockRestock[];
+}
+
+interface StockRestock {
+  earliestDate: string; // "2026-12-03"
+  latestDate: string;
+  quantity: number;
+  reliability: string; // "HIGH" observed
+}
+
+interface StockName {
+  name: string;
+}
+
+interface StockSalesLocation {
+  type: string; // "AISLE_AND_BIN", "DEPARTMENT" or "CONTACT_STAFF" observed
+  division: string; // "SELF_SERVE", "MARKET_HALL", "SHOWROOM", "WAREHOUSE" or "OTHER" observed
+  divisionNames?: StockName[];
+  department?: { names: StockName[] }; // with type DEPARTMENT
+  aisleAndBin?: { aisle: string; bin: string }; // with type AISLE_AND_BIN
+}
+
+interface StockItemSalesLocations {
+  itemKey: { itemNo: string };
+  /** Left out for some items (live, 2026-12-03). */
+  salesLocations?: StockSalesLocation[];
 }
 
 interface StockCashCarry {
@@ -117,6 +144,8 @@ export interface StockResponse {
   /** Left out, not null, when the store does not exist: the live API then answers only `errors` (405). */
   availabilities?: StockAvailabilityItem[] | null;
   errors?: StockError[];
+  /** Asked for with expand=SalesLocations; one entry per item that has a place in the store. */
+  salesLocations?: StockItemSalesLocations[];
   timestamp: string;
   // TODO: traceId not typed — not needed for MVP
 }
@@ -127,6 +156,24 @@ export interface StockResponse {
 const StockAvailabilitySchema = z.object({
   quantity: z.number(),
   probability: z.object({ thisDay: z.object({ messageType: z.string() }) }),
+  restocks: z
+    .array(z.object({ earliestDate: z.string(), latestDate: z.string(), quantity: z.number(), reliability: z.string() }))
+    .optional(),
+});
+
+const StockNamesSchema = z.array(z.object({ name: z.string() }));
+
+const StockSalesLocationSchema = z.object({
+  type: z.string(),
+  division: z.string(),
+  divisionNames: StockNamesSchema.optional(),
+  department: z.object({ names: StockNamesSchema }).optional(),
+  aisleAndBin: z.object({ aisle: z.string(), bin: z.string() }).optional(),
+});
+
+const StockItemSalesLocationsSchema = z.object({
+  itemKey: z.object({ itemNo: z.string() }),
+  salesLocations: z.array(StockSalesLocationSchema).optional(),
 });
 
 const StockCashCarrySchema = z.object({
@@ -153,6 +200,7 @@ const StockResponseSchema = z
   .object({
     availabilities: z.array(StockAvailabilityItemSchema).nullish(),
     errors: z.array(StockErrorSchema).optional(),
+    salesLocations: z.array(StockItemSalesLocationsSchema).optional(),
   })
   .refine((r) => r.availabilities !== undefined || r.errors !== undefined, {
     message: "neither availabilities nor errors is present",
@@ -214,14 +262,39 @@ function annotateStockErrors(errors: StockResponse["errors"]) {
   }));
 }
 
-export function projectStock(result: StockResponse) {
-  const a = result.availabilities?.[0];
+function projectSalesLocation(l: StockSalesLocation) {
+  return {
+    type: l.type,
+    division: l.division,
+    area: l.department?.names[0]?.name ?? l.divisionNames?.[0]?.name ?? null,
+    aisle: l.aisleAndBin?.aisle ?? null,
+    bin: l.aisleAndBin?.bin ?? null,
+  };
+}
+
+/** `a` is undefined when IKEA sent no availability for the item. */
+function projectAvailability(result: StockResponse, a: StockAvailabilityItem | undefined) {
+  const cashCarry = a?.buyingOption?.cashCarry;
+  const locations = a && result.salesLocations?.find((s) => s.itemKey.itemNo === a.itemKey.itemNo)?.salesLocations;
   return {
     availableForCashCarry: a?.availableForCashCarry ?? false,
-    inRange: a?.buyingOption?.cashCarry?.range?.inRange ?? null,
-    quantity: a?.buyingOption?.cashCarry?.availability?.quantity ?? null,
-    messageType: a?.buyingOption?.cashCarry?.availability?.probability?.thisDay?.messageType ?? null,
-    eligibleForStockNotification: a?.buyingOption?.cashCarry?.eligibleForStockNotification ?? null,
+    inRange: cashCarry?.range?.inRange ?? null,
+    quantity: cashCarry?.availability?.quantity ?? null,
+    messageType: cashCarry?.availability?.probability?.thisDay?.messageType ?? null,
+    eligibleForStockNotification: cashCarry?.eligibleForStockNotification ?? null,
+    restocks: (cashCarry?.availability?.restocks ?? []).map(({ earliestDate, latestDate, quantity, reliability }) => ({
+      earliestDate,
+      latestDate,
+      quantity,
+      reliability,
+    })),
+    salesLocations: (locations ?? []).map(projectSalesLocation),
+  };
+}
+
+export function projectStock(result: StockResponse) {
+  return {
+    ...projectAvailability(result, result.availabilities?.[0]),
     errors: annotateStockErrors(result.errors) ?? [],
   };
 }
@@ -243,25 +316,13 @@ export function projectMultiItemStock(result: StockResponse, itemNos: string[]) 
     if (storeError) {
       return {
         itemNo,
-        availableForCashCarry: false,
-        inRange: null as boolean | null,
-        quantity: null as number | null,
-        messageType: null as string | null,
-        eligibleForStockNotification: null as boolean | null,
+        ...projectAvailability(result, undefined),
         errors: [{ ...storeError, meaning: "store ID does not exist" }],
       };
     }
     const a = byItemNo.get(itemNo);
     if (a) {
-      return {
-        itemNo,
-        availableForCashCarry: a.availableForCashCarry,
-        inRange: a.buyingOption?.cashCarry?.range?.inRange ?? null,
-        quantity: a.buyingOption?.cashCarry?.availability?.quantity ?? null,
-        messageType: a.buyingOption?.cashCarry?.availability?.probability?.thisDay?.messageType ?? null,
-        eligibleForStockNotification: a.buyingOption?.cashCarry?.eligibleForStockNotification ?? null,
-        errors: [] as typeof annotatedNotStocked,
-      };
+      return { itemNo, ...projectAvailability(result, a), errors: [] as typeof annotatedNotStocked };
     }
     const itemErr = errorByItemNo.get(itemNo);
     const annotatedNotStocked = [
@@ -269,15 +330,7 @@ export function projectMultiItemStock(result: StockResponse, itemNos: string[]) 
         ? { ...itemErr, meaning: itemErr.code === 404 ? "item not stocked at this store" : "unknown" }
         : { code: 404, message: "Not found", meaning: "item not stocked at this store" },
     ];
-    return {
-      itemNo,
-      availableForCashCarry: false,
-      inRange: null as boolean | null,
-      quantity: null as number | null,
-      messageType: null as string | null,
-      eligibleForStockNotification: null as boolean | null,
-      errors: annotatedNotStocked,
-    };
+    return { itemNo, ...projectAvailability(result, undefined), errors: annotatedNotStocked };
   });
 }
 
@@ -337,7 +390,7 @@ export async function getMultiItemStock(
 ): Promise<StockResponse> {
   const url =
     `${STOCK_BASE}/sto/${storeId}` +
-    `?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks`;
+    `?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks,SalesLocations`;
   return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }));
 }
 
@@ -350,6 +403,6 @@ export async function getStoreStock(
   // classUnitType must be "sto" (not country code); "ru" exists but storeId maps to "sto"
   const url =
     `${STOCK_BASE}/sto/${storeId}` +
-    `?itemNos=${encodeURIComponent(itemNo)}&expand=StoresList,Restocks`;
+    `?itemNos=${encodeURIComponent(itemNo)}&expand=StoresList,Restocks,SalesLocations`;
   return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }));
 }

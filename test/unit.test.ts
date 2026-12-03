@@ -61,6 +61,8 @@ test("projectStock — stocked item returns correct shape", () => {
     quantity: 42,
     messageType: "HIGH_IN_STOCK",
     eligibleForStockNotification: false,
+    restocks: [],
+    salesLocations: [],
     errors: [],
   });
 });
@@ -303,6 +305,220 @@ test("projectMultiItemStock — invalid store (405) all items get store error", 
     assert.equal(r.errors[0].code, 405);
     assert.equal(r.errors[0].meaning, "store ID does not exist");
   });
+});
+
+// ── Where in the store, and when more arrives ─────────────────────────────────
+// Trimmed from live responses of 2026-12-03: store 256 (aisle and bin) and store 659 (department).
+
+const AISLE_AND_BIN_LOCATION = {
+  aisleAndBin: { aisle: "38", bin: "00" },
+  division: "SELF_SERVE",
+  divisionNames: [
+    { countryCode: "CA", languageCode: "en", name: "Self serve furniture area" },
+    { countryCode: "CA", languageCode: "fr", name: "Dépôt libre-service" },
+  ],
+  id: "380000",
+  recommendationRank: 1,
+  type: "AISLE_AND_BIN",
+};
+
+const DEPARTMENT_LOCATION = {
+  department: {
+    id: "SPS122",
+    names: [
+      { countryCode: "CA", languageCode: "en", name: "Living room storage" },
+      { countryCode: "CA", languageCode: "fr", name: "Rangement pour le salon" },
+    ],
+  },
+  division: "SHOWROOM",
+  divisionNames: [
+    { countryCode: "CA", languageCode: "en", name: "Showroom" },
+    { countryCode: "CA", languageCode: "fr", name: "Salle d’exposition" },
+  ],
+  id: "F02H02",
+  recommendationRank: 1,
+  type: "DEPARTMENT",
+};
+
+const RESTOCK_TOMORROW = {
+  earliestDate: "2026-12-03",
+  latestDate: "2026-12-03",
+  quantity: 10,
+  reliability: "HIGH",
+  type: "INTERNAL",
+  updateDateTime: "2026-12-01T20:08:13.000Z",
+};
+
+const RESTOCK_PAST_EMPTY = { ...RESTOCK_TOMORROW, earliestDate: "2026-12-02", latestDate: "2026-12-02", quantity: 0 };
+
+function salesLocationsOf(itemNo: string, locations?: object[]) {
+  return {
+    classUnitKey: { classUnitCode: "256", classUnitType: "STO" },
+    itemKey: { itemNo, itemType: "ART" },
+    ...(locations ? { salesLocations: locations } : {}),
+  };
+}
+
+function withRestocks(itemNo: string, quantity: number, restocks: object[]) {
+  const a = makeAvailability(itemNo, quantity);
+  return {
+    ...a,
+    buyingOption: {
+      cashCarry: { ...a.buyingOption.cashCarry, availability: { ...a.buyingOption.cashCarry.availability, restocks } },
+    },
+  };
+}
+
+async function callStockTool(name: string, args: object, body: unknown) {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
+  try {
+    const result = (await callTool(name, args)) as { isError?: boolean; content: { text: string }[] };
+    assert.notEqual(result.isError, true, result.content[0].text);
+    return JSON.parse(result.content[0].text);
+  } finally {
+    fetchMock.mock.restore();
+  }
+}
+
+test("check_store_stock says the aisle and bin to pick the item up from", async () => {
+  const body = { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])] };
+  const out = await callStockTool("check_store_stock", { itemNo: "20522046", storeId: "256" }, body);
+  assert.deepEqual(out.salesLocations, [
+    { type: "AISLE_AND_BIN", division: "SELF_SERVE", area: "Self serve furniture area", aisle: "38", bin: "00" },
+  ]);
+  assert.deepEqual(out.restocks, []);
+  assert.equal(out.quantity, 42);
+});
+
+test("a department location names the department and has no aisle or bin", () => {
+  const body = { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [DEPARTMENT_LOCATION])] };
+  assert.deepEqual(projectStock(checkStockResponse(body)).salesLocations, [
+    { type: "DEPARTMENT", division: "SHOWROOM", area: "Living room storage", aisle: null, bin: null },
+  ]);
+});
+
+test("sales locations keep IKEA's order; area is the division name without a department, null without either", () => {
+  const bare = { division: "WAREHOUSE", id: "W1", recommendationRank: 3, type: "OTHER" };
+  const body = {
+    ...makeStockResponse(),
+    salesLocations: [salesLocationsOf("20522046", [DEPARTMENT_LOCATION, AISLE_AND_BIN_LOCATION, bare])],
+  };
+  assert.deepEqual(
+    projectStock(checkStockResponse(body)).salesLocations.map((l) => [l.type, l.area]),
+    [["DEPARTMENT", "Living room storage"], ["AISLE_AND_BIN", "Self serve furniture area"], ["OTHER", null]]
+  );
+});
+
+test("check_store_stock passes IKEA's restocks through, a past date and a zero quantity included", async () => {
+  const body = { availabilities: [withRestocks("40595942", 1, [RESTOCK_TOMORROW, RESTOCK_PAST_EMPTY])], timestamp: "t" };
+  const out = await callStockTool("check_store_stock", { itemNo: "40595942", storeId: "256" }, body);
+  assert.deepEqual(out.restocks, [
+    { earliestDate: "2026-12-03", latestDate: "2026-12-03", quantity: 10, reliability: "HIGH" },
+    { earliestDate: "2026-12-02", latestDate: "2026-12-02", quantity: 0, reliability: "HIGH" },
+  ]);
+  assert.deepEqual(out.salesLocations, []);
+});
+
+test("restocks and salesLocations are [] when IKEA sends none, on error rows and on rows not in range", () => {
+  const noInnerList = { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046")] };
+  const cases: unknown[] = [
+    makeStockResponse(),
+    noInnerList,
+    withRange(false),
+    { availabilities: null, errors: [{ code: 405, message: "ClassUnitCode doesn't exist" }], timestamp: "t" },
+    { availabilities: [], errors: [{ code: 404, message: "Not found" }], timestamp: "t" },
+  ];
+  for (const body of cases) {
+    const row = projectStock(checkStockResponse(body));
+    assert.deepEqual([row.restocks, row.salesLocations], [[], []]);
+  }
+});
+
+test("check_multi_item_stock matches each sales location and restock to its own item", async () => {
+  const notInRange = withRange(false).availabilities![0];
+  const body = {
+    availabilities: [notInRange, withRestocks("90522043", 1, [RESTOCK_TOMORROW])],
+    errors: [{ code: 404, message: "Not found", details: { itemNo: "99999999" } }],
+    salesLocations: [salesLocationsOf("90522043", [DEPARTMENT_LOCATION]), salesLocationsOf("20522046")],
+    timestamp: "t",
+  };
+  const rows = await callStockTool("check_multi_item_stock", { storeId: "659", itemNos: ["20522046", "90522043", "99999999"] }, body);
+  assert.deepEqual(
+    rows.map((r: { itemNo: string; restocks: unknown[]; salesLocations: unknown[] }) => [r.itemNo, r.restocks, r.salesLocations]),
+    [
+      ["20522046", [], []],
+      [
+        "90522043",
+        [{ earliestDate: "2026-12-03", latestDate: "2026-12-03", quantity: 10, reliability: "HIGH" }],
+        [{ type: "DEPARTMENT", division: "SHOWROOM", area: "Living room storage", aisle: null, bin: null }],
+      ],
+      ["99999999", [], []],
+    ]
+  );
+});
+
+test("projectMultiItemStock gives [] for both keys on every row of an unknown store", () => {
+  const rows = projectMultiItemStock(
+    { availabilities: null, errors: [{ code: 405, message: "Store not found" }], timestamp: "t" },
+    ["20522046", "40477340"]
+  );
+  for (const r of rows) assert.deepEqual([r.restocks, r.salesLocations], [[], []]);
+});
+
+test("compare_store_stock rows carry restocks and salesLocations", async () => {
+  const body = {
+    availabilities: [withRestocks("20522046", 1, [RESTOCK_TOMORROW])],
+    salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])],
+    timestamp: "t",
+  };
+  const rows = await callStockTool("compare_store_stock", { itemNo: "20522046", storeIds: ["256", "659"] }, body);
+  for (const r of rows) {
+    assert.equal(r.restocks.length, 1);
+    assert.equal(r.salesLocations[0].aisle, "38");
+  }
+});
+
+test("the ranking tools and check_cart_availability keep their row keys when IKEA sends locations and restocks", async () => {
+  const body = {
+    availabilities: [withRestocks("20522046", 5, [RESTOCK_TOMORROW])],
+    salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])],
+    timestamp: "t",
+  };
+  const items = [{ itemNo: "20522046", quantity: 1 }];
+  const best = await callStockTool("find_best_store_for_item", { itemNo: "20522046", storeIds: ["256"] }, body);
+  assert.deepEqual(Object.keys(best[0]), ["storeId", "storeLabel", "availableForCashCarry", "quantity", "messageType"]);
+  const cart = await callStockTool("find_best_store_for_cart", { items, storeIds: ["256"] }, body);
+  assert.deepEqual(Object.keys(cart[0].items[0]), ["itemNo", "quantity", "inStock", "sufficient"]);
+  const check = await callStockTool("check_cart_availability", { storeId: "256", items }, body);
+  assert.ok(!JSON.stringify(check).includes("salesLocations") && !JSON.stringify(check).includes("restocks"));
+});
+
+test("checkStockResponse names restocks when it is not a list and keeps the value out of the message", () => {
+  const body: unknown = { availabilities: [withRestocks("20522046", 1, "soon" as unknown as object[])], timestamp: "t" };
+  assert.throws(
+    () => checkStockResponse(body),
+    (err: unknown) =>
+      err instanceof UpstreamShapeError &&
+      /^IKEA stock response changed: availabilities\.0\.buyingOption\.cashCarry\.availability\.restocks: /.test(err.message) &&
+      !err.message.includes("soon")
+  );
+});
+
+test("checkStockResponse names a missing restock date and a wrong-typed aisle", () => {
+  const { earliestDate: _dropped, ...noDate } = RESTOCK_TOMORROW;
+  assert.throws(
+    () => checkStockResponse({ availabilities: [withRestocks("20522046", 1, [noDate])], timestamp: "t" }),
+    (err: unknown) =>
+      err instanceof UpstreamShapeError &&
+      err.message === "IKEA stock response changed: availabilities.0.buyingOption.cashCarry.availability.restocks.0.earliestDate is missing"
+  );
+  const numericAisle = { ...AISLE_AND_BIN_LOCATION, aisleAndBin: { aisle: 38, bin: "00" } };
+  assert.throws(
+    () => checkStockResponse({ ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [numericAisle])] }),
+    (err: unknown) =>
+      err instanceof UpstreamShapeError &&
+      /^IKEA stock response changed: salesLocations\.0\.salesLocations\.0\.aisleAndBin\.aisle: /.test(err.message)
+  );
 });
 
 // ── compareStoreStock input resolution ───────────────────────────────────────
@@ -862,6 +1078,8 @@ test("checkStockResponse returns today's stock response unchanged", () => {
     quantity: 42,
     messageType: "HIGH_IN_STOCK",
     eligibleForStockNotification: false,
+    restocks: [],
+    salesLocations: [],
     errors: [],
   });
 });

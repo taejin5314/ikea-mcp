@@ -270,6 +270,18 @@ try {
     const ok = d.every((r) => typeof r.distanceKm === "number" && String(r.storeLabel).endsWith("CA)"));
     console.log(`find_best_store_for_item[near Toronto] ${ok ? "OK" : "MISMATCH"} — ${d.length} result(s): ${d.map((r) => `${r.storeId}(${r.quantity}, ${r.distanceKm} km)`).join(", ")}`);
   }
+
+  // check_store_stock — where in the store, and when more arrives (256 Etobicoke, ON, CA)
+  send({ jsonrpc: "2.0", id: 23, method: "tools/call", params: { name: "check_store_stock", arguments: { itemNo: "20522046", storeId: "256" } } });
+  const csWhere = await readNext(10000);
+  if (csWhere.error || csWhere.result?.isError) {
+    console.log("check_store_stock[256/where] FAIL:", JSON.stringify(csWhere.error ?? csWhere.result.content[0].text));
+  } else {
+    const d = JSON.parse(csWhere.result.content[0].text);
+    const ok = Array.isArray(d.restocks) && Array.isArray(d.salesLocations);
+    const where = d.salesLocations?.map((l) => (l.aisle ? `aisle ${l.aisle} bin ${l.bin}` : l.area)).join(", ");
+    console.log(`check_store_stock[256/where] ${ok ? "OK" : "MISMATCH"} — at: ${where || "none"}, restocks: ${d.restocks?.length}`);
+  }
 } catch (e) {
   failed = true;
   console.error("ERROR:", e.message);
