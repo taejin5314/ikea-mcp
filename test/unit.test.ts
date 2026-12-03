@@ -1005,6 +1005,12 @@ test("catalogRecord — outside US and CA, IKEA's store name gives the city and 
   assert.equal(storeLabelFor(catalogRecord("IE", { id: 1168, name: "IKEA Dublin - The Park, Carrickmines" })), storeLabel("1168"));
 });
 
+test("a city IKEA writes with spaced hyphens keeps its whole name in the catalog", () => {
+  assert.equal(storeLabel("345"), "345 (Clermont-Ferrand, FR)");
+  assert.equal(storeLabel("1173"), "1173 (Vitoria-Gasteiz, ES)");
+  assert.equal(storeLabel("245"), "245 (Altona, Hamburg, DE)");
+});
+
 test("catalogRecord — US and CA records keep the address city and the state or province", () => {
   const record = catalogRecord("US", { id: 1244, name: "IKEA Sarasota", address: { city: "Sarasota", stateProvinceCode: "USFL" } });
   assert.deepEqual(record, { storeId: "1244", city: "Sarasota", region: "FL", countryCode: "US" });
@@ -1521,6 +1527,20 @@ for (const [name, args] of [
     }
   });
 }
+
+test("the missing-site message names GB only when the caller passed UK", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response("Not Found", { status: 404 }));
+  try {
+    const result = (await callTool("search_products", { query: "billy", countryCode: "KR", langCode: "de" })) as ToolCallResult;
+    assert.equal(
+      result.content[0].text,
+      `search_products failed: IKEA has no site for countryCode "KR" and langCode "de". ` +
+        `Use the code of an IKEA market and a language of that site.`
+    );
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
 
 test("a 404 from the stock endpoint is not reported as a missing site", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response("Not Found", { status: 404 }));

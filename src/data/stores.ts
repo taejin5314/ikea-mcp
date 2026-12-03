@@ -264,7 +264,7 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "310", city: "Bayonne", countryCode: "FR" },
   { storeId: "315", name: "La Valette-du-Var", city: "Toulon", countryCode: "FR" },
   { storeId: "316", city: "Nantes", countryCode: "FR" },
-  { storeId: "345", name: "Ferrand", city: "Clermont", countryCode: "FR" },
+  { storeId: "345", city: "Clermont-Ferrand", countryCode: "FR" },
   { storeId: "389", name: "Franconville", city: "Paris", countryCode: "FR" },
   { storeId: "402", city: "Montpellier", countryCode: "FR" },
   { storeId: "431", city: "Saint-Étienne", countryCode: "FR" },
@@ -350,7 +350,7 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "691", name: "La Rambla", city: "Almería", countryCode: "ES" },
   { storeId: "717", name: "El Alisal", city: "Santander", countryCode: "ES" },
   { storeId: "1027", name: "La Galaria", city: "Pamplona", countryCode: "ES" },
-  { storeId: "1173", name: "Gasteiz", city: "Vitoria", countryCode: "ES" },
+  { storeId: "1173", city: "Vitoria-Gasteiz", countryCode: "ES" },
   { storeId: "1245", name: "Carrer Astúries", city: "Girona", countryCode: "ES" },
   // ── The Netherlands ──────────────────────────────────────────────────────────
   { storeId: "087", city: "Eindhoven", countryCode: "NL" },

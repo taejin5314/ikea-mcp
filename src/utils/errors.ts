@@ -42,7 +42,8 @@ export class NoSiteError extends Error {
   constructor(countryCode: string, langCode: string) {
     super(
       `IKEA has no site for countryCode "${countryCode}" and langCode "${langCode}". ` +
-        `Use the code of an IKEA market and a language of that site (the United Kingdom is "GB").`
+        `Use the code of an IKEA market and a language of that site` +
+        (countryCode === "UK" ? ` (the United Kingdom is "GB").` : ".")
     );
     this.name = "NoSiteError";
   }

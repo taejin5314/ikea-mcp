@@ -43,7 +43,9 @@ The [South Korea pull request](https://github.com/taejin5314/ikea-mcp/pull/22) i
    `jp/ja` list names stores in Japanese, so `FEEDS` has `JP: "jp/en"` while the default search language stays `ja`.
 3. `npm run build`, then `node scripts/audit-catalog.mjs --probe`. It prints a record for each store, with the label
    taken from IKEA's store name ("IKEA Seoul - Goyang" is name `Goyang`, city `Seoul`), and what the stock API
-   answered there. Paste the records of the stores that answer into `src/data/stores.ts` under a heading for the
+   answered there. Read each record before you paste it: the rule cannot tell a hyphenated city from a city and a
+   store name, so "IKEA Clermont - Ferrand" prints name `Ferrand`, city `Clermont`, and the catalog has city
+   `Clermont-Ferrand`. Paste the records of the stores that answer into `src/data/stores.ts` under a heading for the
    country, in store-ID order, and note the probe in the comment at the top of the file. For a store that answers no
    quantity, paste the `EXCLUDED` line the probe prints into `scripts/audit-catalog.mjs`.
 4. `node scripts/update-store-coordinates.mjs`.

@@ -887,7 +887,7 @@ names and colors come back in German. The other European countries work the same
 ```
 1. search_products            { "query": "billy", "countryCode": "JP", "size": 2 }
    → "BILLY ビリー" 本棚, ホワイト, 80x28x202 cm, 8999 JPY, itemNo 00522047; langCode defaults to "ja",
-     and { "langCode": "en" } gives the same bookcase as "BILLY" Bookcase, white, 8999 JPY
+     and with { "langCode": "en" } the same item is named "BILLY" Bookcase, white, at the same 8999 JPY
 
 2. find_best_store_for_item   { "itemNo": "00522047", "near": { "latitude": 35.6762, "longitude": 139.6503 }, "nearestStores": 5, "maxResults": 3 }
    → 448 (Kohoku, Tokyo, JP) 17.9 km, 29 in stock
@@ -1055,7 +1055,8 @@ When a store's market does not sell an item, the stock tools answer in one of tw
 | **All** | | **341** | |
 
 A search uses the country's default language unless you pass `langCode`. Pass `"langCode": "en"` for English product
-names where the country's IKEA site has them (Norway, South Korea and Japan do); the prices and item numbers stay the same.
+names where the country's IKEA site has an English version; the prices and item numbers stay the same. On 3 December 2026
+Norway, South Korea, Japan, Germany and Sweden answered in English, and France and Italy answered that they have no English site.
 
 Use `list_stores` to get the current catalog. Every store in it answered the stock API when it was added, and a weekly job checks the catalog against IKEA's store lists. To add a store or a country, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
