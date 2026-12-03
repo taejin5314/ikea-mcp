@@ -14,6 +14,11 @@ developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
+> **This page describes ikea-mcp 2.0.0, which is not on npm yet.** `npx -y ikea-mcp` installs 1.13.0. There,
+> `find_best_store_for_item` and `find_best_store_for_cart` return a plain array of stores, and a call with no
+> `storeIds`, `near` or `countryCode` searches every store. The page for 1.13.0 is the
+> [README at v1.13.0](https://github.com/taejin5314/ikea-mcp/blob/v1.13.0/README.md).
+
 <img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_nearby_stores, find_best_store_for_item and check_store_stock twice. It answers that the Etobicoke store has 63 in aisle 38, bin 00, and names three other stores that have it." width="860">
 
 A replay of a real Claude Code session with ikea-mcp 1.12.0 on 3 December 2026. The answer is unedited, each tool
