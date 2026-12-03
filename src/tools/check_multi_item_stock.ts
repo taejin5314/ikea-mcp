@@ -26,6 +26,8 @@ export const checkMultiItemStockTool = {
       quantity: row.quantity,
       messageType: row.messageType,
       eligibleForStockNotification: row.eligibleForStockNotification,
+      restocks: row.restocks,
+      salesLocations: row.salesLocations,
       errors: row.errors,
     }));
     return { content: [{ type: "text", text: JSON.stringify(rows, null, 2) }] };
