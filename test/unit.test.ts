@@ -1478,6 +1478,38 @@ test("a changed search response is not retried and leaks neither the request URL
   }
 });
 
+for (const [name, args] of [
+  ["search_products", { query: "billy", countryCode: "UK" }],
+  ["get_product_details", { itemNo: "20522046", countryCode: "UK" }],
+] as const) {
+  test(`${name} says IKEA has no site for a countryCode and langCode the search answers 404 for`, async () => {
+    const fetchMock = mock.method(globalThis, "fetch", async () => new Response("Not Found", { status: 404 }));
+    try {
+      const result = (await callTool(name, args)) as ToolCallResult;
+      assert.equal(result.isError, true);
+      assert.equal(
+        result.content[0].text,
+        `${name} failed: IKEA has no site for countryCode "UK" and langCode "en". ` +
+          `Use the code of an IKEA market and a language of that site (the United Kingdom is "GB").`
+      );
+    } finally {
+      fetchMock.mock.restore();
+    }
+  });
+}
+
+test("a 404 from the stock endpoint is not reported as a missing site", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response("Not Found", { status: 404 }));
+  try {
+    const result = (await callTool("check_store_stock", { itemNo: "20522046", storeId: "399" })) as ToolCallResult;
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, /^check_store_stock failed: HTTP 404 /);
+    assert.ok(!result.content[0].text.includes("no site"));
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
 test("search_products still answers a search response in today's shape", async () => {
   const body = makeSearchResponse();
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
