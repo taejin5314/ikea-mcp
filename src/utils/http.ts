@@ -19,7 +19,7 @@ async function attempt<T>(url: string, headers: Record<string, string>): Promise
         delay: retryAfter > 0 ? retryAfter : RETRY_DELAY_MS,
       });
     }
-    throw new Error(`HTTP ${res.status} ${res.statusText}: ${url}`);
+    throw Object.assign(new Error(`HTTP ${res.status} ${res.statusText}: ${url}`), { status: res.status });
   }
   return res.json() as Promise<T>;
 }
