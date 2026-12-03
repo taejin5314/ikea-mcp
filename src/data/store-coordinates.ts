@@ -137,4 +137,216 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "556": { lat: -31.8965, lon: 115.8030 }, // IKEA Perth
   "557": { lat: -34.9343, lon: 138.5380 }, // IKEA Adelaide
   "919": { lat: -27.6366, lon: 153.1358 }, // IKEA Brisbane - Logan
+  "063": { lat: 48.3045, lon: 11.6342 }, // IKEA München - Eching
+  "066": { lat: 48.4048, lon: 10.8713 }, // IKEA Augsburg
+  "069": { lat: 53.1402, lon: 8.2550 }, // IKEA Oldenburg
+  "075": { lat: 49.3055, lon: 8.6293 }, // IKEA Heidelberg - Walldorf
+  "092": { lat: 54.1086, lon: 12.0516 }, // IKEA Rostock
+  "102": { lat: 50.9849, lon: 6.8966 }, // IKEA Köln - Butzweilerhof
+  "117": { lat: 52.3090, lon: 10.5046 }, // IKEA Braunschweig
+  "118": { lat: 50.8024, lon: 12.8598 }, // IKEA Chemnitz
+  "119": { lat: 51.9821, lon: 8.4923 }, // IKEA Bielefeld - Brackwede
+  "124": { lat: 49.8221, lon: 9.9836 }, // IKEA Würzburg
+  "129": { lat: 52.3668, lon: 13.5558 }, // IKEA Berlin - Waltersdorf
+  "139": { lat: 51.3487, lon: 12.1831 }, // IKEA Leipzig - Günthersdorf
+  "146": { lat: 53.6489, lon: 9.9275 }, // IKEA Hamburg - Schnelsen
+  "147": { lat: 50.8616, lon: 6.9711 }, // IKEA Köln - Godorf
+  "148": { lat: 51.4604, lon: 7.0009 }, // IKEA Essen
+  "174": { lat: 51.2777, lon: 9.5256 }, // IKEA Kassel
+  "184": { lat: 52.2633, lon: 7.9714 }, // IKEA Osnabrück
+  "187": { lat: 52.3137, lon: 9.8170 }, // IKEA Hannover - Messe
+  "221": { lat: 51.0864, lon: 13.6943 }, // IKEA Dresden
+  "222": { lat: 50.1497, lon: 8.9425 }, // IKEA Frankfurt - Hanau
+  "223": { lat: 51.4911, lon: 7.3694 }, // IKEA Dortmund - West Kley
+  "224": { lat: 48.7014, lon: 9.0055 }, // IKEA Stuttgart - Sindelfingen
+  "225": { lat: 48.9180, lon: 9.1539 }, // IKEA Stuttgart - Ludwigsburg
+  "226": { lat: 52.4922, lon: 9.8377 }, // IKEA Hannover - Grossburgwedel
+  "227": { lat: 49.2934, lon: 6.7606 }, // IKEA Saarbrücken - Saarlouis, Lisdorf
+  "228": { lat: 53.0264, lon: 8.8036 }, // IKEA Bremen - Brinkum
+  "229": { lat: 49.0018, lon: 12.1777 }, // IKEA Regensburg
+  "245": { lat: 53.5516, lon: 9.9416 }, // IKEA Hamburg - Altona
+  "289": { lat: 53.9120, lon: 10.7350 }, // IKEA Lübeck
+  "320": { lat: 48.0286, lon: 7.8329 }, // IKEA Freiburg
+  "321": { lat: 51.1876, lon: 6.8489 }, // IKEA Düsseldorf - Süd
+  "322": { lat: 50.0581, lon: 8.3718 }, // IKEA Wiesbaden - Wallau
+  "323": { lat: 51.5693, lon: 7.6693 }, // IKEA Dortmund - Unna
+  "324": { lat: 52.5340, lon: 13.5144 }, // IKEA Berlin - Lichtenberg
+  "325": { lat: 53.5112, lon: 10.0922 }, // IKEA Hamburg - Moorfleet
+  "326": { lat: 49.4854, lon: 11.0098 }, // IKEA Nürnberg - Fürth
+  "328": { lat: 48.4040, lon: 9.9769 }, // IKEA Ulm
+  "332": { lat: 50.3823, lon: 7.5678 }, // IKEA Koblenz
+  "333": { lat: 54.3139, lon: 10.1074 }, // IKEA Kiel
+  "343": { lat: 48.0405, lon: 11.6580 }, // IKEA München - Taufkirchen
+  "369": { lat: 50.8626, lon: 8.0022 }, // IKEA Siegen
+  "393": { lat: 50.1959, lon: 8.6570 }, // IKEA Frankfurt - Niedereschbach
+  "394": { lat: 52.5281, lon: 13.2146 }, // IKEA Berlin - Spandau
+  "396": { lat: 50.9595, lon: 10.9490 }, // IKEA Erfurt
+  "397": { lat: 49.5558, lon: 8.4439 }, // IKEA Mannheim
+  "412": { lat: 53.4890, lon: 8.6056 }, // IKEA Bremerhaven
+  "421": { lat: 52.4696, lon: 13.3663 }, // IKEA Berlin - Tempelhof
+  "425": { lat: 51.4822, lon: 6.7639 }, // IKEA Duisburg
+  "430": { lat: 49.4405, lon: 7.7011 }, // IKEA Kaiserslautern
+  "492": { lat: 51.3098, lon: 7.2557 }, // IKEA Wuppertal
+  "493": { lat: 50.5690, lon: 8.4974 }, // IKEA Wetzlar
+  "494": { lat: 51.2114, lon: 6.6403 }, // IKEA Düsseldorf - Kaarst
+  "520": { lat: 52.1688, lon: 11.6116 }, // IKEA Magdeburg
+  "551": { lat: 49.0049, lon: 8.4420 }, // IKEA Karlsruhe
+  "1319": { lat: 48.7740, lon: 11.3862 }, // IKEA Ingolstadt - Westpark
+  "018": { lat: 43.9783, lon: 4.8911 }, // IKEA Avignon
+  "051": { lat: 50.3921, lon: 2.9775 }, // IKEA Lens - Hénin-Beaumont
+  "060": { lat: 48.4178, lon: -4.4413 }, // IKEA Brest
+  "082": { lat: 48.5967, lon: 2.4392 }, // IKEA Paris - Evry
+  "083": { lat: 48.8296, lon: 1.9680 }, // IKEA Paris - Plaisir
+  "086": { lat: 47.3408, lon: 5.0642 }, // IKEA Dijon
+  "130": { lat: 43.4295, lon: 5.2679 }, // IKEA Vitrolles - La Bastide Blanche
+  "131": { lat: 48.9755, lon: 2.4958 }, // IKEA Paris - Nord
+  "133": { lat: 50.6498, lon: 2.9777 }, // IKEA Lille - Lomme
+  "134": { lat: 44.8851, lon: -0.5658 }, // IKEA Bordeaux
+  "163": { lat: 49.3326, lon: 1.0977 }, // IKEA Rouen
+  "177": { lat: 48.1377, lon: -1.7635 }, // IKEA Rennes
+  "198": { lat: 49.2582, lon: 3.9644 }, // IKEA Reims
+  "199": { lat: 49.1458, lon: -0.3641 }, // IKEA Caen
+  "239": { lat: 48.6005, lon: 7.7304 }, // IKEA Strasbourg
+  "240": { lat: 48.8282, lon: 2.5301 }, // IKEA Paris - Villiers
+  "242": { lat: 43.5171, lon: 1.3766 }, // IKEA Toulouse - Roques
+  "260": { lat: 49.1501, lon: 6.1881 }, // IKEA Metz - La Maxe
+  "285": { lat: 48.7835, lon: 2.2242 }, // Ikea Velizy
+  "310": { lat: 43.4806, lon: -1.4449 }, // IKEA Bayonne
+  "315": { lat: 43.1418, lon: 6.0111 }, // IKEA Toulon - La Valette-du-Var
+  "316": { lat: 47.2224, lon: -1.6319 }, // IKEA Nantes
+  "345": { lat: 45.8038, lon: 3.1388 }, // IKEA Clermont - Ferrand
+  "389": { lat: 48.9867, lon: 2.2147 }, // IKEA Paris - Franconville
+  "402": { lat: 43.6042, lon: 3.9244 }, // IKEA Montpellier
+  "431": { lat: 45.4492, lon: 4.4191 }, // IKEA Saint-Étienne
+  "432": { lat: 48.7595, lon: 2.3853 }, // IKEA Paris - Thiais
+  "433": { lat: 43.2932, lon: 5.4811 }, // IKEA Marseille - La Valentine
+  "434": { lat: 47.3761, lon: 0.7180 }, // IKEA Tours
+  "435": { lat: 45.1813, lon: 5.7758 }, // IKEA Grenoble
+  "444": { lat: 47.7325, lon: 7.2829 }, // IKEA Mulhouse
+  "487": { lat: 47.8276, lon: 1.9189 }, // IKEA Orléans
+  "518": { lat: 43.7057, lon: 7.1954 }, // IKEA Nice - St. Isidore
+  "562": { lat: 45.7186, lon: 4.8815 }, // IKEA Lyon - Grand Parilly
+  "719": { lat: 48.8304, lon: 2.3549 }, // IKEA Paris Italie Deux
+  "1300": { lat: 45.8963, lon: 1.2798 }, // IKEA Limoges - Family Village
+  "1301": { lat: 47.9441, lon: 0.2394 }, // IKEA Le Mans - Les Hunaudières
+  "1328": { lat: 47.4825, lon: -0.6291 }, // IKEA Angers - Atoll
+  "029": { lat: 42.3941, lon: 14.1680 }, // IKEA Pescara
+  "098": { lat: 37.4466, lon: 15.0363 }, // IKEA Catania
+  "111": { lat: 44.0793, lon: 12.4752 }, // IKEA Rimini
+  "116": { lat: 45.8657, lon: 13.4334 }, // IKEA Villesse
+  "231": { lat: 44.4889, lon: 11.2499 }, // IKEA Bologna - Casalecchio
+  "232": { lat: 44.4234, lon: 8.8846 }, // IKEA Genova
+  "233": { lat: 45.5501, lon: 9.3317 }, // IKEA Milano - Carugate
+  "234": { lat: 41.8364, lon: 12.5924 }, // IKEA Rome - Anagnina
+  "295": { lat: 45.3887, lon: 9.2612 }, // IKEA Milano - San Giuliano
+  "303": { lat: 44.8309, lon: 10.3640 }, // IKEA Parma
+  "314": { lat: 43.6928, lon: 10.3827 }, // IKEA Pisa
+  "352": { lat: 43.8081, lon: 11.1871 }, // IKEA Firenze
+  "353": { lat: 40.9090, lon: 14.3162 }, // IKEA Napoli
+  "354": { lat: 45.5340, lon: 10.1662 }, // IKEA Brescia - Roncadelle
+  "355": { lat: 45.4182, lon: 11.9338 }, // IKEA Padova
+  "356": { lat: 41.0892, lon: 16.8971 }, // IKEA Bari
+  "427": { lat: 41.9717, lon: 12.5425 }, // IKEA Rome - Porta di Roma
+  "455": { lat: 45.4267, lon: 9.0792 }, // IKEA Milano - Corsico
+  "456": { lat: 45.0983, lon: 7.5838 }, // IKEA Torino - Collegno
+  "457": { lat: 43.5298, lon: 13.5185 }, // IKEA Ancona
+  "458": { lat: 40.7552, lon: 14.7896 }, // IKEA Salerno
+  "682": { lat: 41.7975, lon: 12.2989 }, // IKEA Rome - Fiumicino
+  "704": { lat: 39.2605, lon: 9.0655 }, // IKEA Cagliari - Elmas
+  "1330": { lat: 40.2962, lon: 18.1982 }, // IKEA Lecce - CC Cavallino
+  "1337": { lat: 43.0987, lon: 12.3075 }, // IKEA Perugia - Quasar Village
+  "012": { lat: 59.2707, lon: 17.9173 }, // IKEA Stockholm - Kungens Kurva
+  "017": { lat: 58.4333, lon: 15.5867 }, // IKEA Linköping
+  "019": { lat: 59.4208, lon: 17.8581 }, // IKEA Stockholm - Barkarby
+  "020": { lat: 59.6078, lon: 16.4570 }, // IKEA Västerås
+  "053": { lat: 58.3560, lon: 11.8176 }, // IKEA Uddevalla
+  "070": { lat: 59.8470, lon: 17.6942 }, // IKEA Uppsala
+  "106": { lat: 59.2127, lon: 15.1359 }, // IKEA Örebro - Marieberg
+  "109": { lat: 57.7719, lon: 14.2038 }, // IKEA Jönköping
+  "122": { lat: 60.6339, lon: 16.9898 }, // IKEA Gävle
+  "248": { lat: 60.4815, lon: 15.4198 }, // IKEA Borlänge
+  "268": { lat: 56.5497, lon: 14.1637 }, // IKEA Älmhult
+  "398": { lat: 57.7744, lon: 12.0018 }, // IKEA Göteborg - Bäckebol
+  "416": { lat: 63.8085, lon: 20.2541 }, // IKEA Umeå
+  "445": { lat: 55.5526, lon: 12.9850 }, // IKEA Malmö - Svågertorp
+  "467": { lat: 62.4456, lon: 17.3352 }, // IKEA Sundsvall - Birsta
+  "468": { lat: 56.0920, lon: 12.7604 }, // IKEA Helsingborg
+  "469": { lat: 56.6850, lon: 16.3162 }, // IKEA Kalmar
+  "470": { lat: 65.8429, lon: 24.1316 }, // IKEA Haparanda
+  "471": { lat: 59.3788, lon: 13.4185 }, // IKEA Karlstad
+  "589": { lat: 57.6059, lon: 12.0468 }, // IKEA Kållered
+  "669": { lat: 59.3306, lon: 18.0681 }, // IKEA Stockholm - Gallerian
+  "1015": { lat: 59.3704, lon: 18.0037 }, // IKEA Stockholm - MoS
+  "030": { lat: 41.6274, lon: -4.7881 }, // IKEA Valladolid
+  "031": { lat: 40.3505, lon: -3.8559 }, // IKEA Madrid - Alcorcon
+  "171": { lat: 41.5106, lon: 2.1070 }, // IKEA Barcelona - Sabadell
+  "276": { lat: 43.2921, lon: -3.0072 }, // IKEA Bilbao - Barakaldo
+  "277": { lat: 36.6974, lon: -6.1622 }, // IKEA Jerez
+  "280": { lat: 41.4592, lon: 2.2260 }, // IKEA Barcelona - Badalona
+  "282": { lat: 40.5458, lon: -3.6120 }, // IKEA Madrid - San Sebastián de los Reyes
+  "283": { lat: 37.3842, lon: -6.0463 }, // IKEA Sevilla
+  "304": { lat: 36.6583, lon: -4.4825 }, // IKEA Malaga
+  "339": { lat: 39.4169, lon: -0.4000 }, // IKEA Valencia - Alfafar
+  "406": { lat: 41.3549, lon: 2.1238 }, // IKEA Barcelona - Hospitalet, Gran Via
+  "428": { lat: 43.3882, lon: -5.8058 }, // IKEA Asturias
+  "449": { lat: 38.0276, lon: -1.1461 }, // IKEA Murcia
+  "497": { lat: 41.6075, lon: -0.8916 }, // IKEA Zaragoza
+  "498": { lat: 40.3696, lon: -3.5965 }, // IKEA Madrid - Ensanche de Vallecas
+  "502": { lat: 43.3483, lon: -8.4228 }, // IKEA A Coruña
+  "674": { lat: 40.4756, lon: -3.4817 }, // IKEA Madrid - Torrejon
+  "691": { lat: 36.8536, lon: -2.4693 }, // IKEA Almería - La Rambla
+  "717": { lat: 43.4564, lon: -3.8634 }, // IKEA Santander - El Alisal
+  "1027": { lat: 42.7875, lon: -1.6347 }, // IKEA Pamplona - La Galaria
+  "1173": { lat: 42.8609, lon: -2.6651 }, // IKEA Vitoria - Gasteiz
+  "1245": { lat: 41.9550, lon: 2.8089 }, // IKEA Girona - Carrer Astúries
+  "087": { lat: 51.4976, lon: 5.4708 }, // IKEA Eindhoven
+  "088": { lat: 52.3031, lon: 4.9494 }, // IKEA Amsterdam
+  "089": { lat: 50.8992, lon: 5.9454 }, // IKEA Heerlen
+  "151": { lat: 52.0127, lon: 4.3816 }, // IKEA Delft
+  "270": { lat: 52.0625, lon: 5.1006 }, // IKEA Utrecht
+  "272": { lat: 51.9661, lon: 5.9976 }, // IKEA Arnhem - Duiven
+  "274": { lat: 51.8494, lon: 4.5123 }, // IKEA Barendrecht
+  "312": { lat: 52.2888, lon: 6.7678 }, // IKEA Hengelo
+  "378": { lat: 52.3847, lon: 4.6703 }, // IKEA Haarlem
+  "391": { lat: 52.5336, lon: 6.1624 }, // IKEA Zwolle
+  "403": { lat: 51.5803, lon: 4.7291 }, // IKEA Breda
+  "404": { lat: 53.2166, lon: 6.5897 }, // IKEA Groningen
+  "415": { lat: 52.1844, lon: 5.4183 }, // IKEA Amersfoort
+  "188": { lat: 52.1331, lon: 20.8958 }, // IKEA Janki
+  "203": { lat: 54.3740, lon: 18.5170 }, // IKEA Gdańsk
+  "204": { lat: 50.0894, lon: 19.8976 }, // IKEA Kraków
+  "205": { lat: 52.3828, lon: 16.9875 }, // IKEA Poznań
+  "294": { lat: 51.0472, lon: 16.9553 }, // IKEA Wrocław
+  "306": { lat: 50.2712, lon: 19.0604 }, // IKEA Katowice
+  "307": { lat: 52.3063, lon: 21.0828 }, // IKEA Warszawa - Targówek
+  "311": { lat: 51.2817, lon: 22.5742 }, // IKEA Lublin
+  "329": { lat: 51.7015, lon: 19.4120 }, // IKEA Łódź
+  "429": { lat: 53.1324, lon: 18.1194 }, // IKEA Bydgoszcz
+  "583": { lat: 53.4075, lon: 14.5140 }, // IKEA Szczecin
+  "1224": { lat: 49.8029, lon: 19.0509 }, // IKEA Bielsko-Biala - Gemini Park
+  "1322": { lat: 53.1246, lon: 23.0991 }, // IKEA Bialystok - Zielone Wzgórze
+  "005": { lat: 56.9962, lon: 9.8654 }, // IKEA Ålborg
+  "094": { lat: 55.6593, lon: 12.2866 }, // IKEA Copenhagen - Tåstrup
+  "121": { lat: 55.7534, lon: 12.5205 }, // IKEA Copenhagen - Gentofte
+  "172": { lat: 55.3805, lon: 10.4297 }, // IKEA Odense
+  "298": { lat: 56.2031, lon: 10.1810 }, // IKEA Århus
+  "686": { lat: 55.6639, lon: 12.5613 }, // IKEA Copenhagen - Dybboelsbro
+  "008": { lat: 61.4510, lon: 23.7704 }, // IKEA Tampere
+  "202": { lat: 60.2177, lon: 24.6627 }, // IKEA Espoo
+  "208": { lat: 62.8246, lon: 27.6050 }, // IKEA Kuopio
+  "301": { lat: 60.4943, lon: 22.2277 }, // IKEA Turku - Raisio
+  "422": { lat: 60.2762, lon: 25.0843 }, // IKEA Vantaa
+  "1348": { lat: 60.9827, lon: 25.6615 }, // IKEA Lahti - Maili
+  "189": { lat: 33.7101, lon: 130.4496 }, // IKEA Fukuoka - Shingu
+  "359": { lat: 35.7073, lon: 139.4119 }, // IKEA Tokyo - Tachikawa
+  "392": { lat: 38.2255, lon: 140.8861 }, // IKEA Sendai
+  "447": { lat: 35.6821, lon: 139.9922 }, // IKEA Tokyo - Bay
+  "448": { lat: 35.5229, lon: 139.5905 }, // IKEA Tokyo - Kohoku
+  "486": { lat: 34.6648, lon: 135.2184 }, // IKEA Kobe - Port Island
+  "496": { lat: 34.6369, lon: 135.4498 }, // IKEA Osaka - Tsuruhama
+  "509": { lat: 35.1760, lon: 137.0758 }, // IKEA Nagoya - Nagakute
+  "697": { lat: 36.3320, lon: 139.0904 }, // IKEA Gunma - Maebashi
+  "887": { lat: 35.8562, lon: 139.8704 }, // IKEA Tokyo - Shin Misato
+  "1176": { lat: 35.4666, lon: 139.6266 }, // IKEA Yokohama - Bay Quarter
+  "1324": { lat: 35.6558, lon: 139.7929 }, // IKEA Toyosu - Lalaport
 };

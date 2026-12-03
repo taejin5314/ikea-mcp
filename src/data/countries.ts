@@ -1,7 +1,7 @@
 // Supported countries for the stock tools and the store catalog.
 // Adding a country: CONTRIBUTING.md, "Adding a country". The tool descriptions are built from this file.
 
-export const COUNTRY_CODES = ["US", "CA", "NO", "KR", "GB", "IE", "AU"] as const;
+export const COUNTRY_CODES = ["US", "CA", "NO", "KR", "GB", "IE", "AU", "DE", "FR", "IT", "SE", "ES", "NL", "PL", "DK", "FI", "JP"] as const;
 
 export type CountryCode = (typeof COUNTRY_CODES)[number];
 
@@ -14,6 +14,16 @@ export const DEFAULT_LANG_CODE: Readonly<Record<CountryCode, string>> = {
   GB: "en",
   IE: "en",
   AU: "en",
+  DE: "de",
+  FR: "fr",
+  IT: "it",
+  SE: "sv",
+  ES: "es",
+  NL: "nl",
+  PL: "pl",
+  DK: "da",
+  FI: "fi",
+  JP: "ja",
 };
 
 export function isCountryCode(value: string): value is CountryCode {
