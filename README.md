@@ -127,10 +127,11 @@ Each use case below names a situation, a prompt you could type, and the tools it
 
 ## What it answers
 
-These are real responses from the live IKEA API, captured on 3 December 2026 with ikea-mcp 2.0.0 from npm.
+These are real responses from the live IKEA API, captured on 3 December 2026. The search sample comes from the 2.1.0
+code. The other samples come from ikea-mcp 2.0.0 on npm.
 
 `search_products` `{ "query": "BILLY bookcase", "countryCode": "CA", "size": 3 }`. `designText` and `measureText` tell
-the two white BILLY sizes apart.
+the two white BILLY sizes apart. `variants` lists the other colors of the first one, each with its own `itemNo`.
 
 ```json
 {
@@ -144,6 +145,11 @@ the two white BILLY sizes apart.
       "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-20522046/",
       "designText": "white",
       "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")",
+      "variants": [
+        { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")", "salesPrice": { "amount": 100, "currencyCode": "CAD" } },
+        { "itemNo": "40477340", "designText": "black oak effect", "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")", "salesPrice": { "amount": 100, "currencyCode": "CAD" } },
+        { "itemNo": "10508932", "designText": "oak effect", "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")", "salesPrice": { "amount": 100, "currencyCode": "CAD" } }
+      ],
       "ratingValue": 4.5,
       "ratingCount": 2152
     },
@@ -225,7 +231,8 @@ store.
 }
 ```
 
-The search sample shows two of three items and leaves out `imageUrl`. The `find_best_store_for_item` sample leaves
+The search sample shows two of three items, leaves out `imageUrl`, and leaves out the second item's `variants`. The
+`find_best_store_for_item` sample leaves
 out `availableForCashCarry`. The cart sample shows one of two stores. The `check_store_stock` sample is complete.
 
 ## Tools
@@ -330,7 +337,8 @@ instead of missing without a word.
 ### `search_products`
 
 Search IKEA products by keyword. Each item has its color in `designText` and its size in `measureText`, so a model
-can tell variants apart. `measureText` is an empty string when IKEA sends no size for the product. On 3 December 2026
+can tell sizes apart. IKEA shows one item for each product and puts the product's other colors in `variants`. If the
+color you want is not an item, look there for its `itemNo`. `measureText` is an empty string when IKEA sends no size for the product. On 3 December 2026
 that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leaves it out.
 
 **Input**
@@ -354,6 +362,10 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
       "pipUrl": "https://www.ikea.com/us/en/p/billy-bookcase-white-20522046/",
       "designText": "white",
       "measureText": "31 1/2x11x79 1/2 \"",
+      "variants": [
+        { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
+        { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
+      ],
       "ratingValue": 4.5,
       "ratingCount": 2152,
       "imageUrl": "https://www.ikea.com/us/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
@@ -362,13 +374,15 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 }
 ```
 
-`ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product.
+`variants` has one entry for each other color, in IKEA's order, and is `[]` when IKEA sends none. The example shows
+two of the four. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product.
 
 ---
 
 ### `get_product_details`
 
-Get details for a single IKEA product by item number.
+Get details for a single IKEA product by item number. The answer has the same keys as an item of `search_products`,
+`variants` included. Item numbers differ by country: when the country's catalog has no such item, the error says so.
 
 **Input**
 | param | type | default | required |
@@ -387,11 +401,17 @@ Get details for a single IKEA product by item number.
   "pipUrl": "https://www.ikea.com/us/en/p/billy-bookcase-white-20522046/",
   "designText": "white",
   "measureText": "31 1/2x11x79 1/2 \"",
+  "variants": [
+    { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
+    { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
+  ],
   "ratingValue": 4.5,
   "ratingCount": 2152,
   "imageUrl": "https://www.ikea.com/us/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
 }
 ```
+
+The example shows two of the four `variants`.
 
 > `shortDescription` and `materials` are not available from the underlying API.
 
@@ -1076,3 +1096,5 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `itemNo` validation error | Input must resolve to 6–9 digits; see Item numbers above |
+| The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants` |
+| `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |

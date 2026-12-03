@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { fetchJson } from "../utils/http.js";
-import { NoSiteError, UpstreamShapeError } from "../utils/errors.js";
+import { NoItemError, NoSiteError, UpstreamShapeError } from "../utils/errors.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
 const STOCK_BASE = "https://api.ingka.ikea.com/cia/availabilities";
@@ -14,6 +14,14 @@ interface SearchSalesPrice {
   currencyCode: string;
   numeral: number;
   // TODO: full `current` display object not typed — not needed for MVP
+}
+
+/** Another color of a product, as IKEA lists it in the product's gprDescription. */
+interface SearchVariant {
+  itemNo: string;
+  validDesignText?: string | null;
+  itemMeasureReferenceText?: string | null;
+  salesPrice: SearchSalesPrice;
 }
 
 interface SearchProduct {
@@ -31,7 +39,8 @@ interface SearchProduct {
   ratingCount?: number | null;
   salesPrice: SearchSalesPrice;
   validDesignText?: string | null;
-  // TODO: gprDescription (variants), colors, badge, categoryPath not typed
+  gprDescription?: { variants?: SearchVariant[] | null } | null;
+  // TODO: colors, badge, categoryPath not typed
 }
 
 interface SearchResultItem {
@@ -220,6 +229,15 @@ export function checkStockResponse(json: unknown): StockResponse {
 // ── Search response check ────────────────────────────────────────────────────
 // The schema lists only the fields this server reads; unknown fields are ignored.
 
+const SearchSalesPriceSchema = z.object({ numeral: z.number(), currencyCode: z.string() });
+
+const SearchVariantSchema = z.object({
+  itemNo: z.string(),
+  validDesignText: z.string().nullish(),
+  itemMeasureReferenceText: z.string().nullish(),
+  salesPrice: SearchSalesPriceSchema,
+});
+
 const SearchProductSchema = z.object({
   itemNo: z.string(),
   itemNoGlobal: z.string(),
@@ -233,7 +251,9 @@ const SearchProductSchema = z.object({
   // projectProduct answers null when either is absent.
   validDesignText: z.string().nullish(),
   itemMeasureReferenceText: z.string().nullish(),
-  salesPrice: z.object({ numeral: z.number(), currencyCode: z.string() }),
+  salesPrice: SearchSalesPriceSchema,
+  // IKEA groups a product's other colors here; a product with one color has an empty list.
+  gprDescription: z.object({ variants: z.array(SearchVariantSchema).nullish() }).nullish(),
 });
 
 // Items such as type "CONTENT" carry no product; the tools skip them.
@@ -336,6 +356,15 @@ export function projectMultiItemStock(result: StockResponse, itemNos: string[]) 
 
 // ── Product projection ────────────────────────────────────────────────────────
 
+function projectVariant(v: SearchVariant) {
+  return {
+    itemNo: v.itemNo,
+    designText: v.validDesignText ?? null,
+    measureText: v.itemMeasureReferenceText ?? null,
+    salesPrice: { amount: v.salesPrice.numeral, currencyCode: v.salesPrice.currencyCode },
+  };
+}
+
 export function projectProduct(p: SearchProduct) {
   return {
     itemNo: p.itemNo,
@@ -345,6 +374,7 @@ export function projectProduct(p: SearchProduct) {
     pipUrl: p.pipUrl,
     designText: p.validDesignText ?? null,
     measureText: p.itemMeasureReferenceText ?? null,
+    variants: (p.gprDescription?.variants ?? []).map(projectVariant),
     ratingValue: p.ratingValue ?? null,
     ratingCount: p.ratingCount ?? null,
     imageUrl: p.mainImageUrl,
@@ -380,7 +410,7 @@ export async function getProductDetails(
     (i) => i.product?.itemNo === itemNo || i.product?.itemNoGlobal === itemNo
   );
   if (!match) {
-    throw new Error(`item not found: ${itemNo}`);
+    throw new NoItemError(itemNo, countryCode);
   }
   return projectProduct(match.product);
 }

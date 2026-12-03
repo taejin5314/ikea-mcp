@@ -3,6 +3,25 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## 2.1.0
+
+### Added
+
+- **A product's other colors.** Each item of `search_products`, and the answer of `get_product_details`, has
+  `variants`: one entry for each other color IKEA lists for the product, in IKEA's order, with its `itemNo`,
+  `designText`, `measureText` and `salesPrice`. It is `[]` when IKEA lists none.
+
+### Fixed
+
+- **A color hidden under another color.** IKEA shows one result for each product and lists its other colors under
+  it, and `search_products` dropped that list. On 3 December 2026 a search in Germany for "BILLY Bücherregal weiß"
+  with `size: 50` answered 48 items, and none was the white 80x28x202 cm BILLY `00263850`. IKEA had listed it as a
+  color of the walnut-effect `50508652`. It is now in that item's `variants`.
+- **An item number from another country gets its own message.** `get_product_details` answered
+  `item not found: 00522047` for `DE` and said that the IKEA API may be unavailable. It now says that IKEA has no
+  item `00522047` for `DE`, that item numbers differ by country, and to find the item with `search_products` and
+  the same `countryCode`.
+
 ## 2.0.0
 
 ### Breaking

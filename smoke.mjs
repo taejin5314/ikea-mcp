@@ -330,6 +330,12 @@ try {
     console.log(`find_best_store_for_item[near Toronto] ${ok ? "OK" : "MISMATCH"} — ${d.stores?.length} result(s): ${d.stores?.map((r) => `${r.storeId}(${r.quantity}, ${r.distanceKm} km)`).join(", ")}, left out: ${leftOutText(d)}`);
   }
 
+  // search_products lists a product's other colors: in Germany the white BILLY 00263850 is a variant of another color.
+  const white = await call("search_products", { query: "BILLY Bücherregal weiß", countryCode: "DE" }, 15000);
+  const whiteItems = white.error ? [] : JSON.parse(white.result.content[0].text).items ?? [];
+  const holder = whiteItems.find((i) => i.itemNo === "00263850" || i.variants?.some((v) => v.itemNo === "00263850"));
+  console.log(`search_products[DE variants] ${holder ? "OK" : "MISMATCH"} — 00263850 ${holder ? `under ${holder.itemNo}` : "not found"}`);
+
   // check_store_stock — where in the store, and when more arrives (256 Etobicoke, ON, CA)
   send({ jsonrpc: "2.0", id: 23, method: "tools/call", params: { name: "check_store_stock", arguments: { itemNo: "20522046", storeId: "256" } } });
   const csWhere = await readNext(10000);

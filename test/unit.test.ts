@@ -219,6 +219,7 @@ test("projectProduct — projects expected fields and excludes raw fields", () =
     pipUrl: "https://www.ikea.com/us/en/p/billy-bookcase-white-20522046/",
     designText: "white",
     measureText: '31 1/2x11x79 1/2"',
+    variants: [],
     ratingValue: 4.6,
     ratingCount: 2620,
     imageUrl: "https://example.com/img.jpg",
@@ -1337,6 +1338,18 @@ function searchBodyWithProduct(product: Record<string, unknown>): Record<string,
   return makeSearchResponse([{ type: "PRODUCT", product }]);
 }
 
+// Two of the four other colors IKEA sent with 20522046, in IKEA's order (live, US, 3 December 2026).
+function makeSearchVariants(): Record<string, unknown>[] {
+  return [
+    { itemNo: "40477340", name: "BILLY", validDesignText: "black oak effect", itemMeasureReferenceText: '31 1/2x11x79 1/2 "', salesPrice: { currencyCode: "USD", numeral: 89 } },
+    { itemNo: "50508652", name: "BILLY", validDesignText: "brown walnut effect", itemMeasureReferenceText: '31 1/2x11x79 1/2 "', salesPrice: { currencyCode: "USD", numeral: 89 } },
+  ];
+}
+
+function searchBodyWithVariants(variants: unknown[] = makeSearchVariants()): Record<string, unknown> {
+  return searchBodyWithProduct({ ...makeSearchProduct(), gprDescription: { numberOfVariants: variants.length, variants } });
+}
+
 test("checkSearchResponse returns today's search response unchanged", () => {
   const body = makeSearchResponse();
   assert.equal(checkSearchResponse(body), body);
@@ -1401,6 +1414,17 @@ test("checkSearchResponse accepts a product without validDesignText and itemMeas
 test("checkSearchResponse accepts validDesignText and itemMeasureReferenceText as null", () => {
   const body = searchBodyWithProduct({ ...makeSearchProduct(), validDesignText: null, itemMeasureReferenceText: null });
   assert.equal(checkSearchResponse(body), body);
+});
+
+test("checkSearchResponse names a variant without itemNo", () => {
+  const { itemNo, ...variant } = makeSearchVariants()[0];
+  assert.throws(
+    () => checkSearchResponse(searchBodyWithVariants([variant])),
+    (err: unknown) =>
+      err instanceof UpstreamShapeError &&
+      err.message ===
+        "IKEA search response changed: searchResultPage.products.main.items.0.product.gprDescription.variants.0.itemNo is missing"
+  );
 });
 
 test("checkSearchResponse names a missing items array", () => {
@@ -1580,7 +1604,7 @@ test("search_products gives each item the color and size IKEA sends, so variants
     assert.equal(item.measureText, '31 1/2x11x79 1/2 "');
     assert.deepEqual(Object.keys(item).sort(), [
       "designText", "imageUrl", "itemNo", "measureText", "name", "pipUrl", "ratingCount", "ratingValue", "salesPrice",
-      "typeName",
+      "typeName", "variants",
     ]);
   } finally {
     fetchMock.mock.restore();
@@ -1634,6 +1658,60 @@ test("get_product_details still answers a search response in today's shape", asy
     assert.equal(parsed.name, "BILLY");
     assert.deepEqual(parsed.salesPrice, { amount: 79, currencyCode: "USD" });
     assert.equal(parsed.designText, "white");
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("search_products and get_product_details list a product's other colors in variants, in IKEA's order", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithVariants())));
+  const expected = [
+    { itemNo: "40477340", designText: "black oak effect", measureText: '31 1/2x11x79 1/2 "', salesPrice: { amount: 89, currencyCode: "USD" } },
+    { itemNo: "50508652", designText: "brown walnut effect", measureText: '31 1/2x11x79 1/2 "', salesPrice: { amount: 89, currencyCode: "USD" } },
+  ];
+  try {
+    const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+    assert.deepEqual(JSON.parse(search.content[0].text).items[0].variants, expected);
+    const details = (await callTool("get_product_details", { itemNo: "20522046" })) as ToolCallResult;
+    assert.deepEqual(JSON.parse(details.content[0].text).variants, expected);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("search_products answers variants as an empty list when IKEA sends no other colors", async () => {
+  const product = makeSearchProduct();
+  for (const extra of [{}, { gprDescription: null }, { gprDescription: { numberOfVariants: 0 } }, { gprDescription: { numberOfVariants: 0, variants: [] } }]) {
+    const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct({ ...product, ...extra }))));
+    try {
+      const result = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+      assert.deepEqual(JSON.parse(result.content[0].text).items[0].variants, [], JSON.stringify(extra));
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
+
+test("get_product_details says that item numbers differ by country when the country's search has no such item", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeSearchResponse())));
+  try {
+    const result = (await callTool("get_product_details", { itemNo: "00522047", countryCode: "DE" })) as ToolCallResult;
+    assert.equal(result.isError, true);
+    assert.equal(
+      result.content[0].text,
+      'get_product_details failed: IKEA has no item 00522047 for countryCode "DE". Item numbers differ by country: find the item with search_products and this countryCode.'
+    );
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("get_product_details still reports a failing IKEA API as one that may be unavailable", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response("", { status: 500 }));
+  try {
+    const result = (await callTool("get_product_details", { itemNo: "00522047", countryCode: "DE" })) as ToolCallResult;
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, /^get_product_details failed: .*The IKEA API may be unavailable or may have changed; try again shortly\.$/);
   } finally {
     fetchMock.mock.restore();
   }
@@ -2390,8 +2468,8 @@ test("docs — README shows docs/demo.svg before the first section", () => {
 // The tool whose README section holds each tool's Output example, and a call that reaches the IKEA mock.
 // compare_store_stock has no example of its own: its README says the rows have the check_store_stock shape.
 const OUTPUT_EXAMPLE_CALLS: { tool: string; example: string; args: object; body: unknown }[] = [
-  { tool: "search_products", example: "search_products", args: { query: "BILLY" }, body: makeSearchResponse() },
-  { tool: "get_product_details", example: "get_product_details", args: { itemNo: "20522046" }, body: makeSearchResponse() },
+  { tool: "search_products", example: "search_products", args: { query: "BILLY" }, body: searchBodyWithVariants() },
+  { tool: "get_product_details", example: "get_product_details", args: { itemNo: "20522046" }, body: searchBodyWithVariants() },
   { tool: "list_stores", example: "list_stores", args: { countryCode: "NO" }, body: {} },
   { tool: "find_nearby_stores", example: "find_nearby_stores", args: { latitude: 43.65, longitude: -79.38 }, body: {} },
   ...[
