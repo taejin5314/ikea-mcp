@@ -29,6 +29,8 @@ Ask your assistant in plain language. ikea-mcp gives it these abilities:
   radius).
 - Find the store that can fill a whole shopping list, or most of it (`find_best_store_for_cart`).
 - Compare the stock of an item across every store in a country (`compare_store_stock` with `countryCode`).
+- Tell where in the store to pick an item up, by aisle and bin or by department, and when IKEA expects more
+  (`salesLocations` and `restocks` in the stock results).
 - Run the server locally over stdio, or host it over Streamable HTTP for remote clients (see [Transports](#transports)).
 
 ## Get started
@@ -327,11 +329,15 @@ Check stock at a single IKEA store.
 **Output**
 ```json
 {
-  "storeId": "399",
+  "storeId": "256",
   "availableForCashCarry": true,
   "inRange": true,
-  "quantity": 110,
+  "quantity": 65,
   "messageType": "HIGH_IN_STOCK",
+  "restocks": [],
+  "salesLocations": [
+    { "type": "AISLE_AND_BIN", "division": "SELF_SERVE", "area": "Self serve furniture area", "aisle": "38", "bin": "00" }
+  ],
   "errors": []
 }
 ```
@@ -344,11 +350,19 @@ On error (e.g. item not carried):
   "inRange": null,
   "quantity": null,
   "messageType": null,
+  "restocks": [],
+  "salesLocations": [],
   "errors": [{ "code": 404, "message": "Not found", "meaning": "item not stocked at this store" }]
 }
 ```
 
 `inRange: false` with an empty `errors` array means the item is not sold at that store or in that country's market (for example a US item number checked against a Norwegian store). Search with the matching `countryCode` to get a local item number.
+
+`restocks` lists the deliveries IKEA plans for the item at this store. Each entry has `earliestDate`, `latestDate`, `quantity` and `reliability`, as IKEA sends them. IKEA usually sends none for an item in stock. A date can be in the past and a quantity can be 0, so treat the list as IKEA's plan, not a promise.
+
+`salesLocations` says where in the store to pick the item up, in IKEA's order. With `type: "AISLE_AND_BIN"`, `aisle` and `bin` name the shelf in the self-serve area. With `type: "DEPARTMENT"`, the item is in a showroom department, and `aisle` and `bin` are `null`. `area` is the department name, or the division name when there is no department. `division` is IKEA's code for the part of the store, such as `SELF_SERVE` or `SHOWROOM`.
+
+Both keys are `[]` when IKEA sends nothing, on error rows, and on `inRange: false` rows.
 
 ---
 
@@ -397,18 +411,38 @@ Check cash-and-carry stock for multiple items at a single store in one call.
 [
   {
     "itemNo": "20522046",
-    "storeId": "399",
-    "storeLabel": "399 (Burbank, CA)",
+    "storeId": "256",
+    "storeLabel": "256 (Etobicoke, ON, CA)",
     "availableForCashCarry": true,
     "inRange": true,
-    "quantity": 104,
+    "quantity": 65,
     "messageType": "HIGH_IN_STOCK",
+    "eligibleForStockNotification": false,
+    "restocks": [],
+    "salesLocations": [
+      { "type": "AISLE_AND_BIN", "division": "SELF_SERVE", "area": "Self serve furniture area", "aisle": "38", "bin": "00" }
+    ],
+    "errors": []
+  },
+  {
+    "itemNo": "40595942",
+    "storeId": "256",
+    "storeLabel": "256 (Etobicoke, ON, CA)",
+    "availableForCashCarry": true,
+    "inRange": true,
+    "quantity": 1,
+    "messageType": "LOW_IN_STOCK",
+    "eligibleForStockNotification": false,
+    "restocks": [{ "earliestDate": "2026-12-03", "latestDate": "2026-12-03", "quantity": 10, "reliability": "HIGH" }],
+    "salesLocations": [
+      { "type": "AISLE_AND_BIN", "division": "SELF_SERVE", "area": "Self serve furniture area", "aisle": "38", "bin": "40" }
+    ],
     "errors": []
   }
 ]
 ```
 
-Items not stocked at that store appear with `availableForCashCarry: false`, `quantity: null`, and a 404 error entry. An invalid `storeId` (405) returns that error on every entry.
+Items not stocked at that store appear with `availableForCashCarry: false`, `quantity: null`, and a 404 error entry. An invalid `storeId` (405) returns that error on every entry. `restocks` and `salesLocations` mean the same as in [`check_store_stock`](#check_store_stock), for each item.
 
 ---
 

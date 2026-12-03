@@ -272,7 +272,7 @@ function projectSalesLocation(l: StockSalesLocation) {
   };
 }
 
-/** The stock fields of one row. `a` is undefined when IKEA sent no availability for the item. */
+/** `a` is undefined when IKEA sent no availability for the item. */
 function projectAvailability(result: StockResponse, a: StockAvailabilityItem | undefined) {
   const cashCarry = a?.buyingOption?.cashCarry;
   const locations = a && result.salesLocations?.find((s) => s.itemKey.itemNo === a.itemKey.itemNo)?.salesLocations;
