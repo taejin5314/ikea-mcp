@@ -1,14 +1,11 @@
-import type { CountryCode } from "../data/countries.js";
 import { nearestStores } from "../data/geo.js";
-import { allStoreIds, storeIdsByCountry } from "../data/stores.js";
+import { storeIdsByCountry } from "../data/stores.js";
+import type { Place } from "../schemas/index.js";
 
-export interface TargetInput {
-  storeIds?: string[];
-  countryCode?: CountryCode;
-  near?: { latitude: number; longitude: number };
+export type TargetInput = Place & {
   nearestStores: number;
   maxDistanceKm?: number;
-}
+};
 
 export interface Targets {
   storeIds: string[];
@@ -19,7 +16,7 @@ export interface Targets {
 /**
  * The stores a ranking tool should search. Explicit storeIds win; then the stores closest to `near`
  * (within countryCode when both are given; with `near`, `maxDistanceKm` leaves out stores farther than that,
- * and it is ignored with explicit storeIds); then every store in countryCode; then the whole catalog.
+ * and it is ignored with explicit storeIds); then every store in countryCode.
  */
 export function resolveTargets(input: TargetInput): Targets {
   if (input.storeIds) return { storeIds: input.storeIds, distances: new Map() };
@@ -30,5 +27,5 @@ export function resolveTargets(input: TargetInput): Targets {
     );
     return { storeIds: nearest.map((s) => s.storeId), distances: new Map(nearest.map((s) => [s.storeId, s.distanceKm])) };
   }
-  return { storeIds: input.countryCode ? storeIdsByCountry(input.countryCode) : allStoreIds(), distances: new Map() };
+  return { storeIds: storeIdsByCountry(input.countryCode), distances: new Map() };
 }

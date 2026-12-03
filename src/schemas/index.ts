@@ -97,6 +97,23 @@ function maxDistanceHasPlace(d: { maxDistanceKm?: number; near?: unknown; storeI
   return d.maxDistanceKm === undefined || d.near !== undefined || d.storeIds !== undefined;
 }
 
+type PlaceFields = { storeIds?: string[]; near?: z.infer<typeof Near>; countryCode?: z.infer<typeof CountryCodeEnum> };
+
+/** Where a ranking tool looks: storeIds, else near, else countryCode. Its schema rejects a call with none of them. */
+export type Place = PlaceFields &
+  (
+    | { storeIds: string[] }
+    | { storeIds?: undefined; near: z.infer<typeof Near> }
+    | { storeIds?: undefined; near?: undefined; countryCode: z.infer<typeof CountryCodeEnum> }
+  );
+
+const NO_PLACE =
+  "Say where to look: pass near (a latitude and longitude), countryCode or storeIds. Item numbers differ by country, so a search of every store is not supported.";
+
+function hasPlace<T extends PlaceFields>(d: T): d is T & Place {
+  return d.storeIds !== undefined || d.near !== undefined || d.countryCode !== undefined;
+}
+
 export const FindNearbyStoresInput = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
@@ -116,7 +133,8 @@ export const FindBestStoreInput = z
     maxDistanceKm: MaxDistanceKm,
     minQuantity: z.number().int().min(1).optional(),
   })
-  .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] });
+  .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] })
+  .refine(hasPlace, { message: NO_PLACE });
 
 export const GetProductDetailsInput = z
   .object({
@@ -156,7 +174,8 @@ export const FindBestStoreForCartInput = z
     maxDistanceKm: MaxDistanceKm,
     maxResults: z.number().int().min(1).max(50).default(3),
   })
-  .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] });
+  .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] })
+  .refine(hasPlace, { message: NO_PLACE });
 
 export type ListStoresInputType = z.infer<typeof ListStoresInput>;
 export type SearchProductsInputType = z.infer<typeof SearchProductsInput>;
