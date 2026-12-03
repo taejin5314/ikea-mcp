@@ -578,8 +578,8 @@ test("storeIdsByCountry — US returns only US stores", () => {
   ids.forEach((id) => assert.equal(storeCountry(id), "US"));
 });
 
-test("storeIdsByCountry — NO returns exactly the seven Norwegian stores", () => {
-  assert.deepEqual(storeIdsByCountry("NO"), ["007", "091", "095", "126", "371", "390", "441"]);
+test("storeIdsByCountry — NO returns exactly the eight Norwegian stores", () => {
+  assert.deepEqual(storeIdsByCountry("NO"), ["007", "091", "095", "126", "371", "390", "441", "1352"]);
 });
 
 test("storeIdsByCountry — KR returns the six Korean stores in store-ID order", () => {
@@ -936,6 +936,7 @@ test("stores — Norwegian labels use name, city and NO", () => {
   assert.equal(storeLabel("007"), "007 (Sørlandet, Kristiansand, NO)");
   assert.equal(storeLabel("441"), "441 (Åsane, Bergen, NO)");
   assert.equal(STORE_LABELS["390"], "390 (Ringsaker, Hamar, NO)");
+  assert.equal(storeLabel("1352"), "1352 (Østfoldhallene, Østfold, NO)");
 });
 
 test("stores — Korean labels follow IKEA's store name: area, city and KR", () => {
@@ -1642,9 +1643,9 @@ async function listStores(args: Record<string, unknown>) {
   return JSON.parse(res.content[0].text) as { stores: { storeId: string; storeLabel: string; countryCode: string }[] };
 }
 
-test("list_stores — countryCode NO returns the seven Norwegian stores", async () => {
+test("list_stores — countryCode NO returns the eight Norwegian stores", async () => {
   const { stores } = await listStores({ countryCode: "NO" });
-  assert.deepEqual(stores.map((s) => s.storeId), ["007", "091", "095", "126", "371", "390", "441"]);
+  assert.deepEqual(stores.map((s) => s.storeId), ["007", "091", "095", "126", "371", "390", "441", "1352"]);
   assert.ok(stores.every((s) => s.countryCode === "NO"));
   assert.equal(stores[2].storeLabel, "095 (Furuset, Oslo, NO)");
 });
@@ -1658,10 +1659,10 @@ test("list_stores — countryCode KR returns the six Korean stores", async () =>
 
 test("list_stores — no filter returns every store with correct country tags", async () => {
   const { stores } = await listStores({});
-  assert.equal(stores.length, 90);
+  assert.equal(stores.length, 91);
   assert.equal(stores.filter((s) => s.countryCode === "US").length, 61);
   assert.equal(stores.filter((s) => s.countryCode === "CA").length, 16);
-  assert.equal(stores.filter((s) => s.countryCode === "NO").length, 7);
+  assert.equal(stores.filter((s) => s.countryCode === "NO").length, 8);
   assert.equal(stores.filter((s) => s.countryCode === "KR").length, 6);
   for (const cc of COUNTRY_CODES) {
     assert.equal(stores.filter((s) => s.countryCode === cc).length, storeIdsByCountry(cc).length, cc);

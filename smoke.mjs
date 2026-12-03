@@ -198,7 +198,7 @@ try {
   // One row per country: a search in its language and currency, a stock check at one of its stores, a US-only item
   // there (no quantity, and what that market's stock API answers for it), a country-wide comparison and its store list.
   const COUNTRIES = [
-    { code: "NO", locale: "no/no", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 7, foreign: { inRange: false, errors: "" } },
+    { code: "NO", locale: "no/no", query: "billy", itemNo: "00263850", storeId: "095", currency: "NOK", stores: 8, foreign: { inRange: false, errors: "" } },
     { code: "KR", locale: "kr/ko", query: "billy", itemNo: "00522047", storeId: "522", currency: "KRW", stores: 6, foreign: { inRange: null, errors: "404" } },
   ];
   let rpcId = 100;

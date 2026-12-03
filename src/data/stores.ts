@@ -16,13 +16,15 @@ import type { CountryCode } from "./countries.js";
 // scripts/audit-catalog.mjs compares this file with IKEA's store lists; a scheduled workflow runs it weekly.
 // 659 (Toronto Downtown) returns 200 but null quantity — included conservatively.
 // NO non-stock locations (no cash-and-carry range, returned by /ru/no but excluded here):
-//   722 IKEA på Karl Johan (Oslo, plan & order point), 1352 IKEA Østfold (SMALL),
+//   722 IKEA på Karl Johan (Oslo, plan & order point),
 //   1213 Ski, 1214 Haugesund, 1215 Ålesund, 1216 Porsgrunn (plan & order points),
 //   1217 and 1218 (unknown, no ikea.com page found).
 // Plan-and-order points (for example 680 Arcadia) carry no stock and are left out.
 // KR stores added 2026-12-03 from IKEA's Korean store list with `node scripts/audit-catalog.mjs --probe`, one stock
 //   request per store for 00522047 (BILLY), 90161989 (FRAKTA) and 60623185 (POKAL): all six answered a quantity
 //   (1358, a small store, for FRAKTA and POKAL only).
+// 1352 (Østfold, NO, a small store) added 2026-12-03: left out 2026-11-11 as answering no stock, but
+//   `node scripts/audit-catalog.mjs --probe` got a quantity for FRAKTA (637) and POKAL (292), none for BILLY.
 // TODO: 448, 612, 634, 652, 661, 663, 692, 693 — valid API IDs, city/country unknown.
 
 export interface StoreRecord {
@@ -117,8 +119,8 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "659", city: "Toronto Downtown", region: "ON", countryCode: "CA" },
   { storeId: "1340", city: "London", region: "ON", countryCode: "CA" },
   // ── Norway ───────────────────────────────────────────────────────────────────
-  // Full-size stores only. All probed against stock API with item 00263850 — all return 200
-  // with a cash-and-carry quantity. City is the metropolitan area the store is known by.
+  // The full-size stores were probed against the stock API with item 00263850 and all return a cash-and-carry
+  // quantity; 1352, a small store, answers for small items only. City is the metropolitan area the store is known by.
   { storeId: "007", name: "Sørlandet", city: "Kristiansand", countryCode: "NO" },
   { storeId: "091", name: "Slependen", city: "Asker", countryCode: "NO" },
   { storeId: "095", name: "Furuset", city: "Oslo", countryCode: "NO" },
@@ -126,6 +128,7 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "371", name: "Leangen", city: "Trondheim", countryCode: "NO" },
   { storeId: "390", name: "Ringsaker", city: "Hamar", countryCode: "NO" },
   { storeId: "441", name: "Åsane", city: "Bergen", countryCode: "NO" },
+  { storeId: "1352", name: "Østfoldhallene", city: "Østfold", countryCode: "NO" },
   // ── South Korea ──────────────────────────────────────────────────────────────
   // Labels follow IKEA's store name: "IKEA Seoul - Goyang" is name "Goyang", city "Seoul".
   { storeId: "373", name: "Gwangmyeong", city: "Seoul", countryCode: "KR" },

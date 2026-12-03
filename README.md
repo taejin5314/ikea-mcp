@@ -281,10 +281,9 @@ Captured with ikea-mcp 1.12.0 against the live API on 3 December 2026. The sampl
 ## Limitations
 
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
-- US, Canada, Norway and South Korea only: 61 US stores, 16 in Canada, 7 in Norway and 6 in South Korea, 90 in all,
+- US, Canada, Norway and South Korea only: 61 US stores, 16 in Canada, 8 in Norway and 6 in South Korea, 91 in all,
   which is every store and small-format store IKEA lists as selling cash-and-carry in those countries.
-  Plan-and-order points are excluded because they carry no stock, and so is the Østfold small store in Norway,
-  whose stock the API does not report.
+  Plan-and-order points are excluded because they carry no stock.
 - Cash-and-carry availability only: click-and-collect and home delivery are not exposed.
 - Read-only: no cart, order or account operations.
 - `search_products` returns at most `size` items, and `size` is at most 50. The tool drops the entries in IKEA's
@@ -374,9 +373,9 @@ List the stores in the catalog, with their IDs and labels.
 |---|---|---|---|
 | `countryCode` | `"US"` \| `"CA"` \| `"NO"` \| `"KR"` | — | no |
 
-Without `countryCode`, the tool lists all 90 stores.
+Without `countryCode`, the tool lists all 91 stores.
 
-**Output** for `{ "countryCode": "NO" }`, shortened to two of the seven stores
+**Output** for `{ "countryCode": "NO" }`, shortened to two of the eight stores
 ```json
 {
   "stores": [
@@ -579,7 +578,7 @@ Find stores with the highest in-stock quantity for an item. Queries stores in pa
 | `minQuantity` | integer (≥ 1) | — | no |
 | `maxDistanceKm` | number (> 0) | — | no |
 
-`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 90 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place). `minQuantity` excludes stores with quantity below the threshold.
+`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 91 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place). `minQuantity` excludes stores with quantity below the threshold.
 
 **Output** for `{ "itemNo": "20522046", "storeIds": ["399", "039", "216", "149", "026"], "maxResults": 3 }`:
 ```json
@@ -610,7 +609,7 @@ Find stores with the highest in-stock quantity for an item. Queries stores in pa
 
 With `near`, each row also has `distanceKm`, as in [Finding stores by place](#finding-stores-by-place).
 
-Returns `[]` if no store has the item in stock. "All known stores" means the 90 entries in `src/data/stores.ts`.
+Returns `[]` if no store has the item in stock. "All known stores" means the 91 entries in `src/data/stores.ts`.
 
 **Note on failures:** stores that return a store-level error (405 invalid store ID) are silently excluded from results rather than appearing as rows. Use `compare_store_stock` with the same `storeIds` to inspect per-store `errors` directly.
 
@@ -669,7 +668,7 @@ Find the best store to buy multiple items in one trip. Ranks stores by how many 
 | `maxDistanceKm` | number (> 0) | — | no |
 | `maxResults` | integer (1 to 50) | `3` | no |
 
-`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 90 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place).
+`storeIds` takes precedence, then `near`, then `countryCode`. If only `countryCode` is given, the tool searches all catalog stores for that country. If none of the three is given, it searches all 91 known stores. `near`, `nearestStores` and `maxDistanceKm` are explained under [Finding stores by place](#finding-stores-by-place).
 
 **Output** for workflow 4 below, shortened to the first of three stores:
 ```json
@@ -735,7 +734,7 @@ Returns one entry per item in the same order — items not stocked appear with `
 }
 ```
 
-Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 90 known stores.
+Returns the top 3 stores by in-stock quantity across the mixed US/Canada subset. Omit `storeIds` to search all 91 known stores.
 
 ### 4. Best store for a shopping list
 
@@ -883,7 +882,7 @@ The `Accept: application/json, text/event-stream` header is required by the MCP 
 
 ## Store IDs
 
-Store metadata (ID → city label) lives in `src/data/stores.ts`. 61 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 7 Norway stores confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API. 6 South Korea stores from IKEA's Korean store list, each probed with `node scripts/audit-catalog.mjs --probe`.
+Store metadata (ID → city label) lives in `src/data/stores.ts`. 61 US stores confirmed from `ikea.com/us/en/stores/` pages and IKEA's public store list; 16 Canada stores confirmed from `ikea.com/ca/en/stores/` pages (all probed against the stock API). 8 Norway stores, 7 of them confirmed from `ikea.com/no/no/stores/` pages (store code in the page's embedded business-unit JSON), all probed against the stock API, and the small store `1352` (Østfoldhallene, Østfold, NO) from IKEA's Norwegian store list, probed with `node scripts/audit-catalog.mjs --probe`. 6 South Korea stores from IKEA's Korean store list, each probed with `node scripts/audit-catalog.mjs --probe`.
 
 Confirmed compatible `storeId` formats:
 - Standard 3-digit: `"399"` (Burbank, CA, US), `"921"` (Brooklyn, NY, US), `"216"` (Calgary, AB, CA)
@@ -917,7 +916,7 @@ Item numbers are per market. An item found with `countryCode: "US"` may not exis
 |---|---|---|
 | United States | `US` | 61 |
 | Canada | `CA` | 16 |
-| Norway | `NO` | 7 |
+| Norway | `NO` | 8 |
 | South Korea | `KR` | 6 |
 
 Searches default to the country's language: Norwegian (`no`) in Norway and Korean (`ko`) in South Korea. Pass
