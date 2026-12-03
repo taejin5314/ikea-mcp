@@ -27,8 +27,8 @@ interface SearchProduct {
   pipUrl: string;
   onlineSellable: boolean;
   lastChance: boolean;
-  ratingValue: number | null;
-  ratingCount: number | null;
+  ratingValue?: number | null;
+  ratingCount?: number | null;
   salesPrice: SearchSalesPrice;
   validDesignText?: string | null;
   // TODO: gprDescription (variants), colors, badge, categoryPath not typed
@@ -227,9 +227,9 @@ const SearchProductSchema = z.object({
   typeName: z.string(),
   pipUrl: z.string(),
   mainImageUrl: z.string(),
-  // null means a product with no reviews.
-  ratingValue: z.number().nullable(),
-  ratingCount: z.number().nullable(),
+  // A product with no reviews has null ratings, or no rating keys at all (live, 2026-12-03).
+  ratingValue: z.number().nullish(),
+  ratingCount: z.number().nullish(),
   // projectProduct answers null when either is absent.
   validDesignText: z.string().nullish(),
   itemMeasureReferenceText: z.string().nullish(),
@@ -345,8 +345,8 @@ export function projectProduct(p: SearchProduct) {
     pipUrl: p.pipUrl,
     designText: p.validDesignText ?? null,
     measureText: p.itemMeasureReferenceText ?? null,
-    ratingValue: p.ratingValue,
-    ratingCount: p.ratingCount,
+    ratingValue: p.ratingValue ?? null,
+    ratingCount: p.ratingCount ?? null,
     imageUrl: p.mainImageUrl,
   };
 }

@@ -1342,16 +1342,21 @@ test("checkSearchResponse names name when it is a number and keeps the value out
   );
 });
 
-test("checkSearchResponse rejects a product whose ratingValue is missing", () => {
+test("checkSearchResponse accepts a product that IKEA sends without rating keys", () => {
   const product = makeSearchProduct();
   delete product.ratingValue;
+  delete product.ratingCount;
   const body = searchBodyWithProduct(product);
+  assert.equal(checkSearchResponse(body), body);
+});
+
+test("checkSearchResponse names ratingValue when it is not a number", () => {
+  const body = searchBodyWithProduct({ ...makeSearchProduct(), ratingValue: "4.5" });
   assert.throws(
     () => checkSearchResponse(body),
     (err: unknown) =>
       err instanceof UpstreamShapeError &&
-      err.message ===
-        "IKEA search response changed: searchResultPage.products.main.items.0.product.ratingValue is missing"
+      err.message.startsWith("IKEA search response changed: searchResultPage.products.main.items.0.product.ratingValue")
   );
 });
 
@@ -1453,6 +1458,28 @@ test("search_products answers null color and size when IKEA leaves them out", as
     const item = JSON.parse(result.content[0].text).items[0];
     assert.equal(item.designText, null);
     assert.equal(item.measureText, null);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("search_products and get_product_details answer a product without a rating, with null rating fields", async () => {
+  const product = makeSearchProduct();
+  delete product.ratingValue;
+  delete product.ratingCount;
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct(product))));
+  try {
+    const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+    assert.notEqual(search.isError, true);
+    const item = JSON.parse(search.content[0].text).items[0];
+    assert.equal(item.ratingValue, null);
+    assert.equal(item.ratingCount, null);
+
+    const details = (await callTool("get_product_details", { itemNo: String(product.itemNo) })) as ToolCallResult;
+    assert.notEqual(details.isError, true);
+    const parsed = JSON.parse(details.content[0].text);
+    assert.equal(parsed.ratingValue, null);
+    assert.equal(parsed.ratingCount, null);
   } finally {
     fetchMock.mock.restore();
   }
