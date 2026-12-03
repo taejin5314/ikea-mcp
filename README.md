@@ -337,8 +337,8 @@ instead of missing without a word.
 ### `search_products`
 
 Search IKEA products by keyword. Each item has its color in `designText` and its size in `measureText`, so a model
-can tell sizes apart. IKEA shows one item for each product and puts the product's other colors in `variants`. If the
-color you want is not an item, look there for its `itemNo`. `measureText` is an empty string when IKEA sends no size for the product. On 3 December 2026
+can tell sizes apart. IKEA shows one item for each product and puts the product's other colors in `variants`, and sometimes
+another version of it, such as a dresser with a glass top. If the one you want is not an item, look there for its `itemNo`. `measureText` is an empty string when IKEA sends no size for the product. On 3 December 2026
 that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leaves it out.
 
 **Input**

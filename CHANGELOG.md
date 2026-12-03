@@ -9,7 +9,8 @@ and meaning do not change within a major version.
 
 - **A product's other colors.** Each item of `search_products`, and the answer of `get_product_details`, has
   `variants`: one entry for each other color IKEA lists for the product, in IKEA's order, with its `itemNo`,
-  `designText`, `measureText` and `salesPrice`. It is `[]` when IKEA lists none.
+  `designText`, `measureText` and `salesPrice`. It is `[]` when IKEA lists none. IKEA sometimes lists another
+  version there too, such as a dresser with a glass top.
 
 ### Fixed
 
@@ -21,6 +22,11 @@ and meaning do not change within a major version.
   `item not found: 00522047` for `DE` and said that the IKEA API may be unavailable. It now says that IKEA has no
   item `00522047` for `DE`, that item numbers differ by country, and to find the item with `search_products` and
   the same `countryCode`.
+
+### Notes
+
+- A `search_products` answer is longer, because most products have two to six `variants`. On eight live searches
+  on 3 December 2026 its text grew 1.4 to 2.7 times.
 
 ## 2.0.0
 
