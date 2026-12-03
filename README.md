@@ -14,10 +14,10 @@ developers who want a small, tested MCP server to read or host.
 
 Read-only, no account or API key needed, runs with one `npx` command.
 
-<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA store near Toronto has the white BILLY bookcase in stock and where in the store to find it. Claude calls search_products, find_best_store_for_item and compare_store_stock. It answers that the Etobicoke store has 61 in aisle 38, bin 00, names three other stores that have it, and says the downtown store does not sell it." width="860">
+<img src="docs/demo.svg" alt="A Claude Code session. The prompt asks which IKEA stores near Seoul, Berlin and Tokyo have the white BILLY bookcase in stock. Claude makes twelve ikea-mcp calls: it searches in South Korea, Germany and Japan, finds the stores near each city and compares their stock. It answers with four stores and their stock counts for each city, and names two stores near Tokyo that do not sell the bookcase." width="860">
 
 A replay of a real Claude Code session with ikea-mcp 2.0.0 on 3 December 2026. The answer is unedited, each tool
-result is cut to one line, and the real run took 7.4 seconds.
+result is cut to one line, as is a long call, and the real run took 17.4 seconds.
 
 ## What you can do
 
@@ -79,29 +79,40 @@ today gives different counts.
 
 The prompt:
 
-> Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?
+> Which IKEA stores near Seoul, Berlin and Tokyo have the white BILLY bookcase in stock?
 
-The assistant made three ikea-mcp calls, in this order:
+The assistant made twelve ikea-mcp calls, in this order:
 
-1. `search_products` `{"query":"BILLY bookcase white","countryCode":"CA"}`
-2. `find_best_store_for_item` `{"itemNo":"20522046","near":{"latitude":43.65,"longitude":-79.38},"maxResults":5}`
-3. `compare_store_stock` `{"itemNo":"20522046","storeIds":["256","149","372","040"]}`
+1. `search_products` `{"query":"BILLY bookcase white","countryCode":"KR","langCode":"en"}`
+2. `search_products` `{"query":"BILLY Bücherregal weiß","countryCode":"DE"}`
+3. `search_products` `{"query":"BILLY ビリー 本棚 ホワイト","countryCode":"JP"}`
+4. `find_nearby_stores` `{"latitude":37.5665,"longitude":126.978,"countryCode":"KR","maxDistanceKm":60,"maxResults":10}`
+5. `find_nearby_stores` `{"latitude":52.52,"longitude":13.405,"countryCode":"DE","maxDistanceKm":60,"maxResults":10}`
+6. `find_nearby_stores` `{"latitude":35.6812,"longitude":139.7671,"countryCode":"JP","maxDistanceKm":60,"maxResults":10}`
+7. `get_product_details` `{"itemNo":"00522047","countryCode":"DE"}`
+8. `compare_store_stock` `{"itemNo":"00522047","storeIds":["522","726","373","582"]}`
+9. `compare_store_stock` `{"itemNo":"00522047","storeIds":["1324","447","887","448","1176","359"]}`
+10. `search_products` `{"query":"BILLY Bücherregal weiß 80x28x202","countryCode":"DE","size":50}`
+11. `get_product_details` `{"itemNo":"00263850","countryCode":"DE"}`
+12. `compare_store_stock` `{"itemNo":"00263850","storeIds":["421","324","394","129"]}`
 
 The answer, unedited:
 
-> For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), **Etobicoke** has the most stock of the nearby stores checked: **61 units, aisle 38, bin 00**, Self Serve furniture area (12.9 km straight-line from central Toronto).
+> White BILLY 80×28×202 cm (I assumed this size), units in stock when checked just now:
 >
-> North York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.
+> **Seoul** (#00522047): Gwangmyeong 1,159 · Goyang 810 · Giheung 169 · Gangdong 19
 >
-> Burlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.
+> **Berlin** (#00263850): Lichtenberg 122 · Spandau 58 · Waltersdorf 54 · Tempelhof 33
 >
-> Other white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you want one of those.
+> **Tokyo** (#00522047): Bay 62 · Tachikawa 47 · Shin Misato 33 · Kohoku 29
 >
-> Stock changes, so check again just before you go.
+> Not sold at Lalaport Toyosu or Yokohama Bay Quarter. "Near" means the listed stores within 60 km of each city centre.
+>
+> Stock changes quickly; I can check other sizes (such as 40×28×202 or 80×28×106) if you meant one of those.
 
-The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). `find_best_store_for_item` asked the
-5 stores closest to the coordinates, ranked 4 and put the downtown store in `leftOut` as `not_sold_here`, which is
-how the answer can say that it does not sell the bookcase.
+The full tool results are in [`docs/demo/session.json`](docs/demo/session.json). Call 7 failed: it asked Germany
+for item `00522047`, the number that South Korea and Japan use for this bookcase, and item numbers differ by
+country. The assistant then searched Germany again and found `00263850`.
 
 ## Use cases
 

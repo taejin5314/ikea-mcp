@@ -6,230 +6,603 @@
     "name": "ikea-mcp",
     "version": "2.0.0"
   },
-  "durationMs": 7408,
-  "prompt": "Which IKEA store near Toronto has the white BILLY bookcase in stock, and where in the store do I find it?",
+  "durationMs": 17389,
+  "prompt": "Which IKEA stores near Seoul, Berlin and Tokyo have the white BILLY bookcase in stock?",
   "calls": [
     {
       "tool": "search_products",
       "args": {
         "query": "BILLY bookcase white",
-        "countryCode": "CA"
+        "countryCode": "KR",
+        "langCode": "en"
       },
       "result": {
-        "total": 78,
+        "total": 100,
         "items": [
           {
-            "itemNo": "20522046",
+            "itemNo": "00522047",
             "name": "BILLY",
             "typeName": "Bookcase",
             "salesPrice": {
-              "amount": 90,
-              "currencyCode": "CAD"
+              "amount": 89900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-20522046/",
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-bookcase-white-00522047/",
             "designText": "white",
-            "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")",
+            "measureText": "80x28x202 cm",
             "ratingValue": 4.5,
             "ratingCount": 2152,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
           },
           {
-            "itemNo": "50522040",
+            "itemNo": "30522041",
             "name": "BILLY",
             "typeName": "Bookcase",
             "salesPrice": {
-              "amount": 70,
-              "currencyCode": "CAD"
+              "amount": 64900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-50522040/",
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-bookcase-white-30522041/",
             "designText": "white",
-            "measureText": "40x28x202 cm (15 3/4x11x79 1/2 \")",
+            "measureText": "40x28x202 cm",
             "ratingValue": 4.7,
             "ratingCount": 1711,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
           },
           {
-            "itemNo": "90522043",
+            "itemNo": "70522044",
             "name": "BILLY",
             "typeName": "Bookcase",
             "salesPrice": {
-              "amount": 65,
-              "currencyCode": "CAD"
+              "amount": 64900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-90522043/",
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-bookcase-white-70522044/",
             "designText": "white",
-            "measureText": "80x28x106 cm (31 1/2x11x41 3/4 \")",
+            "measureText": "80x28x106 cm",
             "ratingValue": 4.5,
             "ratingCount": 1057,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
           },
           {
-            "itemNo": "10522037",
-            "name": "BILLY",
-            "typeName": "Bookcase",
-            "salesPrice": {
-              "amount": 50,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-10522037/",
-            "designText": "white",
-            "measureText": "40x28x106 cm (15 3/4x11x41 3/4 \")",
-            "ratingValue": 4.6,
-            "ratingCount": 734,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg"
-          },
-          {
-            "itemNo": "49581511",
-            "name": "BILLY",
-            "typeName": "Bookcase combination/crn solution",
-            "salesPrice": {
-              "amount": 220,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-combination-crn-solution-white-s49581511/",
-            "designText": "white",
-            "measureText": "95/95x28x202 cm (37 3/8/37 3/8x11x79 1/2 \")",
-            "ratingValue": 4.1,
-            "ratingCount": 94,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-combination-crn-solution-white__1590381_pe1039019_s5.jpg"
-          },
-          {
-            "itemNo": "20323805",
-            "name": "BILLY",
-            "typeName": "Bookcase with glass doors",
-            "salesPrice": {
-              "amount": 199,
-              "currencyCode": "CAD"
-            },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-glass-doors-dark-blue-20323805/",
-            "designText": "dark blue",
-            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
-            "ratingValue": 4.7,
-            "ratingCount": 345,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-glass-doors-dark-blue__1602126_pe1043218_s5.jpg"
-          },
-          {
-            "itemNo": "39581494",
+            "itemNo": "99528347",
             "name": "BILLY / OXBERG",
             "typeName": "Bookcase with doors",
             "salesPrice": {
-              "amount": 150,
-              "currencyCode": "CAD"
+              "amount": 139900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-oxberg-bookcase-with-doors-white-s39581494/",
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-oxberg-bookcase-with-doors-white-s99528347/",
             "designText": "white",
-            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
+            "measureText": "80x30x202 cm",
             "ratingValue": 4.6,
             "ratingCount": 272,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-oxberg-bookcase-with-doors-white__1602141_pe1043233_s5.jpg"
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-oxberg-bookcase-with-doors-white__1602141_pe1043233_s5.jpg"
           },
           {
-            "itemNo": "99581486",
+            "itemNo": "80579761",
+            "name": "BILLY",
+            "typeName": "Bookcase with foldable table",
+            "salesPrice": {
+              "amount": 229000,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-bookcase-with-foldable-table-white-80579761/",
+            "designText": "white",
+            "measureText": "80x33/112x106 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 164,
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-bookcase-with-foldable-table-white__1590454_pe1039092_s5.jpg"
+          },
+          {
+            "itemNo": "39528345",
             "name": "BILLY / OXBERG",
             "typeName": "Bookcase with panel/glass doors",
             "salesPrice": {
-              "amount": 210,
-              "currencyCode": "CAD"
+              "amount": 189900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-oxberg-bookcase-with-panel-glass-doors-white-s99581486/",
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-oxberg-bookcase-with-panel-glass-doors-white-s39528345/",
             "designText": "white",
-            "measureText": "80x30x202 cm (31 1/2x11 3/4x79 1/2 \")",
+            "measureText": "80x30x202 cm",
             "ratingValue": 4.7,
             "ratingCount": 393,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-oxberg-bookcase-with-panel-glass-doors-white__1602140_pe1043232_s5.jpg"
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-oxberg-bookcase-with-panel-glass-doors-white__1602140_pe1043232_s5.jpg"
           },
           {
-            "itemNo": "59638673",
-            "name": "BILLY",
-            "typeName": "Bookcase with height extension unit",
+            "itemNo": "69528344",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bookcase",
             "salesPrice": {
-              "amount": 130,
-              "currencyCode": "CAD"
+              "amount": 199900,
+              "currencyCode": "KRW"
             },
-            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-height-extension-unit-white-s59638673/",
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-oxberg-bookcase-white-s69528344/",
             "designText": "white",
-            "measureText": "80x28x237 cm (31 1/2x11x93 1/4 \")",
+            "measureText": "80x30x202 cm",
             "ratingValue": 4.6,
-            "ratingCount": 224,
-            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-height-extension-unit-white__1602153_pe1043245_s5.jpg"
+            "ratingCount": 439,
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-oxberg-bookcase-white__1602132_pe1043224_s5.jpg"
+          },
+          {
+            "itemNo": "90522038",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 44900,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-bookcase-white-90522038/",
+            "designText": "white",
+            "measureText": "40x28x106 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 734,
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg"
+          },
+          {
+            "itemNo": "09545327",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 194700,
+              "currencyCode": "KRW"
+            },
+            "pipUrl": "https://www.ikea.com/kr/en/p/billy-bookcase-white-s09545327/",
+            "designText": "white",
+            "measureText": "240x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 186,
+            "imageUrl": "https://www.ikea.com/kr/en/images/products/billy-bookcase-white__1590277_pe1038916_s5.jpg"
           }
         ]
       }
     },
     {
-      "tool": "find_best_store_for_item",
+      "tool": "search_products",
       "args": {
-        "itemNo": "20522046",
-        "near": {
-          "latitude": 43.65,
-          "longitude": -79.38
-        },
-        "maxResults": 5
+        "query": "BILLY Bücherregal weiß",
+        "countryCode": "DE"
+      },
+      "result": {
+        "total": 159,
+        "items": [
+          {
+            "itemNo": "50508652",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 59.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-50508652/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "80x28x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590308_pe1038947_s5.jpg"
+          },
+          {
+            "itemNo": "80508641",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 44.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-80508641/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "40x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590293_pe1038932_s5.jpg"
+          },
+          {
+            "itemNo": "30508648",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 44.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-30508648/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "80x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 1057,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590286_pe1038925_s5.jpg"
+          },
+          {
+            "itemNo": "20525709",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 79.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-schwarz-eichenachbildung-20525709/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "80x39x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 486,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-schwarz-eichenachbildung__1590304_pe1038943_s5.jpg"
+          },
+          {
+            "itemNo": "69398837",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Paneel-/Vitrtüren",
+            "salesPrice": {
+              "amount": 149.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-paneel-vitrtueren-weiss-s69398837/",
+            "designText": "weiß",
+            "measureText": "80x41x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 119,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-paneel-vitrtueren-weiss__1590475_pe1039113_s5.jpg"
+          },
+          {
+            "itemNo": "70525702",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 59.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-schwarz-eichenachbildung-70525702/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "40x39x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 257,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-schwarz-eichenachbildung__1590322_pe1038960_s5.jpg"
+          },
+          {
+            "itemNo": "39581880",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Aufsatzregal",
+            "salesPrice": {
+              "amount": 84.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-aufsatzregal-braun-nussbaumnachbildung-s39581880/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "80x28x237 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 224,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-aufsatzregal-braun-nussbaumnachbildung__1590468_pe1039106_s5.jpg"
+          },
+          {
+            "itemNo": "49396660",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Aufsatzregal",
+            "salesPrice": {
+              "amount": 114.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-aufsatzregal-weiss-s49396660/",
+            "designText": "weiß",
+            "measureText": "80x39x237 cm",
+            "ratingValue": 4.9,
+            "ratingCount": 49,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-aufsatzregal-weiss__1602153_pe1043245_s5.jpg"
+          },
+          {
+            "itemNo": "10508625",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 34.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-10508625/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "40x28x106 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 734,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590285_pe1038924_s5.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "query": "BILLY ビリー 本棚 ホワイト",
+        "countryCode": "JP"
+      },
+      "result": {
+        "total": 86,
+        "items": [
+          {
+            "itemNo": "00522047",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 8999,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-00522047/",
+            "designText": "ホワイト",
+            "measureText": "80x28x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
+          },
+          {
+            "itemNo": "39545302",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 17998,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-s39545302/",
+            "designText": "ホワイト",
+            "measureText": "160x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 842,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590311_pe1038950_s5.jpg"
+          },
+          {
+            "itemNo": "89545291",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 12999,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-s89545291/",
+            "designText": "ホワイト",
+            "measureText": "80x28x237 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 224,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590319_pe1038957_s5.jpg"
+          },
+          {
+            "itemNo": "30522041",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 5999,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-30522041/",
+            "designText": "ホワイト",
+            "measureText": "40x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg"
+          },
+          {
+            "itemNo": "70522044",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 5999,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-70522044/",
+            "designText": "ホワイト",
+            "measureText": "80x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 1057,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg"
+          },
+          {
+            "itemNo": "90522038",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 3999,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-90522038/",
+            "designText": "ホワイト",
+            "measureText": "40x28x106 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 734,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg"
+          },
+          {
+            "itemNo": "09545327",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 17997,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-s09545327/",
+            "designText": "ホワイト",
+            "measureText": "240x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 186,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590277_pe1038916_s5.jpg"
+          },
+          {
+            "itemNo": "19545341",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 7999,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-s19545341/",
+            "designText": "ホワイト",
+            "measureText": "40x28x237 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 206,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590296_pe1038935_s5.jpg"
+          },
+          {
+            "itemNo": "89545187",
+            "name": "BILLY ビリー",
+            "typeName": "本棚",
+            "salesPrice": {
+              "amount": 47496,
+              "currencyCode": "JPY"
+            },
+            "pipUrl": "https://www.ikea.com/jp/ja/p/billy-bookcase-white-s89545187/",
+            "designText": "ホワイト",
+            "measureText": "215/135x28x237 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 33,
+            "imageUrl": "https://www.ikea.com/jp/ja/images/products/billy-bookcase-white__1590312_pe1038951_s5.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "find_nearby_stores",
+      "args": {
+        "latitude": 37.5665,
+        "longitude": 126.978,
+        "countryCode": "KR",
+        "maxDistanceKm": 60,
+        "maxResults": 10
       },
       "result": {
         "stores": [
           {
-            "storeId": "256",
-            "storeLabel": "256 (Etobicoke, ON, CA)",
-            "availableForCashCarry": true,
-            "quantity": 61,
-            "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 12.9
+            "storeId": "522",
+            "storeLabel": "522 (Goyang, Seoul, KR)",
+            "countryCode": "KR",
+            "distanceKm": 12.4
           },
           {
-            "storeId": "149",
-            "storeLabel": "149 (North York, ON, CA)",
-            "availableForCashCarry": true,
-            "quantity": 25,
-            "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 13.1
+            "storeId": "726",
+            "storeLabel": "726 (Gangdong, Seoul, KR)",
+            "countryCode": "KR",
+            "distanceKm": 15.8
           },
           {
-            "storeId": "372",
-            "storeLabel": "372 (Vaughan, ON, CA)",
-            "availableForCashCarry": true,
-            "quantity": 31,
-            "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 19.5
+            "storeId": "373",
+            "storeLabel": "373 (Gwangmyeong, Seoul, KR)",
+            "countryCode": "KR",
+            "distanceKm": 17.9
           },
           {
-            "storeId": "040",
-            "storeLabel": "040 (Burlington, ON, CA)",
-            "availableForCashCarry": true,
-            "quantity": 60,
-            "messageType": "HIGH_IN_STOCK",
-            "distanceKm": 51
-          }
-        ],
-        "searched": 5,
-        "leftOut": [
-          {
-            "storeId": "659",
-            "storeLabel": "659 (Toronto Downtown, ON, CA)",
-            "reason": "not_sold_here",
-            "distanceKm": 1.1
+            "storeId": "582",
+            "storeLabel": "582 (Giheung, Seoul, KR)",
+            "countryCode": "KR",
+            "distanceKm": 40.1
           }
         ]
       }
     },
     {
+      "tool": "find_nearby_stores",
+      "args": {
+        "latitude": 52.52,
+        "longitude": 13.405,
+        "countryCode": "DE",
+        "maxDistanceKm": 60,
+        "maxResults": 10
+      },
+      "result": {
+        "stores": [
+          {
+            "storeId": "421",
+            "storeLabel": "421 (Tempelhof, Berlin, DE)",
+            "countryCode": "DE",
+            "distanceKm": 6.2
+          },
+          {
+            "storeId": "324",
+            "storeLabel": "324 (Lichtenberg, Berlin, DE)",
+            "countryCode": "DE",
+            "distanceKm": 7.6
+          },
+          {
+            "storeId": "394",
+            "storeLabel": "394 (Spandau, Berlin, DE)",
+            "countryCode": "DE",
+            "distanceKm": 12.9
+          },
+          {
+            "storeId": "129",
+            "storeLabel": "129 (Waltersdorf, Berlin, DE)",
+            "countryCode": "DE",
+            "distanceKm": 19.9
+          }
+        ]
+      }
+    },
+    {
+      "tool": "find_nearby_stores",
+      "args": {
+        "latitude": 35.6812,
+        "longitude": 139.7671,
+        "countryCode": "JP",
+        "maxDistanceKm": 60,
+        "maxResults": 10
+      },
+      "result": {
+        "stores": [
+          {
+            "storeId": "1324",
+            "storeLabel": "1324 (Lalaport, Toyosu, JP)",
+            "countryCode": "JP",
+            "distanceKm": 3.7
+          },
+          {
+            "storeId": "447",
+            "storeLabel": "447 (Bay, Tokyo, JP)",
+            "countryCode": "JP",
+            "distanceKm": 20.3
+          },
+          {
+            "storeId": "887",
+            "storeLabel": "887 (Shin Misato, Tokyo, JP)",
+            "countryCode": "JP",
+            "distanceKm": 21.6
+          },
+          {
+            "storeId": "448",
+            "storeLabel": "448 (Kohoku, Tokyo, JP)",
+            "countryCode": "JP",
+            "distanceKm": 23.8
+          },
+          {
+            "storeId": "1176",
+            "storeLabel": "1176 (Bay Quarter, Yokohama, JP)",
+            "countryCode": "JP",
+            "distanceKm": 27
+          },
+          {
+            "storeId": "359",
+            "storeLabel": "359 (Tachikawa, Tokyo, JP)",
+            "countryCode": "JP",
+            "distanceKm": 32.2
+          }
+        ]
+      }
+    },
+    {
+      "tool": "get_product_details",
+      "args": {
+        "itemNo": "00522047",
+        "countryCode": "DE"
+      },
+      "result": "get_product_details failed: item not found: 00522047. The IKEA API may be unavailable or may have changed; try again shortly."
+    },
+    {
       "tool": "compare_store_stock",
       "args": {
-        "itemNo": "20522046",
+        "itemNo": "00522047",
         "storeIds": [
-          "256",
-          "149",
-          "372",
-          "040"
+          "522",
+          "726",
+          "373",
+          "582"
         ]
       },
       "result": [
         {
-          "storeId": "256",
-          "storeLabel": "256 (Etobicoke, ON, CA)",
+          "storeId": "522",
+          "storeLabel": "522 (Goyang, Seoul, KR)",
           "availableForCashCarry": true,
           "inRange": true,
-          "quantity": 61,
+          "quantity": 810,
           "messageType": "HIGH_IN_STOCK",
           "eligibleForStockNotification": false,
           "restocks": [],
@@ -238,18 +611,116 @@
               "type": "AISLE_AND_BIN",
               "division": "SELF_SERVE",
               "area": "Self serve furniture area",
-              "aisle": "38",
+              "aisle": "29",
               "bin": "00"
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "DEPARTMENT",
+              "division": "MARKET_HALL",
+              "area": "Markethall",
+              "aisle": null,
+              "bin": null
             }
           ],
           "errors": []
         },
         {
-          "storeId": "149",
-          "storeLabel": "149 (North York, ON, CA)",
+          "storeId": "726",
+          "storeLabel": "726 (Gangdong, Seoul, KR)",
           "availableForCashCarry": true,
           "inRange": true,
-          "quantity": 25,
+          "quantity": 19,
           "messageType": "HIGH_IN_STOCK",
           "eligibleForStockNotification": false,
           "restocks": [],
@@ -258,49 +729,91 @@
               "type": "AISLE_AND_BIN",
               "division": "SELF_SERVE",
               "area": "Self serve furniture area",
-              "aisle": "17",
+              "aisle": "01",
               "bin": "01"
             },
             {
-              "type": "AISLE_AND_BIN",
+              "type": "CONTACT_STAFF",
               "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "02"
-            },
-            {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "03"
+              "area": null,
+              "aisle": null,
+              "bin": null
             }
           ],
           "errors": []
         },
         {
-          "storeId": "372",
-          "storeLabel": "372 (Vaughan, ON, CA)",
+          "storeId": "373",
+          "storeLabel": "373 (Gwangmyeong, Seoul, KR)",
           "availableForCashCarry": true,
           "inRange": true,
-          "quantity": 31,
+          "quantity": 1159,
           "messageType": "HIGH_IN_STOCK",
           "eligibleForStockNotification": false,
           "restocks": [],
           "salesLocations": [
             {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "16",
-              "bin": "00"
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
             },
             {
-              "type": "AISLE_AND_BIN",
-              "division": "SELF_SERVE",
-              "area": "Self serve furniture area",
-              "aisle": "17",
-              "bin": "00"
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
             },
             {
               "type": "CONTACT_STAFF",
@@ -313,11 +826,11 @@
           "errors": []
         },
         {
-          "storeId": "040",
-          "storeLabel": "040 (Burlington, ON, CA)",
+          "storeId": "582",
+          "storeLabel": "582 (Giheung, Seoul, KR)",
           "availableForCashCarry": true,
           "inRange": true,
-          "quantity": 60,
+          "quantity": 169,
           "messageType": "HIGH_IN_STOCK",
           "eligibleForStockNotification": false,
           "restocks": [],
@@ -326,15 +839,1089 @@
               "type": "AISLE_AND_BIN",
               "division": "SELF_SERVE",
               "area": "Self serve furniture area",
-              "aisle": "04",
+              "aisle": "02",
+              "bin": "00"
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    {
+      "tool": "compare_store_stock",
+      "args": {
+        "itemNo": "00522047",
+        "storeIds": [
+          "1324",
+          "447",
+          "887",
+          "448",
+          "1176",
+          "359"
+        ]
+      },
+      "result": [
+        {
+          "storeId": "1324",
+          "storeLabel": "1324 (Lalaport, Toyosu, JP)",
+          "availableForCashCarry": false,
+          "inRange": false,
+          "quantity": null,
+          "messageType": null,
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [],
+          "errors": []
+        },
+        {
+          "storeId": "447",
+          "storeLabel": "447 (Bay, Tokyo, JP)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 62,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "01",
+              "bin": "06"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "02",
               "bin": "00"
             },
             {
               "type": "AISLE_AND_BIN",
               "division": "SELF_SERVE",
               "area": "Self serve furniture area",
-              "aisle": "05",
+              "aisle": "01",
+              "bin": "07"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "storeId": "887",
+          "storeLabel": "887 (Shin Misato, Tokyo, JP)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 33,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "21",
+              "bin": "05"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "21",
+              "bin": "06"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "21",
+              "bin": "07"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "storeId": "448",
+          "storeLabel": "448 (Kohoku, Tokyo, JP)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 29,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "01",
+              "bin": "11"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "01",
+              "bin": "12"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "01",
+              "bin": "13"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "storeId": "1176",
+          "storeLabel": "1176 (Bay Quarter, Yokohama, JP)",
+          "availableForCashCarry": false,
+          "inRange": false,
+          "quantity": null,
+          "messageType": null,
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [],
+          "errors": []
+        },
+        {
+          "storeId": "359",
+          "storeLabel": "359 (Tachikawa, Tokyo, JP)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 47,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "01",
+              "bin": "08"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self serve furniture area",
+              "aisle": "00",
+              "bin": "01"
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "query": "BILLY Bücherregal weiß 80x28x202",
+        "countryCode": "DE",
+        "size": 50
+      },
+      "result": {
+        "total": 48,
+        "items": [
+          {
+            "itemNo": "50508652",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 59.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-50508652/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "80x28x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 2152,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590308_pe1038947_s5.jpg"
+          },
+          {
+            "itemNo": "99299039",
+            "name": "BILLY / OTTEBOL",
+            "typeName": "Bücherregal mit Türen",
+            "salesPrice": {
+              "amount": 149.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-ottebol-buecherregal-mit-tueren-weiss-s99299039/",
+            "designText": "weiß",
+            "measureText": "80x41x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 91,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-ottebol-buecherregal-mit-tueren-weiss__1590447_pe1039085_s5.jpg"
+          },
+          {
+            "itemNo": "20525709",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 79.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-schwarz-eichenachbildung-20525709/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "80x39x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 486,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-schwarz-eichenachbildung__1590304_pe1038943_s5.jpg"
+          },
+          {
+            "itemNo": "19578464",
+            "name": "BILLY / HÖGADAL",
+            "typeName": "Bücherregal mit Türen",
+            "salesPrice": {
+              "amount": 139.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-hoegadal-buecherregal-mit-tueren-weiss-s19578464/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.8,
+            "ratingCount": 10,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-hoegadal-buecherregal-mit-tueren-weiss__1602232_pe1043324_s5.jpg"
+          },
+          {
+            "itemNo": "79287358",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Türen",
+            "salesPrice": {
+              "amount": 99.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-tueren-weiss-s79287358/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.8,
+            "ratingCount": 153,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-tueren-weiss__1590446_pe1039084_s5.jpg"
+          },
+          {
+            "itemNo": "59304127",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Türen",
+            "salesPrice": {
+              "amount": 139.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-tueren-weiss-s59304127/",
+            "designText": "weiß",
+            "measureText": "80x41x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 78,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-tueren-weiss__1590439_pe1039077_s5.jpg"
+          },
+          {
+            "itemNo": "29281066",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Türen",
+            "salesPrice": {
+              "amount": 79.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-tueren-weiss-s29281066/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 272,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-tueren-weiss__1602141_pe1043233_s5.jpg"
+          },
+          {
+            "itemNo": "69017828",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 119.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-weiss-s69017828/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 439,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-weiss__1602132_pe1043224_s5.jpg"
+          },
+          {
+            "itemNo": "79398832",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Glastüren",
+            "salesPrice": {
+              "amount": 159.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-glastueren-weiss-glas-s79398832/",
+            "designText": "weiß/Glas",
+            "measureText": "80x41x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 57,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-glastueren-weiss-glas__1602156_pe1043248_s5.jpg"
+          },
+          {
+            "itemNo": "49572205",
+            "name": "BILLY / HÖGADAL",
+            "typeName": "Bücherregal mit Türen",
+            "salesPrice": {
+              "amount": 159.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-hoegadal-buecherregal-mit-tueren-weiss-s49572205/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 23,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-hoegadal-buecherregal-mit-tueren-weiss__1590443_pe1039081_s5.jpg"
+          },
+          {
+            "itemNo": "69281776",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Paneel-/Vitrtüren",
+            "salesPrice": {
+              "amount": 109.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-paneel-vitrtueren-weiss-s69281776/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 393,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-paneel-vitrtueren-weiss__1602140_pe1043232_s5.jpg"
+          },
+          {
+            "itemNo": "69398837",
+            "name": "BILLY / OXBERG",
+            "typeName": "Bücherregal mit Paneel-/Vitrtüren",
+            "salesPrice": {
+              "amount": 149.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-oxberg-buecherregal-mit-paneel-vitrtueren-weiss-s69398837/",
+            "designText": "weiß",
+            "measureText": "80x41x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 119,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-oxberg-buecherregal-mit-paneel-vitrtueren-weiss__1590475_pe1039113_s5.jpg"
+          },
+          {
+            "itemNo": "99484386",
+            "name": "BILLY / HÖGBO",
+            "typeName": "Bücherregal mit Vitrinentüren",
+            "salesPrice": {
+              "amount": 139.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-hoegbo-buecherregal-mit-vitrinentueren-weiss-s99484386/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 13,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-hoegbo-buecherregal-mit-vitrinentueren-weiss__1602194_pe1043286_s5.jpg"
+          },
+          {
+            "itemNo": "39483808",
+            "name": "BILLY",
+            "typeName": "Regal mit Schublade",
+            "salesPrice": {
+              "amount": 79.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regal-mit-schublade-weiss-s39483808/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 38,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regal-mit-schublade-weiss__1602201_pe1043293_s5.jpg"
+          },
+          {
+            "itemNo": "80508641",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 44.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-80508641/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "40x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 1711,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590293_pe1038932_s5.jpg"
+          },
+          {
+            "itemNo": "99017836",
+            "name": "BILLY / GNEDBY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 149.98,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-gnedby-buecherregal-weiss-s99017836/",
+            "designText": "weiß",
+            "measureText": "200x28x202 cm",
+            "ratingValue": 4.8,
+            "ratingCount": 17,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-gnedby-buecherregal-weiss__1602134_pe1043226_s5.jpg"
+          },
+          {
+            "itemNo": "79483613",
+            "name": "BILLY / HÖGBO",
+            "typeName": "Bücherregal mit Vitrinentüren",
+            "salesPrice": {
+              "amount": 159.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-hoegbo-buecherregal-mit-vitrinentueren-weiss-s79483613/",
+            "designText": "weiß",
+            "measureText": "80x30x202 cm",
+            "ratingValue": 4.2,
+            "ratingCount": 22,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-hoegbo-buecherregal-mit-vitrinentueren-weiss__1602199_pe1043291_s5.jpg"
+          },
+          {
+            "itemNo": "99581815",
+            "name": "BILLY",
+            "typeName": "Regalkombination",
+            "salesPrice": {
+              "amount": 119.98,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regalkombination-braun-nussbaumnachbildung-s99581815/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "160x28x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 842,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regalkombination-braun-nussbaumnachbildung__1590360_pe1038998_s5.jpg"
+          },
+          {
+            "itemNo": "49590657",
+            "name": "BILLY",
+            "typeName": "Bücherregalkombination + Klapptisch",
+            "salesPrice": {
+              "amount": 208.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregalkombination-klapptisch-weiss-s49590657/",
+            "designText": "weiß",
+            "measureText": "120x202 cm",
+            "ratingValue": 4.8,
+            "ratingCount": 4,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregalkombination-klapptisch-weiss__1590329_pe1038967_s5.jpg"
+          },
+          {
+            "itemNo": "70525702",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 59.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-schwarz-eichenachbildung-70525702/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "40x39x202 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 257,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-schwarz-eichenachbildung__1590322_pe1038960_s5.jpg"
+          },
+          {
+            "itemNo": "30508648",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 44.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-30508648/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "80x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 1057,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590286_pe1038925_s5.jpg"
+          },
+          {
+            "itemNo": "39581880",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Aufsatzregal",
+            "salesPrice": {
+              "amount": 84.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-aufsatzregal-braun-nussbaumnachbildung-s39581880/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "80x28x237 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 224,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-aufsatzregal-braun-nussbaumnachbildung__1590468_pe1039106_s5.jpg"
+          },
+          {
+            "itemNo": "99395936",
+            "name": "BILLY",
+            "typeName": "Regalkomb. mit Ecklösung",
+            "salesPrice": {
+              "amount": 124.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regalkomb-mit-eckloesung-weiss-s99395936/",
+            "designText": "weiß",
+            "measureText": "95/95x28x202 cm",
+            "ratingValue": 4.1,
+            "ratingCount": 94,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regalkomb-mit-eckloesung-weiss__1590381_pe1039019_s5.jpg"
+          },
+          {
+            "itemNo": "29483535",
+            "name": "BILLY",
+            "typeName": "Regalkombination mit Aufsätzen",
+            "salesPrice": {
+              "amount": 234.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regalkombination-mit-aufsaetzen-braun-nussbaumnachbildung-s29483535/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "200x28x237 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 121,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regalkombination-mit-aufsaetzen-braun-nussbaumnachbildung__1590347_pe1038985_s5.jpg"
+          },
+          {
+            "itemNo": "49396660",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Aufsatzregal",
+            "salesPrice": {
+              "amount": 114.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-aufsatzregal-weiss-s49396660/",
+            "designText": "weiß",
+            "measureText": "80x39x237 cm",
+            "ratingValue": 4.9,
+            "ratingCount": 49,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-aufsatzregal-weiss__1602153_pe1043245_s5.jpg"
+          },
+          {
+            "itemNo": "20521693",
+            "name": "BILLY",
+            "typeName": "Schublade",
+            "salesPrice": {
+              "amount": 30,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-schublade-weiss-mit-rollen-20521693/",
+            "designText": "weiß/mit Rollen",
+            "measureText": "80x28x43 cm",
+            "ratingValue": 4.2,
+            "ratingCount": 139,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-schublade-weiss-mit-rollen__1602200_pe1043292_s5.jpg"
+          },
+          {
+            "itemNo": "40263853",
+            "name": "BILLY",
+            "typeName": "Aufsatzregal",
+            "salesPrice": {
+              "amount": 20,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-aufsatzregal-weiss-40263853/",
+            "designText": "weiß",
+            "measureText": "80x28x35 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 288,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-aufsatzregal-weiss__0720622_pe732722_s5.jpg"
+          },
+          {
+            "itemNo": "99581820",
+            "name": "BILLY",
+            "typeName": "Regalkombination",
+            "salesPrice": {
+              "amount": 134.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regalkombination-braun-nussbaumnachbildung-s99581820/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "240x28x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 186,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regalkombination-braun-nussbaumnachbildung__1590361_pe1038999_s5.jpg"
+          },
+          {
+            "itemNo": "29487840",
+            "name": "BILLY",
+            "typeName": "Regal mit Schublade",
+            "salesPrice": {
+              "amount": 69.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regal-mit-schublade-weiss-s29487840/",
+            "designText": "weiß",
+            "measureText": "80x30x106 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 54,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regal-mit-schublade-weiss__1602200_pe1043292_s5.jpg"
+          },
+          {
+            "itemNo": "09581891",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Aufsatzregal",
+            "salesPrice": {
+              "amount": 64.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-aufsatzregal-braun-nussbaumnachbildung-s09581891/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "40x28x237 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 206,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-aufsatzregal-braun-nussbaumnachbildung__1590466_pe1039104_s5.jpg"
+          },
+          {
+            "itemNo": "39017839",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 164.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-weiss-s39017839/",
+            "designText": "weiß",
+            "measureText": "120x28x237 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 57,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-weiss__1590278_pe1038917_s5.jpg"
+          },
+          {
+            "itemNo": "00579755",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Klapptisch",
+            "salesPrice": {
+              "amount": 169,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-klapptisch-weiss-00579755/",
+            "designText": "weiß",
+            "measureText": "80x33/112x106 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 164,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-klapptisch-weiss__1590454_pe1039092_s5.jpg"
+          },
+          {
+            "itemNo": "70525721",
+            "name": "BILLY",
+            "typeName": "Aufsatzregal",
+            "salesPrice": {
+              "amount": 30,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-aufsatzregal-schwarz-eichenachbildung-70525721/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "80x39x35 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 51,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-aufsatzregal-schwarz-eichenachbildung__1290225_pe934612_s5.jpg"
+          },
+          {
+            "itemNo": "10508625",
+            "name": "BILLY",
+            "typeName": "Bücherregal",
+            "salesPrice": {
+              "amount": 34.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-braun-nussbaumnachbildung-10508625/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "40x28x106 cm",
+            "ratingValue": 4.6,
+            "ratingCount": 734,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-braun-nussbaumnachbildung__1590285_pe1038924_s5.jpg"
+          },
+          {
+            "itemNo": "69581888",
+            "name": "BILLY",
+            "typeName": "Regaleckkombination mit Aufsätzen",
+            "salesPrice": {
+              "amount": 324.96,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regaleckkombination-mit-aufsaetzen-braun-nussbaumnachbildung-s69581888/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "215/135x28x237 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 33,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regaleckkombination-mit-aufsaetzen-braun-nussbaumnachbildung__1590383_pe1039021_s5.jpg"
+          },
+          {
+            "itemNo": "10286752",
+            "name": "BILLY",
+            "typeName": "Extra Regalboden",
+            "salesPrice": {
+              "amount": 10,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-extra-regalboden-glas-10286752/",
+            "designText": "Glas",
+            "measureText": "76x26 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 604,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-extra-regalboden-glas__1458721_pe993148_s5.jpg"
+          },
+          {
+            "itemNo": "09396657",
+            "name": "BILLY",
+            "typeName": "Bücherregal mit Aufsatzregal",
+            "salesPrice": {
+              "amount": 89.99,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-mit-aufsatzregal-weiss-s09396657/",
+            "designText": "weiß",
+            "measureText": "40x39x237 cm",
+            "ratingValue": 4.4,
+            "ratingCount": 37,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-mit-aufsatzregal-weiss__1590465_pe1039103_s5.jpg"
+          },
+          {
+            "itemNo": "39483549",
+            "name": "BILLY",
+            "typeName": "Regaleckkombination mit Aufsätzen",
+            "salesPrice": {
+              "amount": 239.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regaleckkombination-mit-aufsaetzen-schwarz-eichenachbildung-s39483549/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "136/136x28x237 cm",
+            "ratingValue": 4.7,
+            "ratingCount": 49,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regaleckkombination-mit-aufsaetzen-schwarz-eichenachbildung__1590387_pe1039025_s5.jpg"
+          },
+          {
+            "itemNo": "20477398",
+            "name": "BILLY",
+            "typeName": "Boden",
+            "salesPrice": {
+              "amount": 7.5,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-boden-eichenachbildung-20477398/",
+            "designText": "Eichenachbildung",
+            "measureText": "76x26 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 499,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-boden-eichenachbildung__1355940_pe953240_s5.jpg"
+          },
+          {
+            "itemNo": "90525715",
+            "name": "BILLY",
+            "typeName": "Boden",
+            "salesPrice": {
+              "amount": 12.5,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-boden-schwarz-eichenachbildung-90525715/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "76x37 cm",
+            "ratingValue": 3.5,
+            "ratingCount": 2,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-boden-schwarz-eichenachbildung__1290227_pe934614_s5.jpg"
+          },
+          {
+            "itemNo": "90263860",
+            "name": "BILLY",
+            "typeName": "Aufsatzregal",
+            "salesPrice": {
+              "amount": 15,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-aufsatzregal-weiss-90263860/",
+            "designText": "weiß",
+            "measureText": "40x28x35 cm",
+            "ratingValue": 4.3,
+            "ratingCount": 151,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-aufsatzregal-weiss__0720631_pe732731_s5.jpg"
+          },
+          {
+            "itemNo": "40477397",
+            "name": "BILLY",
+            "typeName": "Boden",
+            "salesPrice": {
+              "amount": 5,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-boden-eichenachbildung-40477397/",
+            "designText": "Eichenachbildung",
+            "measureText": "36x26 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 292,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-boden-eichenachbildung__1355941_pe953241_s5.jpg"
+          },
+          {
+            "itemNo": "30525718",
+            "name": "BILLY",
+            "typeName": "Aufsatzregal",
+            "salesPrice": {
+              "amount": 25,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-aufsatzregal-schwarz-eichenachbildung-30525718/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "40x39x35 cm",
+            "ratingValue": 4.3,
+            "ratingCount": 28,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-aufsatzregal-schwarz-eichenachbildung__1290224_pe934611_s5.jpg"
+          },
+          {
+            "itemNo": "29483390",
+            "name": "BILLY",
+            "typeName": "Regalkombination mit Aufsätzen",
+            "salesPrice": {
+              "amount": 194.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regalkombination-mit-aufsaetzen-braun-nussbaumnachbildung-s29483390/",
+            "designText": "braun Nussbaumnachbildung",
+            "measureText": "120x28x237 cm",
+            "ratingValue": 4.3,
+            "ratingCount": 15,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regalkombination-mit-aufsaetzen-braun-nussbaumnachbildung__1590346_pe1038984_s5.jpg"
+          },
+          {
+            "itemNo": "30401930",
+            "name": "BILLY",
+            "typeName": "Extra Regalboden",
+            "salesPrice": {
+              "amount": 10,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-extra-regalboden-weiss-30401930/",
+            "designText": "weiß",
+            "measureText": "36x38 cm",
+            "ratingValue": 4.5,
+            "ratingCount": 31,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-extra-regalboden-weiss__0572313_pe667454_s5.jpg"
+          },
+          {
+            "itemNo": "60525712",
+            "name": "BILLY",
+            "typeName": "Boden",
+            "salesPrice": {
+              "amount": 10,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-boden-schwarz-eichenachbildung-60525712/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "36x37 cm",
+            "ratingValue": null,
+            "ratingCount": null,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-boden-schwarz-eichenachbildung__1290226_pe934613_s5.jpg"
+          },
+          {
+            "itemNo": "29562962",
+            "name": "BILLY",
+            "typeName": "Regalkombination mit Aufsätzen",
+            "salesPrice": {
+              "amount": 254.97,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-regalkombination-mit-aufsaetzen-schwarz-eichenachbildung-s29562962/",
+            "designText": "schwarz Eichenachbildung",
+            "measureText": "120x39x237 cm",
+            "ratingValue": null,
+            "ratingCount": null,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-regalkombination-mit-aufsaetzen-schwarz-eichenachbildung__1590348_pe1038986_s5.jpg"
+          },
+          {
+            "itemNo": "40104109",
+            "name": "BILLY",
+            "typeName": "Eckbeschlag",
+            "salesPrice": {
+              "amount": 5,
+              "currencyCode": "EUR"
+            },
+            "pipUrl": "https://www.ikea.com/de/de/p/billy-eckbeschlag-verzinkt-40104109/",
+            "designText": "verzinkt",
+            "measureText": "",
+            "ratingValue": 4.1,
+            "ratingCount": 233,
+            "imageUrl": "https://www.ikea.com/de/de/images/products/billy-eckbeschlag-verzinkt__0626846_pe693024_s5.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "get_product_details",
+      "args": {
+        "itemNo": "00263850",
+        "countryCode": "DE"
+      },
+      "result": {
+        "itemNo": "00263850",
+        "name": "BILLY",
+        "typeName": "Bücherregal",
+        "salesPrice": {
+          "amount": 49.99,
+          "currencyCode": "EUR"
+        },
+        "pipUrl": "https://www.ikea.com/de/de/p/billy-buecherregal-weiss-00263850/",
+        "designText": "weiß",
+        "measureText": "80x28x202 cm",
+        "ratingValue": 4.5,
+        "ratingCount": 2152,
+        "imageUrl": "https://www.ikea.com/de/de/images/products/billy-buecherregal-weiss__1590272_pe1038911_s5.jpg"
+      }
+    },
+    {
+      "tool": "compare_store_stock",
+      "args": {
+        "itemNo": "00263850",
+        "storeIds": [
+          "421",
+          "324",
+          "394",
+          "129"
+        ]
+      },
+      "result": [
+        {
+          "storeId": "421",
+          "storeLabel": "421 (Tempelhof, Berlin, DE)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 33,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "07",
+              "bin": "01"
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "07",
               "bin": "00"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "storeId": "324",
+          "storeLabel": "324 (Lichtenberg, Berlin, DE)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 122,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "15",
+              "bin": "00"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "15",
+              "bin": "01"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "15",
+              "bin": "02"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "storeId": "394",
+          "storeLabel": "394 (Spandau, Berlin, DE)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 58,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "11",
+              "bin": "22"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "11",
+              "bin": "24"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "11",
+              "bin": "23"
+            }
+          ],
+          "errors": []
+        },
+        {
+          "storeId": "129",
+          "storeLabel": "129 (Waltersdorf, Berlin, DE)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 54,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "restocks": [],
+          "salesLocations": [
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "24",
+              "bin": "00"
+            },
+            {
+              "type": "AISLE_AND_BIN",
+              "division": "SELF_SERVE",
+              "area": "Self Serve",
+              "aisle": "24",
+              "bin": "01"
+            },
+            {
+              "type": "CONTACT_STAFF",
+              "division": "WAREHOUSE",
+              "area": null,
+              "aisle": null,
+              "bin": null
             }
           ],
           "errors": []
@@ -342,5 +1929,5 @@
       ]
     }
   ],
-  "answer": "For the white BILLY, 80×28×202 cm (item 205.220.46, $90 CAD), **Etobicoke** has the most stock of the nearby stores checked: **61 units, aisle 38, bin 00**, Self Serve furniture area (12.9 km straight-line from central Toronto).\nNorth York (13.1 km): 25 units, aisle 17, bins 01–03. Vaughan (19.5 km): 31 units, aisle 16 or 17, bin 00.\nBurlington (51 km): 60 units, aisle 4 or 5, bin 00. Toronto Downtown doesn't sell this item.\nOther white sizes are 40×28×202, 80×28×106 and 40×28×106 cm; I didn't check their stock, so tell me if you want one of those.\nStock changes, so check again just before you go."
+  "answer": "White BILLY 80×28×202 cm (I assumed this size), units in stock when checked just now:\n**Seoul** (#00522047): Gwangmyeong 1,159 · Goyang 810 · Giheung 169 · Gangdong 19\n**Berlin** (#00263850): Lichtenberg 122 · Spandau 58 · Waltersdorf 54 · Tempelhof 33\n**Tokyo** (#00522047): Bay 62 · Tachikawa 47 · Shin Misato 33 · Kohoku 29\nNot sold at Lalaport Toyosu or Yokohama Bay Quarter. \"Near\" means the listed stores within 60 km of each city centre.\nStock changes quickly; I can check other sizes (such as 40×28×202 or 80×28×106) if you meant one of those."
 }
