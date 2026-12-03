@@ -54,6 +54,15 @@ Item numbers are per market. Use an item found by searching with the new country
   write the message for the model that will read it.
 - Do not change the keys or meaning of an existing result. Add fields instead, and pin the shape with a test.
 
+## Refreshing the demo
+
+`docs/demo.svg` is rendered from `docs/demo/session.json`, which comes from a real Claude Code session. Put the
+`mcpServers` JSON from the README in a file, then capture a session with
+`claude -p "<prompt>" --mcp-config <that file> --strict-mcp-config --allowedTools "mcp__ikea-mcp" --output-format stream-json --verbose > capture.jsonl`.
+Run `node scripts/render-demo.mjs --extract capture.jsonl --prompt "<prompt>"`, then `node scripts/render-demo.mjs`, and
+commit both files, not the capture. `node scripts/render-demo.mjs --check` fails when the SVG is stale, and the unit
+tests run it. The server version in `session.json` comes from `package.json`, so capture with that published version.
+
 ## Pull requests
 
 Keep one goal per pull request, say what you ran, and paste the smoke output for anything that touches the live

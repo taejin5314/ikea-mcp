@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { checkSearchResponse, checkStockResponse, projectStock, projectProduct, projectMultiItemStock, type StockResponse } from "../src/services/ikea.js";
 import { storeIdsByCountry, STORE_LABELS, STORES, storeLabel, storeLabelFor, storeCountry, allStoreIds } from "../src/data/stores.js";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { COUNTRY_CODES, DEFAULT_LANG_CODE, defaultLangCode, isCountryCode } from "../src/data/countries.js";
 import { listStoresTool } from "../src/tools/list_stores.js";
 import { compareStoreStockTool } from "../src/tools/compare_store_stock.js";
@@ -1867,4 +1869,20 @@ test("docs — README mentions the search response check under How it is built",
 
 test("docs — the newest CHANGELOG section mentions the search response check", () => {
   assert.ok(newestChangelogSection().includes("search response"));
+});
+
+test("docs — docs/demo.svg is the render of docs/demo/session.json", () => {
+  const script = fileURLToPath(new URL("../scripts/render-demo.mjs", import.meta.url));
+  try {
+    execFileSync(process.execPath, [script, "--check"], { stdio: "pipe" });
+  } catch (error) {
+    const { status, stdout } = error as { status: number; stdout: Buffer };
+    assert.fail(`render-demo.mjs --check exited ${status}: ${stdout}`);
+  }
+});
+
+test("docs — README shows docs/demo.svg before the first section", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const intro = readme.slice(0, readme.indexOf("\n## "));
+  assert.ok(intro.includes('<img src="docs/demo.svg"'));
 });

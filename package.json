@@ -22,7 +22,14 @@
     "mcp-server",
     "claude",
     "store-locator",
-    "availability"
+    "availability",
+    "ai",
+    "llm",
+    "ai-agents",
+    "claude-code",
+    "claude-desktop",
+    "ikea-api",
+    "shopping"
   ],
   "repository": {
     "type": "git",

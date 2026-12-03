@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430.5" viewBox="0 0 860 430.5" role="img" aria-labelledby="title">
+<title id="title">Replay of a Claude Code 2.1.335 session with ikea-mcp 1.11.0: "Which IKEA store near Toronto has the white BILLY bookcase in stock?"</title>
+<style>
+text{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;fill:#e6edf3;white-space:pre}
+.d{fill:#8b949e}.t{fill:#79c0ff}.p{fill:#ffda1a}.b{font-weight:700}
+.h{fill:#8b949e;text-anchor:middle}
+.type{transform:scaleX(0);transform-box:fill-box;transform-origin:100% 50%;animation:type 20s steps(68) infinite}
+@keyframes type{0%,2.00%{transform:scaleX(1)}12.00%,100%{transform:scaleX(0)}}
+
+.k1{animation:k1 20s linear infinite}@keyframes k1{0%,15.00%{opacity:0}16.00%,100%{opacity:1}}
+.k2{animation:k2 20s linear infinite}@keyframes k2{0%,18.75%{opacity:0}19.75%,100%{opacity:1}}
+.k3{animation:k3 20s linear infinite}@keyframes k3{0%,22.50%{opacity:0}23.50%,100%{opacity:1}}
+.k4{animation:k4 20s linear infinite}@keyframes k4{0%,26.25%{opacity:0}27.25%,100%{opacity:1}}
+.k5{animation:k5 20s linear infinite}@keyframes k5{0%,30.00%{opacity:0}31.00%,100%{opacity:1}}
+.k6{animation:k6 20s linear infinite}@keyframes k6{0%,33.75%{opacity:0}34.75%,100%{opacity:1}}
+.k7{animation:k7 20s linear infinite}@keyframes k7{0%,40.00%{opacity:0}41.00%,100%{opacity:1}}
+.k8{animation:k8 20s linear infinite}@keyframes k8{0%,43.64%{opacity:0}44.64%,100%{opacity:1}}
+.k9{animation:k9 20s linear infinite}@keyframes k9{0%,45.45%{opacity:0}46.45%,100%{opacity:1}}
+.k10{animation:k10 20s linear infinite}@keyframes k10{0%,47.27%{opacity:0}48.27%,100%{opacity:1}}
+.k11{animation:k11 20s linear infinite}@keyframes k11{0%,49.09%{opacity:0}50.09%,100%{opacity:1}}
+.k12{animation:k12 20s linear infinite}@keyframes k12{0%,52.73%{opacity:0}53.73%,100%{opacity:1}}
+.k13{animation:k13 20s linear infinite}@keyframes k13{0%,54.55%{opacity:0}55.55%,100%{opacity:1}}
+.k14{animation:k14 20s linear infinite}@keyframes k14{0%,58.18%{opacity:0}59.18%,100%{opacity:1}}
+.k15{animation:k15 20s linear infinite}@keyframes k15{0%,60.00%{opacity:0}61.00%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="859" height="429.5" rx="10" fill="#0d1117" stroke="#30363d"/>
+<circle cx="20" cy="18" r="5.5" fill="#ff5f57"/><circle cx="38" cy="18" r="5.5" fill="#febc2e"/><circle cx="56" cy="18" r="5.5" fill="#28c840"/>
+<text class="h" x="430" y="22">Claude Code 2.1.335 · ikea-mcp 1.11.0</text>
+<line x1="0" y1="36" x2="860" y2="36" stroke="#30363d"/>
+<text class="k0" x="24.0" y="70"><tspan class="p">›</tspan> Which IKEA store near Toronto has the white BILLY bookcase in stock?</text>
+<text class="k1" x="24.0" y="98.5"><tspan class="t">● search_products</tspan> {"query":"BILLY bookcase white","countryCode":"CA"}</text>
+<text class="k2" x="38.4" y="117.5"><tspan class="d">└ {"total":29,"items":[{"itemNo":"20522046","name":"BILLY","typeName":"Bookcase","salesPrice":{"amount":9…</tspan></text>
+<text class="k3" x="24.0" y="136.5"><tspan class="t">● find_nearby_stores</tspan> {"latitude":43.65,"longitude":-79.38,"countryCode":"CA","maxResults":5}</text>
+<text class="k4" x="38.4" y="155.5"><tspan class="d">└ {"stores":[{"storeId":"659","storeLabel":"659 (Toronto Downtown, ON, CA)","countryCode":"CA","distanceK…</tspan></text>
+<text class="k5" x="24.0" y="174.5"><tspan class="t">● compare_store_stock</tspan> {"itemNo":"20522046","storeIds":["659","256","149","372","040"],"sortBy":"quantity"}</text>
+<text class="k6" x="38.4" y="193.5"><tspan class="d">└ [{"storeId":"040","storeLabel":"040 (Burlington, ON, CA)","availableForCashCarry":true,"inRange":true,"…</tspan></text>
+<text class="k7" x="24.0" y="222">The white BILLY bookcase (item 20522046, CA$90) is in stock at four stores near Toronto:</text>
+<text class="k8" x="24.0" y="250.5">• <tspan class="b">Etobicoke</tspan> (12.9 km): 65 in stock</text>
+<text class="k9" x="24.0" y="269.5">• <tspan class="b">North</tspan> <tspan class="b">York</tspan> (13.1 km): 28 in stock</text>
+<text class="k10" x="24.0" y="288.5">• <tspan class="b">Vaughan</tspan> (19.5 km): 34 in stock</text>
+<text class="k11" x="24.0" y="307.5">• <tspan class="b">Burlington</tspan> (51 km): 71 in stock</text>
+<text class="k12" x="24.0" y="336">The Toronto Downtown store doesn't carry it for cash-and-carry. Etobicoke and North York are the closest</text>
+<text class="k13" x="24.0" y="355">options.</text>
+<text class="k14" x="24.0" y="383.5">Several white BILLY sizes are listed, from CA$50 to CA$100. I checked the first search result, so tell me if</text>
+<text class="k15" x="24.0" y="402.5">you want a different size.</text>
+<rect class="type" transform="scale(0 1)" x="32.3" y="58" width="504.0" height="19" fill="#0d1117"/>
+</svg>

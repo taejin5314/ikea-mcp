@@ -1,0 +1,252 @@
+{
+  "capturedOn": "2026-12-03",
+  "client": "Claude Code 2.1.335",
+  "model": "claude-sonnet-5-5",
+  "server": {
+    "name": "ikea-mcp",
+    "version": "1.11.0"
+  },
+  "durationMs": 8627,
+  "prompt": "Which IKEA store near Toronto has the white BILLY bookcase in stock?",
+  "calls": [
+    {
+      "tool": "search_products",
+      "args": {
+        "query": "BILLY bookcase white",
+        "countryCode": "CA"
+      },
+      "result": {
+        "total": 29,
+        "items": [
+          {
+            "itemNo": "20522046",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 90,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-20522046/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg",
+            "ratingValue": 4.5,
+            "ratingCount": 2152
+          },
+          {
+            "itemNo": "50522040",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 70,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-50522040/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590291_pe1038930_s5.jpg",
+            "ratingValue": 4.7,
+            "ratingCount": 1711
+          },
+          {
+            "itemNo": "90522043",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 65,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-90522043/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590306_pe1038945_s5.jpg",
+            "ratingValue": 4.5,
+            "ratingCount": 1057
+          },
+          {
+            "itemNo": "10522037",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 50,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-10522037/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590288_pe1038927_s5.jpg",
+            "ratingValue": 4.6,
+            "ratingCount": 734
+          },
+          {
+            "itemNo": "49581511",
+            "name": "BILLY",
+            "typeName": "Bookcase combination/crn solution",
+            "salesPrice": {
+              "amount": 220,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-combination-crn-solution-white-s49581511/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-combination-crn-solution-white__1590381_pe1039019_s5.jpg",
+            "ratingValue": 4.1,
+            "ratingCount": 94
+          },
+          {
+            "itemNo": "59638673",
+            "name": "BILLY",
+            "typeName": "Bookcase with height extension unit",
+            "salesPrice": {
+              "amount": 130,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-with-height-extension-unit-white-s59638673/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-with-height-extension-unit-white__1602153_pe1043245_s5.jpg",
+            "ratingValue": 4.6,
+            "ratingCount": 224
+          },
+          {
+            "itemNo": "89581509",
+            "name": "BILLY",
+            "typeName": "Bookcase",
+            "salesPrice": {
+              "amount": 100,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-s89581509/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__1590296_pe1038935_s5.jpg",
+            "ratingValue": 4.7,
+            "ratingCount": 206
+          },
+          {
+            "itemNo": "29483535",
+            "name": "BILLY",
+            "typeName": "Bookcase comb with extension units",
+            "salesPrice": {
+              "amount": 385,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-comb-with-extension-units-brown-walnut-effect-s29483535/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-comb-with-extension-units-brown-walnut-effect__1590347_pe1038985_s5.jpg",
+            "ratingValue": 4.6,
+            "ratingCount": 121
+          },
+          {
+            "itemNo": "19483550",
+            "name": "BILLY",
+            "typeName": "Bookcase corner comb w ext units",
+            "salesPrice": {
+              "amount": 395,
+              "currencyCode": "CAD"
+            },
+            "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect-s19483550/",
+            "imageUrl": "https://www.ikea.com/ca/en/images/products/billy-bookcase-corner-comb-w-ext-units-brown-walnut-effect__1590384_pe1039022_s5.jpg",
+            "ratingValue": 4.7,
+            "ratingCount": 49
+          }
+        ]
+      }
+    },
+    {
+      "tool": "find_nearby_stores",
+      "args": {
+        "latitude": 43.65,
+        "longitude": -79.38,
+        "countryCode": "CA",
+        "maxResults": 5
+      },
+      "result": {
+        "stores": [
+          {
+            "storeId": "659",
+            "storeLabel": "659 (Toronto Downtown, ON, CA)",
+            "countryCode": "CA",
+            "distanceKm": 1.1
+          },
+          {
+            "storeId": "256",
+            "storeLabel": "256 (Etobicoke, ON, CA)",
+            "countryCode": "CA",
+            "distanceKm": 12.9
+          },
+          {
+            "storeId": "149",
+            "storeLabel": "149 (North York, ON, CA)",
+            "countryCode": "CA",
+            "distanceKm": 13.1
+          },
+          {
+            "storeId": "372",
+            "storeLabel": "372 (Vaughan, ON, CA)",
+            "countryCode": "CA",
+            "distanceKm": 19.5
+          },
+          {
+            "storeId": "040",
+            "storeLabel": "040 (Burlington, ON, CA)",
+            "countryCode": "CA",
+            "distanceKm": 51
+          }
+        ]
+      }
+    },
+    {
+      "tool": "compare_store_stock",
+      "args": {
+        "itemNo": "20522046",
+        "storeIds": [
+          "659",
+          "256",
+          "149",
+          "372",
+          "040"
+        ],
+        "sortBy": "quantity"
+      },
+      "result": [
+        {
+          "storeId": "040",
+          "storeLabel": "040 (Burlington, ON, CA)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 71,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "errors": []
+        },
+        {
+          "storeId": "256",
+          "storeLabel": "256 (Etobicoke, ON, CA)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 65,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "errors": []
+        },
+        {
+          "storeId": "372",
+          "storeLabel": "372 (Vaughan, ON, CA)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 34,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "errors": []
+        },
+        {
+          "storeId": "149",
+          "storeLabel": "149 (North York, ON, CA)",
+          "availableForCashCarry": true,
+          "inRange": true,
+          "quantity": 28,
+          "messageType": "HIGH_IN_STOCK",
+          "eligibleForStockNotification": false,
+          "errors": []
+        },
+        {
+          "storeId": "659",
+          "storeLabel": "659 (Toronto Downtown, ON, CA)",
+          "availableForCashCarry": false,
+          "inRange": false,
+          "quantity": null,
+          "messageType": null,
+          "eligibleForStockNotification": false,
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "answer": "The white BILLY bookcase (item 20522046, CA$90) is in stock at four stores near Toronto:\n\n- **Etobicoke** (12.9 km): 65 in stock\n- **North York** (13.1 km): 28 in stock\n- **Vaughan** (19.5 km): 34 in stock\n- **Burlington** (51 km): 71 in stock\n\nThe Toronto Downtown store doesn't carry it for cash-and-carry. Etobicoke and North York are the closest options.\n\nSeveral white BILLY sizes are listed, from CA$50 to CA$100. I checked the first search result, so tell me if you want a different size."
+}
