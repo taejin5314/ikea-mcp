@@ -5,7 +5,7 @@ import { projectProduct, searchProducts, type SearchResponse } from "../services
 export const searchProductsTool = {
   name: "search_products",
   description:
-    "Search IKEA products by keyword. Each item has its color (designText) and size (measureText), so you can tell variants apart.",
+    "Search IKEA products by keyword. Each item has its color (designText) and size (measureText). An item's other colors and versions are in its variants, each with its own itemNo: look there for one that is not an item.",
   inputSchema: {
     type: "object",
     properties: {

@@ -49,6 +49,17 @@ export class NoSiteError extends Error {
   }
 }
 
+/** The country's search has no item with this number: item numbers differ by country. */
+export class NoItemError extends Error {
+  constructor(itemNo: string, countryCode: string) {
+    super(
+      `IKEA has no item ${itemNo} for countryCode "${countryCode}". ` +
+        `Item numbers differ by country: find the item with search_products and this countryCode.`
+    );
+    this.name = "NoItemError";
+  }
+}
+
 /**
  * Turns anything a tool handler threw into a tool result with isError set.
  * Invalid input names the field so the model can correct the call; anything else is reported as an upstream failure.
@@ -60,7 +71,7 @@ export function toToolError(toolName: string, err: unknown): ToolErrorResult {
     text = `Invalid input for ${toolName}: ${describeIssues(err)}. Fix the arguments and call the tool again.`;
   } else if (err instanceof UpstreamShapeError) {
     text = `${toolName} failed: ${err.message}. This server needs an update.`;
-  } else if (err instanceof NoSiteError) {
+  } else if (err instanceof NoSiteError || err instanceof NoItemError) {
     text = `${toolName} failed: ${err.message}`;
   } else if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
     text = `${toolName} failed: the IKEA API did not answer in time. Try again shortly.`;
