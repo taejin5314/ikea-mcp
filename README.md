@@ -306,13 +306,12 @@ instead of missing without a word.
 - **Failures the assistant can read.** Invalid arguments and upstream failures come back as tool results marked
   `isError`, naming the field to fix, instead of protocol errors a client may hide. Every request to IKEA times out
   after 10 seconds.
-- **A changed IKEA response is an error, not an empty answer.** The stock response is checked against a zod schema
-  where it enters the server. When IKEA renames or moves a field the server reads, the call fails with an error that
-  names the field, instead of answering `quantity: null`. The search response is checked the same way, so a renamed
-  name or price field fails `search_products` and `get_product_details` with an error that names it, instead of
-  answering an `undefined` price or name. When only some products on a page do not fit, `search_products` answers the
-  others and counts these in `unreadable`. A field that IKEA may leave out, such as the photo or the rating, is `null`
-  instead, and the daily smoke test fails when it is `null` in every product.
+- **A changed IKEA response is noticed.** IKEA's search and stock responses are checked against zod schemas where they
+  enter the server. When IKEA renames or moves a field that it always sends, such as a product's name or price, the call
+  fails with an error that names the field. When only some products on a page do not fit, `search_products` answers the
+  others and counts these in `unreadable`. IKEA leaves other parts out, such as the photo, the rating, or the quantity of
+  an item that the store does not sell. These are `null` or `[]` in the answer, and a renamed one gives no error, so the
+  daily smoke test fails when one of them is empty everywhere. It does not watch `restocks`, which IKEA rarely sends.
 - **Declared read-only.** Every tool carries MCP annotations (`readOnlyHint`, a title), so clients know they
   change nothing.
 - **Watched daily.** A scheduled job runs the smoke test against the live API and opens an issue when IKEA changes
@@ -386,10 +385,10 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 example shows two of the four. IKEA lists at most six. `numberOfVariants` is IKEA's count of all of them, or `null` when
 IKEA sends no count. When it is higher than the length of `variants`, the list and its prices are not complete. On 22
 December 2026 a VIMLE sofa in Germany had 17 and listed six. To look for one that is not listed, add its color to the
-query. That does not always find it: on the same day it found 33 of 51 unlisted colors, in searches in five countries.
-`ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is `null` when
-IKEA has no photo of it yet. `unreadable` is the number of products on the page that the server left out because IKEA
-sent them without a field it needs, such as the price.
+query. That does not always find it: on the same day it found 33 of 51 items that were not listed, in searches in five
+countries. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is
+`null` when IKEA has no photo of it yet. `unreadable` is the number of products on the page that the server left out
+because IKEA sent them without a field it needs, such as the price.
 
 ---
 

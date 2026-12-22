@@ -315,15 +315,17 @@ try {
     }
   }
 
-  // IKEA may leave these fields out, so the server answers null or [] and no error. A field that is empty in every row
-  // is one that IKEA renamed or moved. restocks is not watched: only 1 of 275 rows had one (live, 2026-12-22).
-  for (const [tool, rows, fields] of [
-    ["search_products", products, ["designText", "measureText", "variants", "numberOfVariants", "ratingValue", "ratingCount", "imageUrl"]],
-    ["compare_store_stock", stockRows, ["salesLocations"]],
+  // An answer may have null or [] in these fields, with no error. One that is empty in every row is one that IKEA renamed
+  // or moved. restocks is not watched: IKEA rarely sends one (1 of 275 rows at five stores, 2026-12-22).
+  for (const [name, rows, fields] of [
+    ["product", products, ["designText", "measureText", "variants", "numberOfVariants", "ratingValue", "ratingCount", "imageUrl"]],
+    ["variant", products.flatMap((p) => p.variants), ["designText", "measureText"]],
+    ["stock row", stockRows, ["quantity", "messageType", "salesLocations"]],
+    ["sales location", stockRows.flatMap((r) => r.salesLocations ?? []), ["area", "aisle", "bin"]],
   ]) {
     const filled = fields.map((f) => [f, rows.filter((r) => r[f] != null && r[f].length !== 0).length]);
     const ok = filled.every(([, n]) => n > 0);
-    console.log(`${tool}[optional fields] ${ok ? "OK" : "MISMATCH"} — filled in ${rows.length} rows: ${filled.map(([f, n]) => `${f} ${n}`).join(", ")}`);
+    console.log(`optional fields[${name}] ${ok ? "OK" : "MISMATCH"} — filled in ${rows.length} rows: ${filled.map(([f, n]) => `${f} ${n}`).join(", ")}`);
   }
 
   // ── Distance search ─────────────────────────────────────────────────────────
