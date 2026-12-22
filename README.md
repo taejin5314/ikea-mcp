@@ -127,15 +127,17 @@ Each use case below names a situation, a prompt you could type, and the tools it
 
 ## What it answers
 
-These are real responses from the live IKEA API, captured on 3 December 2026. The search sample comes from the 2.1.0
-code. The other samples come from ikea-mcp 2.0.0 on npm.
+These are real responses from the live IKEA API. The search sample comes from the 2.2.0 code, captured on 22 December
+2026. The other samples come from ikea-mcp 2.0.0 on npm, captured on 3 December 2026.
 
 `search_products` `{ "query": "BILLY bookcase", "countryCode": "CA", "size": 3 }`. `designText` and `measureText` tell
-the two white BILLY sizes apart. `variants` lists the other colors of the first one, each with its own `itemNo`.
+the two white BILLY sizes apart. `variants` lists the other colors of the first one, each with its own `itemNo`, and
+`numberOfVariants` is IKEA's count of them.
 
 ```json
 {
   "total": 120,
+  "unreadable": 0,
   "items": [
     {
       "itemNo": "20522046",
@@ -150,8 +152,9 @@ the two white BILLY sizes apart. `variants` lists the other colors of the first 
         { "itemNo": "40477340", "designText": "black oak effect", "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")", "salesPrice": { "amount": 100, "currencyCode": "CAD" } },
         { "itemNo": "10508932", "designText": "oak effect", "measureText": "80x28x202 cm (31 1/2x11x79 1/2 \")", "salesPrice": { "amount": 100, "currencyCode": "CAD" } }
       ],
+      "numberOfVariants": 3,
       "ratingValue": 4.5,
-      "ratingCount": 2152
+      "ratingCount": 2177
     },
     {
       "itemNo": "50522040",
@@ -161,8 +164,9 @@ the two white BILLY sizes apart. `variants` lists the other colors of the first 
       "pipUrl": "https://www.ikea.com/ca/en/p/billy-bookcase-white-50522040/",
       "designText": "white",
       "measureText": "40x28x202 cm (15 3/4x11x79 1/2 \")",
+      "numberOfVariants": 4,
       "ratingValue": 4.7,
-      "ratingCount": 1711
+      "ratingCount": 1739
     }
   ]
 }
