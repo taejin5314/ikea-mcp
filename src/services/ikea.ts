@@ -39,7 +39,7 @@ interface SearchProduct {
   ratingCount?: number | null;
   salesPrice: SearchSalesPrice;
   validDesignText?: string | null;
-  gprDescription?: { variants?: SearchVariant[] | null } | null;
+  gprDescription?: { numberOfVariants?: number | null; variants?: SearchVariant[] | null } | null;
   // TODO: colors, badge, categoryPath not typed
 }
 
@@ -254,7 +254,8 @@ const SearchProductSchema = z.object({
   itemMeasureReferenceText: z.string().nullish(),
   salesPrice: SearchSalesPriceSchema,
   // IKEA groups a product's other colors here; a product with one color has an empty list.
-  gprDescription: z.object({ variants: z.array(SearchVariantSchema).nullish() }).nullish(),
+  // It lists at most six and sends the number of all of them in numberOfVariants (live, 2026-12-22).
+  gprDescription: z.object({ numberOfVariants: z.number().nullish(), variants: z.array(SearchVariantSchema).nullish() }).nullish(),
 });
 
 // Items such as type "CONTENT" carry no product; the tools skip them.
@@ -376,6 +377,7 @@ export function projectProduct(p: SearchProduct) {
     designText: p.validDesignText ?? null,
     measureText: p.itemMeasureReferenceText ?? null,
     variants: (p.gprDescription?.variants ?? []).map(projectVariant),
+    numberOfVariants: p.gprDescription?.numberOfVariants ?? null,
     ratingValue: p.ratingValue ?? null,
     ratingCount: p.ratingCount ?? null,
     imageUrl: p.mainImageUrl ?? null,

@@ -366,6 +366,7 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
         { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
         { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
       ],
+      "numberOfVariants": 4,
       "ratingValue": 4.5,
       "ratingCount": 2152,
       "imageUrl": "https://www.ikea.com/us/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
@@ -374,8 +375,11 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 }
 ```
 
-`variants` has one entry for each other color, in IKEA's order, and is `[]` when IKEA sends none. The example shows
-two of the four. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is
+`variants` has one entry for each other color that IKEA lists, in IKEA's order, and is `[]` when IKEA lists none. The
+example shows two of the four. IKEA lists at most six. `numberOfVariants` is IKEA's count of all of them, or `null` when
+IKEA sends no count. When it is higher than the length of `variants`, the list and its prices are not complete. On 22
+December 2026 a VIMLE sofa in Germany had 17 and listed six. To look for one that is not listed, add its color to the
+query: that day this found 32 of 54. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is
 `null` when IKEA has no photo of it yet.
 
 ---
@@ -406,6 +410,7 @@ Get details for a single IKEA product by item number. The answer has the same ke
     { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
     { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
   ],
+  "numberOfVariants": 4,
   "ratingValue": 4.5,
   "ratingCount": 2152,
   "imageUrl": "https://www.ikea.com/us/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
@@ -1097,5 +1102,5 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `itemNo` validation error | Input must resolve to 6–9 digits; see Item numbers above |
-| The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants` |
+| The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query |
 | `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |

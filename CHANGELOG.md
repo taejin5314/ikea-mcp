@@ -5,6 +5,13 @@ and meaning do not change within a major version.
 
 ## Unreleased
 
+### Added
+
+- **How many other colors a product has.** IKEA lists at most six of a product's other colors, and nothing in the answer
+  said that there were more. Each item of `search_products`, and the answer of `get_product_details`, now has
+  `numberOfVariants`, IKEA's count of all of them. When it is higher than the length of `variants`, the list and its
+  prices are not complete. Reported in [#33](https://github.com/taejin5314/ikea-mcp/issues/33).
+
 ### Fixed
 
 - **One product without a photo no longer fails a whole search.** IKEA can list a new product before it has a photo of

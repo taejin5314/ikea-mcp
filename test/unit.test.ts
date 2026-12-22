@@ -220,6 +220,7 @@ test("projectProduct — projects expected fields and excludes raw fields", () =
     designText: "white",
     measureText: '31 1/2x11x79 1/2"',
     variants: [],
+    numberOfVariants: null,
     ratingValue: 4.6,
     ratingCount: 2620,
     imageUrl: "https://example.com/img.jpg",
@@ -1346,8 +1347,8 @@ function makeSearchVariants(): Record<string, unknown>[] {
   ];
 }
 
-function searchBodyWithVariants(variants: unknown[] = makeSearchVariants()): Record<string, unknown> {
-  return searchBodyWithProduct({ ...makeSearchProduct(), gprDescription: { numberOfVariants: variants.length, variants } });
+function searchBodyWithVariants(variants: unknown[] = makeSearchVariants(), numberOfVariants = variants.length): Record<string, unknown> {
+  return searchBodyWithProduct({ ...makeSearchProduct(), gprDescription: { numberOfVariants, variants } });
 }
 
 test("checkSearchResponse returns today's search response unchanged", () => {
@@ -1603,8 +1604,8 @@ test("search_products gives each item the color and size IKEA sends, so variants
     assert.equal(item.designText, "white");
     assert.equal(item.measureText, '31 1/2x11x79 1/2 "');
     assert.deepEqual(Object.keys(item).sort(), [
-      "designText", "imageUrl", "itemNo", "measureText", "name", "pipUrl", "ratingCount", "ratingValue", "salesPrice",
-      "typeName", "variants",
+      "designText", "imageUrl", "itemNo", "measureText", "name", "numberOfVariants", "pipUrl", "ratingCount", "ratingValue",
+      "salesPrice", "typeName", "variants",
     ]);
   } finally {
     fetchMock.mock.restore();
@@ -1695,6 +1696,19 @@ test("search_products and get_product_details list a product's other colors in v
     assert.deepEqual(JSON.parse(search.content[0].text).items[0].variants, expected);
     const details = (await callTool("get_product_details", { itemNo: "20522046" })) as ToolCallResult;
     assert.deepEqual(JSON.parse(details.content[0].text).variants, expected);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("numberOfVariants is IKEA's count of the other colors, also when IKEA lists fewer of them", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithVariants(makeSearchVariants(), 17))));
+  try {
+    const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+    const item = JSON.parse(search.content[0].text).items[0];
+    assert.deepEqual([item.variants.length, item.numberOfVariants], [2, 17]);
+    const details = (await callTool("get_product_details", { itemNo: "20522046" })) as ToolCallResult;
+    assert.equal(JSON.parse(details.content[0].text).numberOfVariants, 17);
   } finally {
     fetchMock.mock.restore();
   }
