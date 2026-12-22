@@ -11,6 +11,8 @@ and meaning do not change within a major version.
   said that there were more. Each item of `search_products`, and the answer of `get_product_details`, now has
   `numberOfVariants`, IKEA's count of all of them. When it is higher than the length of `variants`, the list and its
   prices are not complete. Reported in [#33](https://github.com/taejin5314/ikea-mcp/issues/33).
+- **How many products a search left out.** `search_products` answers `unreadable`, the number of products on the page
+  that lack a field the server needs, such as the price. It is `0` for a usual page.
 
 ### Fixed
 
@@ -18,6 +20,9 @@ and meaning do not change within a major version.
   it, and `search_products` then answered an error for the page. The product is now in the answer with `imageUrl`
   `null`, and so are the results around it. `get_product_details` answers such a product too. Reported in
   [#32](https://github.com/taejin5314/ikea-mcp/issues/32).
+- **One product the server cannot read no longer fails a whole search.** `search_products` answers the others and counts
+  it in `unreadable`, and `get_product_details` answers the item it was asked for. When the server can read none of the
+  products, both still fail with an error that names the changed field.
 
 ## 2.1.0
 

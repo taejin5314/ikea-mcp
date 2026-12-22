@@ -27,8 +27,7 @@ async function probeItems(countryCode) {
   const [country, lang] = FEEDS[countryCode].split("/");
   const itemNos = [];
   for (const query of PROBE_QUERIES) {
-    const page = await ikea.searchProducts(query, country, lang, 1);
-    const product = page.searchResultPage.products.main.items.find((i) => i.product)?.product;
+    const [product] = (await ikea.searchProducts(query, country, lang, 1)).products;
     if (product) itemNos.push(product.itemNo);
   }
   return itemNos;

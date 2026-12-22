@@ -263,13 +263,15 @@ try {
   for (const c of COUNTRIES) {
     const ofCountry = (r) => String(r.storeLabel).endsWith(`${c.code})`);
 
-    const sp = await call("search_products", { query: c.query, countryCode: c.code, size: 1 }, 15000);
+    const sp = await call("search_products", { query: c.query, countryCode: c.code }, 15000);
     if (sp.error) {
       console.log(`search_products[${c.code}] FAIL:`, JSON.stringify(sp.error));
     } else {
-      const item = JSON.parse(sp.result.content[0].text).items?.[0];
+      const { unreadable, items } = JSON.parse(sp.result.content[0].text);
+      const item = items?.[0];
       const ok = item?.salesPrice?.currencyCode === c.currency && String(item?.pipUrl).includes(`/${c.locale}/`);
       console.log(`search_products[${c.code}] ${ok ? "OK" : "LOCALE_MISMATCH"} — name: ${item?.name} ${item?.typeName} price: ${item?.salesPrice?.amount} ${item?.salesPrice?.currencyCode}`);
+      if (unreadable > 0) console.log(`search_products[${c.code}] FAIL: ${unreadable} of ${unreadable + items.length} products left out as unreadable`);
     }
 
     const cs = await call("check_store_stock", { itemNo: c.itemNo, storeId: c.storeId });
