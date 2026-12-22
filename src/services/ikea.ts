@@ -8,69 +8,6 @@ const STOCK_BASE = "https://api.ingka.ikea.com/cia/availabilities";
 // Confirmed public client ID (no secret required)
 const STOCK_CLIENT_ID = "b6c117e5-ae61-4ef5-b4cc-e0b1e37f0631";
 
-// ── Search types (confirmed from live API 2026-03-11) ────────────────────────
-
-interface SearchSalesPrice {
-  currencyCode: string;
-  numeral: number;
-  // TODO: full `current` display object not typed — not needed for MVP
-}
-
-/** Another color of a product, as IKEA lists it in the product's gprDescription. */
-interface SearchVariant {
-  itemNo: string;
-  validDesignText?: string | null;
-  itemMeasureReferenceText?: string | null;
-  salesPrice: SearchSalesPrice;
-}
-
-interface SearchProduct {
-  id: string;
-  itemNo: string;
-  itemNoGlobal: string;
-  name: string;
-  typeName: string;
-  itemMeasureReferenceText?: string | null;
-  mainImageUrl?: string | null;
-  pipUrl: string;
-  onlineSellable: boolean;
-  lastChance: boolean;
-  ratingValue?: number | null;
-  ratingCount?: number | null;
-  salesPrice: SearchSalesPrice;
-  validDesignText?: string | null;
-  gprDescription?: { numberOfVariants?: number | null; variants?: SearchVariant[] | null } | null;
-  // TODO: colors, badge, categoryPath not typed
-}
-
-interface SearchResultItem {
-  type: string; // "PRODUCT" observed; other types possible
-  product: SearchProduct;
-  // TODO: actionTokens, isBreakout not typed
-}
-
-interface SearchResultMain {
-  items: SearchResultItem[];
-  start: number;
-  end: number;
-  max: number;
-  moreToken?: string | null; // left out by the live API (observed 2026-11-14)
-}
-
-interface SearchResultPage {
-  searchPhrase: string;
-  products: {
-    main: SearchResultMain;
-    // TODO: filters, sortOrders, shelves not typed
-  };
-  // TODO: didYouMean, relatedSearches, retiredProducts not typed
-}
-
-export interface SearchResponse {
-  searchResultPage: SearchResultPage;
-  // TODO: usergroup, testActivationTriggers not typed
-}
-
 // ── Stock types (confirmed from live API 2026-03-11) ─────────────────────────
 
 interface StockProbabilityLevel {
@@ -226,8 +163,8 @@ export function checkStockResponse(json: unknown): StockResponse {
   return (json as StockResponse) satisfies z.infer<typeof StockResponseSchema>;
 }
 
-// ── Search response check ────────────────────────────────────────────────────
-// The schema lists only the fields this server reads; unknown fields are ignored.
+// ── Search response ──────────────────────────────────────────────────────────
+// The schemas list only the fields this server reads; unknown fields are ignored.
 
 const SearchSalesPriceSchema = z.object({ numeral: z.number(), currencyCode: z.string() });
 
@@ -258,21 +195,42 @@ const SearchProductSchema = z.object({
   gprDescription: z.object({ numberOfVariants: z.number().nullish(), variants: z.array(SearchVariantSchema).nullish() }).nullish(),
 });
 
-// Items such as type "CONTENT" carry no product; the tools skip them.
-const SearchResultItemSchema = z.object({ product: SearchProductSchema.nullish() });
-
-const SearchResponseSchema = z.object({
+const SearchPageSchema = z.object({
   searchResultPage: z.object({
-    products: z.object({ main: z.object({ max: z.number(), items: z.array(SearchResultItemSchema) }) }),
+    products: z.object({ main: z.object({ max: z.number(), items: z.array(z.object({ product: z.unknown() })) }) }),
   }),
 });
 
-/** Returns IKEA's search response unchanged. Throws UpstreamShapeError when it is not the shape this server reads. */
-export function checkSearchResponse(json: unknown): SearchResponse {
-  const parsed = SearchResponseSchema.safeParse(json);
-  if (!parsed.success) throw new UpstreamShapeError("search", parsed.error);
-  // This line stops compiling if the interface and the schema disagree.
-  return (json as SearchResponse) satisfies z.infer<typeof SearchResponseSchema>;
+type SearchVariant = z.infer<typeof SearchVariantSchema>;
+type SearchProduct = z.infer<typeof SearchProductSchema>;
+
+interface SearchPage {
+  /** IKEA's count of all matching products. */
+  total: number;
+  products: SearchProduct[];
+  /** What is wrong with each product this server could not read. */
+  unreadable: UpstreamShapeError[];
+}
+
+/**
+ * Reads IKEA's search response. One product with a missing field does not cost the caller the others.
+ * Throws UpstreamShapeError when the page or every product on it is not the shape this server reads.
+ */
+function readSearchPage(json: unknown): SearchPage {
+  const page = SearchPageSchema.safeParse(json);
+  if (!page.success) throw new UpstreamShapeError("search", page.error);
+  const { max, items } = page.data.searchResultPage.products.main;
+  const products: SearchProduct[] = [];
+  const unreadable: UpstreamShapeError[] = [];
+  items.forEach(({ product }, index) => {
+    // Items such as type "CONTENT" carry no product.
+    if (product == null) return;
+    const read = SearchProductSchema.safeParse(product, { path: ["searchResultPage", "products", "main", "items", index, "product"] });
+    if (read.success) products.push(read.data);
+    else unreadable.push(new UpstreamShapeError("search", read.error));
+  });
+  if (products.length === 0 && unreadable.length > 0) throw unreadable[0];
+  return { total: max, products, unreadable };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -391,7 +349,7 @@ export async function searchProducts(
   countryCode: string,
   langCode: string,
   size: number
-): Promise<SearchResponse> {
+): Promise<SearchPage> {
   // Correct endpoint: /search-result-page (not /search — returns 404)
   const url =
     `${SEARCH_BASE}/${countryCode}/${langCode}/search-result-page` +
@@ -399,7 +357,7 @@ export async function searchProducts(
   const json = await fetchJson<unknown>(url, { "User-Agent": "Mozilla/5.0" }).catch((err: unknown) => {
     throw (err as { status?: number }).status === 404 ? new NoSiteError(countryCode, langCode) : err;
   });
-  return checkSearchResponse(json);
+  return readSearchPage(json);
 }
 
 export async function getProductDetails(
@@ -407,15 +365,12 @@ export async function getProductDetails(
   countryCode: string,
   langCode: string
 ): Promise<ReturnType<typeof projectProduct>> {
-  const result = await searchProducts(itemNo, countryCode, langCode, 5);
-  const items = result.searchResultPage.products.main.items;
-  const match = items.find(
-    (i) => i.product?.itemNo === itemNo || i.product?.itemNoGlobal === itemNo
-  );
+  const { products, unreadable } = await searchProducts(itemNo, countryCode, langCode, 5);
+  const match = products.find((p) => p.itemNo === itemNo || p.itemNoGlobal === itemNo);
   if (!match) {
-    throw new NoItemError(itemNo, countryCode);
+    throw unreadable[0] ?? new NoItemError(itemNo, countryCode);
   }
-  return projectProduct(match.product);
+  return projectProduct(match);
 }
 
 export async function getMultiItemStock(

@@ -306,7 +306,8 @@ instead of missing without a word.
   where it enters the server. When IKEA renames or moves a field the server reads, the call fails with an error that
   names the field, instead of answering `quantity: null`. The search response is checked the same way, so a renamed
   product field fails `search_products` and `get_product_details` with an error that names it, instead of answering
-  an `undefined` price or name.
+  an `undefined` price or name. When only some products on a page do not fit, `search_products` answers the others and
+  counts these in `unreadable`.
 - **Declared read-only.** Every tool carries MCP annotations (`readOnlyHint`, a title), so clients know they
   change nothing.
 - **Watched daily.** A scheduled job runs the smoke test against the live API and opens an issue when IKEA changes
@@ -353,6 +354,7 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 ```json
 {
   "total": 285,
+  "unreadable": 0,
   "items": [
     {
       "itemNo": "20522046",
@@ -380,7 +382,8 @@ example shows two of the four. IKEA lists at most six. `numberOfVariants` is IKE
 IKEA sends no count. When it is higher than the length of `variants`, the list and its prices are not complete. On 22
 December 2026 a VIMLE sofa in Germany had 17 and listed six. To look for one that is not listed, add its color to the
 query: that day this found 32 of 54. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is
-`null` when IKEA has no photo of it yet.
+`null` when IKEA has no photo of it yet. `unreadable` is the number of products on the page that the server left out
+because IKEA sent them without a field it needs, such as the price.
 
 ---
 

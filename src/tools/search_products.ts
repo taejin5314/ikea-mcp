@@ -1,6 +1,6 @@
 import { SearchProductsInput } from "../schemas/index.js";
 import { COUNTRY_CODES, DEFAULT_LANG_TEXT } from "../data/countries.js";
-import { projectProduct, searchProducts, type SearchResponse } from "../services/ikea.js";
+import { projectProduct, searchProducts } from "../services/ikea.js";
 
 export const searchProductsTool = {
   name: "search_products",
@@ -18,17 +18,8 @@ export const searchProductsTool = {
   },
   async handler(rawInput: unknown) {
     const input = SearchProductsInput.parse(rawInput);
-    const result: SearchResponse = await searchProducts(
-      input.query,
-      input.countryCode,
-      input.langCode,
-      input.size
-    );
-    const main = result.searchResultPage.products.main;
-    const output = {
-      total: main.max,
-      items: main.items.filter((i) => i.product != null).map((i) => projectProduct(i.product)),
-    };
+    const page = await searchProducts(input.query, input.countryCode, input.langCode, input.size);
+    const output = { total: page.total, unreadable: page.unreadable.length, items: page.products.map(projectProduct) };
     return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
   },
 };

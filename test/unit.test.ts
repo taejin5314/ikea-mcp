@@ -1037,6 +1037,38 @@ function searchBodyWithVariants(variants: unknown[] = makeSearchVariants(), numb
   return searchBodyWithProduct({ ...makeSearchProduct(), gprDescription: { numberOfVariants, variants } });
 }
 
+// A page with one product that has no price, before one that this server can read.
+function makePageWithOddProduct(): Record<string, unknown> {
+  const { salesPrice, ...noPrice } = makeSearchProduct();
+  return makeSearchResponse([
+    { type: "PRODUCT", product: { ...noPrice, itemNo: "00639146", itemNoGlobal: "00639146" } },
+    { type: "PRODUCT", product: makeSearchProduct() },
+  ]);
+}
+
+test("a product the server cannot read is left out and counted, and the others are answered", async () => {
+  const found = await callStockTool("search_products", { query: "billy" }, makePageWithOddProduct());
+  assert.deepEqual([found.items.map((i: { itemNo: string }) => i.itemNo), found.unreadable], [["20522046"], 1]);
+  const details = await callStockTool("get_product_details", { itemNo: "20522046" }, makePageWithOddProduct());
+  assert.equal(details.itemNo, "20522046");
+  const usual = await callStockTool("search_products", { query: "billy" }, makeSearchResponse());
+  assert.equal(usual.unreadable, 0);
+});
+
+test("get_product_details names the changed field when the server cannot read the product it was asked for", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makePageWithOddProduct())));
+  try {
+    const result = (await callTool("get_product_details", { itemNo: "00639146" })) as ToolCallResult;
+    assert.equal(result.isError, true);
+    assert.equal(
+      result.content[0].text,
+      "get_product_details failed: IKEA search response changed: searchResultPage.products.main.items.0.product.salesPrice is missing. This server needs an update."
+    );
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
 test("search_products names the field IKEA changed, and keeps its value out of the message", async () => {
   const product = makeSearchProduct();
   const { itemNo, ...variant } = makeSearchVariants()[0];
@@ -1186,16 +1218,20 @@ test("search_products gives each item the color and size IKEA sends, so variants
   }
 });
 
-test("search_products and get_product_details answer null for a color, size or rating that IKEA leaves out or sends as null", async () => {
-  const { validDesignText, itemMeasureReferenceText, ratingValue, ratingCount, ...leftOut } = makeSearchProduct();
-  const sentAsNull = { ...leftOut, validDesignText: null, itemMeasureReferenceText: null, ratingValue: null, ratingCount: null };
+test("search_products and get_product_details answer null for a color, size, rating or count that IKEA leaves out or sends as null", async () => {
+  const { validDesignText, itemMeasureReferenceText, ratingValue, ratingCount, ...product } = makeSearchProduct();
+  const otherColor = { itemNo: "40477340", salesPrice: product.salesPrice };
+  const noText = { validDesignText: null, itemMeasureReferenceText: null };
+  const leftOut = { ...product, gprDescription: { variants: [otherColor] } };
+  const sentAsNull = { ...product, ...noText, ratingValue: null, ratingCount: null, gprDescription: { numberOfVariants: null, variants: [{ ...otherColor, ...noText }] } };
   for (const product of [leftOut, sentAsNull]) {
     const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct(product))));
     try {
       const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
       const details = (await callTool("get_product_details", { itemNo: "20522046" })) as ToolCallResult;
       for (const p of [JSON.parse(search.content[0].text).items[0], JSON.parse(details.content[0].text)]) {
-        assert.deepEqual([p.designText, p.measureText, p.ratingValue, p.ratingCount], [null, null, null, null]);
+        assert.deepEqual([p.designText, p.measureText, p.ratingValue, p.ratingCount, p.numberOfVariants], [null, null, null, null, null]);
+        assert.deepEqual([p.variants[0].designText, p.variants[0].measureText], [null, null]);
       }
     } finally {
       fetchMock.mock.restore();
