@@ -32,6 +32,8 @@ import type { CountryCode } from "./countries.js";
 //   for English names) with `node scripts/audit-catalog.mjs --probe`, one stock request per store for the first
 //   BILLY, FRAKTA and POKAL result in each country: every store that sells cash-and-carry answered a quantity for at
 //   least one. 1319, 1330, 1337, 669, 1015, 1224, 1322, 1348, 1176 and 1324 answered for the small items only.
+// 1346 (Sant Pere de Ribes, ES, opened 2026-12-15) added 2026-12-22 with `node scripts/audit-catalog.mjs --probe`: 744 for
+//   FRAKTA 20611108. IKEA's list calls it "Parc d Oci - RELOCATION"; the label has the name in its address.
 // TODO: 448, 612, 634, 652, 661, 663, 692, 693 — valid API IDs, city/country unknown.
 
 export interface StoreRecord {
@@ -352,6 +354,7 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "1027", name: "La Galaria", city: "Pamplona", countryCode: "ES" },
   { storeId: "1173", city: "Vitoria-Gasteiz", countryCode: "ES" },
   { storeId: "1245", name: "Carrer Astúries", city: "Girona", countryCode: "ES" },
+  { storeId: "1346", name: "Parc d'Oci", city: "Sant Pere de Ribes", countryCode: "ES" },
   // ── The Netherlands ──────────────────────────────────────────────────────────
   { storeId: "087", city: "Eindhoven", countryCode: "NL" },
   { storeId: "088", city: "Amsterdam", countryCode: "NL" },

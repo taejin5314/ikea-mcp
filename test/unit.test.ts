@@ -456,7 +456,7 @@ test("storeIdsByCountry — GB, IE and AU return their stores in store-ID order"
 });
 
 test("storeIdsByCountry — the ten countries added from IKEA's lists on 2026-12-03 have their stores and labels", () => {
-  const added = { DE: 55, FR: 38, IT: 25, SE: 22, ES: 22, NL: 13, PL: 13, DK: 6, FI: 6, JP: 12 } as const;
+  const added = { DE: 55, FR: 38, IT: 25, SE: 22, ES: 23, NL: 13, PL: 13, DK: 6, FI: 6, JP: 12 } as const;
   for (const [cc, count] of Object.entries(added)) {
     const ids = storeIdsByCountry(cc as keyof typeof added);
     assert.equal(ids.length, count, cc);
@@ -1456,7 +1456,7 @@ test("list_stores — countryCode KR returns the six Korean stores", async () =>
 
 test("list_stores — no filter returns every store with correct country tags", async () => {
   const { stores } = await listStores({});
-  assert.equal(stores.length, 341);
+  assert.equal(stores.length, 342);
   assert.equal(stores.filter((s) => s.countryCode === "US").length, 61);
   assert.equal(stores.filter((s) => s.countryCode === "CA").length, 16);
   assert.equal(stores.filter((s) => s.countryCode === "NO").length, 8);
@@ -1468,7 +1468,7 @@ test("list_stores — no filter returns every store with correct country tags", 
   assert.equal(stores.filter((s) => s.countryCode === "FR").length, 38);
   assert.equal(stores.filter((s) => s.countryCode === "IT").length, 25);
   assert.equal(stores.filter((s) => s.countryCode === "SE").length, 22);
-  assert.equal(stores.filter((s) => s.countryCode === "ES").length, 22);
+  assert.equal(stores.filter((s) => s.countryCode === "ES").length, 23);
   assert.equal(stores.filter((s) => s.countryCode === "NL").length, 13);
   assert.equal(stores.filter((s) => s.countryCode === "PL").length, 13);
   assert.equal(stores.filter((s) => s.countryCode === "DK").length, 6);
