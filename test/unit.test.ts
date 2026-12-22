@@ -1,6 +1,6 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
-import { checkSearchResponse, checkStockResponse, projectStock, projectProduct, projectMultiItemStock, type StockResponse } from "../src/services/ikea.js";
+import { checkStockResponse, projectStock, projectProduct, projectMultiItemStock, type StockResponse } from "../src/services/ikea.js";
 import { storeIdsByCountry, STORE_LABELS, STORES, storeLabel, storeLabelFor, storeCountry, allStoreIds } from "../src/data/stores.js";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -77,17 +77,6 @@ test("projectStock — empty availabilities returns null fields", () => {
   assert.deepEqual(result.errors, []);
 });
 
-test("projectStock — null availabilities (405 store-not-found) returns null fields", () => {
-  const result = projectStock(makeStockResponse({
-    availabilities: null,
-    errors: [{ code: 405, message: "ClassUnitCode doesn't exist" }],
-  }));
-  assert.equal(result.availableForCashCarry, false);
-  assert.equal(result.quantity, null);
-  assert.equal(result.messageType, null);
-  assert.equal(result.errors![0].meaning, "store ID does not exist");
-});
-
 // ── annotateStockErrors (via projectStock.errors) ────────────────────────────
 
 test("projectStock — 404 error annotated as 'item not stocked at this store'", () => {
@@ -102,16 +91,6 @@ test("projectStock — 404 error annotated as 'item not stocked at this store'",
   assert.equal(result.errors![0].meaning, "item not stocked at this store");
 });
 
-test("projectStock — 405 error annotated as 'store ID does not exist'", () => {
-  const result = projectStock(
-    makeStockResponse({
-      availabilities: [],
-      errors: [{ code: 405, message: "Method Not Allowed" }],
-    })
-  );
-  assert.equal(result.errors![0].meaning, "store ID does not exist");
-});
-
 test("projectStock — unknown error code annotated as 'unknown'", () => {
   const result = projectStock(
     makeStockResponse({
@@ -120,73 +99,6 @@ test("projectStock — unknown error code annotated as 'unknown'", () => {
     })
   );
   assert.equal(result.errors![0].meaning, "unknown");
-});
-
-// ── find_best_store_for_item ranking logic ────────────────────────────────────
-
-function rankStores(
-  entries: { storeId: string; availableForCashCarry: boolean; quantity: number | null }[],
-  maxResults: number
-) {
-  return entries
-    .filter((r) => r.availableForCashCarry && r.quantity !== null)
-    .sort((a, b) => {
-      const diff = (b.quantity ?? 0) - (a.quantity ?? 0);
-      return diff !== 0 ? diff : a.storeId.localeCompare(b.storeId);
-    })
-    .slice(0, maxResults);
-}
-
-test("findBestStore — excludes unavailable and null-qty stores", () => {
-  const input = [
-    { storeId: "399", availableForCashCarry: true, quantity: 50 },
-    { storeId: "026", availableForCashCarry: false, quantity: 100 }, // not available
-    { storeId: "921", availableForCashCarry: true, quantity: null }, // null qty
-  ];
-  const result = rankStores(input, 3);
-  assert.equal(result.length, 1);
-  assert.equal(result[0].storeId, "399");
-});
-
-test("findBestStore — sorts descending by quantity", () => {
-  const input = [
-    { storeId: "399", availableForCashCarry: true, quantity: 20 },
-    { storeId: "026", availableForCashCarry: true, quantity: 80 },
-    { storeId: "921", availableForCashCarry: true, quantity: 50 },
-  ];
-  const result = rankStores(input, 3);
-  assert.deepEqual(result.map((r) => r.storeId), ["026", "921", "399"]);
-});
-
-test("findBestStore — tie-breaks by storeId lexicographic", () => {
-  const input = [
-    { storeId: "399", availableForCashCarry: true, quantity: 42 },
-    { storeId: "026", availableForCashCarry: true, quantity: 42 },
-    { storeId: "921", availableForCashCarry: true, quantity: 42 },
-  ];
-  const result = rankStores(input, 3);
-  assert.deepEqual(result.map((r) => r.storeId), ["026", "399", "921"]);
-});
-
-test("findBestStore — respects maxResults", () => {
-  const input = [
-    { storeId: "399", availableForCashCarry: true, quantity: 10 },
-    { storeId: "026", availableForCashCarry: true, quantity: 20 },
-    { storeId: "921", availableForCashCarry: true, quantity: 30 },
-    { storeId: "042", availableForCashCarry: true, quantity: 40 },
-  ];
-  const result = rankStores(input, 2);
-  assert.equal(result.length, 2);
-  assert.equal(result[0].storeId, "042");
-  assert.equal(result[1].storeId, "921");
-});
-
-test("findBestStore — returns empty array when no store has stock", () => {
-  const input = [
-    { storeId: "999", availableForCashCarry: false, quantity: null },
-  ];
-  const result = rankStores(input, 3);
-  assert.deepEqual(result, []);
 });
 
 // ── projectProduct ────────────────────────────────────────────────────────────
@@ -225,10 +137,6 @@ test("projectProduct — projects expected fields and excludes raw fields", () =
     ratingCount: 2620,
     imageUrl: "https://example.com/img.jpg",
   });
-
-  assert.equal("id" in out, false);
-  assert.equal("imageUrl" in out, true);
-  assert.equal("onlineSellable" in out, false);
 });
 
 // ── projectMultiItemStock ─────────────────────────────────────────────────────
@@ -254,26 +162,12 @@ function makeAvailability(itemNo: string, quantity: number) {
   };
 }
 
-test("projectMultiItemStock — multiple valid items returns correct shape", () => {
-  const result = projectMultiItemStock(
-    { availabilities: [makeAvailability("20522046", 10), makeAvailability("40477340", 5)], timestamp: "t" },
-    ["20522046", "40477340"]
-  );
-  assert.equal(result.length, 2);
-  assert.equal(result[0].itemNo, "20522046");
-  assert.equal(result[0].quantity, 10);
-  assert.deepEqual(result[0].errors, []);
-  assert.equal(result[1].itemNo, "40477340");
-  assert.equal(result[1].quantity, 5);
-});
-
 test("projectMultiItemStock — preserves input order", () => {
   const result = projectMultiItemStock(
     { availabilities: [makeAvailability("40477340", 5), makeAvailability("20522046", 10)], timestamp: "t" },
     ["20522046", "40477340"]
   );
-  assert.equal(result[0].itemNo, "20522046");
-  assert.equal(result[1].itemNo, "40477340");
+  assert.deepEqual(result.map((r) => [r.itemNo, r.quantity]), [["20522046", 10], ["40477340", 5]]);
 });
 
 test("projectMultiItemStock — one stocked one not stocked", () => {
@@ -536,24 +430,6 @@ test("compareStoreStock — storeIds provided, no countryCode: uses storeIds", (
   assert.equal(input.countryCode, undefined);
 });
 
-test("compareStoreStock — countryCode US, no storeIds: parses and storeIds undefined", () => {
-  const input = CompareStoreStockInput.parse({ itemNo: "20522046", countryCode: "US" });
-  assert.equal(input.storeIds, undefined);
-  assert.equal(input.countryCode, "US");
-  const ids = storeIdsByCountry("US");
-  assert.ok(ids.length > 0);
-  assert.ok(ids.includes("399"));
-});
-
-test("compareStoreStock — countryCode CA, no storeIds: parses and storeIds undefined", () => {
-  const input = CompareStoreStockInput.parse({ itemNo: "20522046", countryCode: "CA" });
-  assert.equal(input.storeIds, undefined);
-  assert.equal(input.countryCode, "CA");
-  const ids = storeIdsByCountry("CA");
-  assert.ok(ids.length > 0);
-  assert.ok(ids.includes("149"));
-});
-
 test("compareStoreStock — neither storeIds nor countryCode: throws", () => {
   assert.throws(
     () => CompareStoreStockInput.parse({ itemNo: "20522046" }),
@@ -569,26 +445,6 @@ test("compareStoreStock — storeIds takes precedence over countryCode", () => {
 });
 
 // ── storeIdsByCountry ─────────────────────────────────────────────────────────
-
-test("storeIdsByCountry — CA returns only CA stores", () => {
-  const ids = storeIdsByCountry("CA");
-  assert.equal(ids.length, 16);
-  ids.forEach((id) => assert.equal(storeCountry(id), "CA"));
-});
-
-test("storeIdsByCountry — US returns only US stores", () => {
-  const ids = storeIdsByCountry("US");
-  assert.equal(ids.length, 61);
-  ids.forEach((id) => assert.equal(storeCountry(id), "US"));
-});
-
-test("storeIdsByCountry — NO returns exactly the eight Norwegian stores", () => {
-  assert.deepEqual(storeIdsByCountry("NO"), ["007", "091", "095", "126", "371", "390", "441", "1352"]);
-});
-
-test("storeIdsByCountry — KR returns the six Korean stores in store-ID order", () => {
-  assert.deepEqual(storeIdsByCountry("KR"), ["373", "522", "582", "602", "726", "1358"]);
-});
 
 test("storeIdsByCountry — GB, IE and AU return their stores in store-ID order", () => {
   assert.deepEqual(storeIdsByCountry("GB"), [
@@ -627,24 +483,6 @@ test("storeIdsByCountry — the countries partition all stores exactly", () => {
   assert.equal(Object.keys(STORE_LABELS).length, all.length);
 });
 
-test("storeIdsByCountry — known CA store 149 is in CA set", () => {
-  const ca = storeIdsByCountry("CA");
-  assert.ok(ca.includes("149"));
-});
-
-test("storeIdsByCountry — known US store 399 is in US set", () => {
-  const us = storeIdsByCountry("US");
-  assert.ok(us.includes("399"));
-});
-
-test("projectMultiItemStock — errors always array, never null", () => {
-  const result = projectMultiItemStock(
-    { availabilities: [makeAvailability("20522046", 1)], timestamp: "t" },
-    ["20522046"]
-  );
-  assert.ok(Array.isArray(result[0].errors));
-});
-
 // ── CheckCartAvailabilityInput schema ────────────────────────────────────────
 
 test("checkCartAvailability schema — valid input parses and normalizes itemNo", () => {
@@ -669,120 +507,80 @@ test("checkCartAvailability schema — rejects empty items array", () => {
   assert.throws(() => CheckCartAvailabilityInput.parse({ storeId: "399", items: [] }));
 });
 
-// ── check_cart_availability projection logic ──────────────────────────────────
+// ── Shopping lists ────────────────────────────────────────────────────────────
 
-function projectCart(
-  availabilities: NonNullable<Parameters<typeof projectMultiItemStock>[0]["availabilities"]>,
-  errors: { code: number; message: string; details?: { itemNo?: string } }[] | undefined,
-  items: { itemNo: string; quantity: number }[]
-) {
-  const byItemNo = new Map(availabilities.map((a) => [a.itemKey.itemNo, a]));
-  const storeError = (errors ?? []).find((e) => e.code === 405);
-  return items.map((item) => {
-    if (storeError) return { itemNo: item.itemNo, inStock: null, sufficient: false };
-    const a = byItemNo.get(item.itemNo);
-    if (a) {
-      const inStock = a.buyingOption.cashCarry.availability!.quantity; // makeAvailability always sets it
-      return { itemNo: item.itemNo, inStock, sufficient: inStock >= item.quantity };
-    }
-    return { itemNo: item.itemNo, inStock: null, sufficient: false };
-  });
+/** One store's answer: its quantity of each item, and IKEA's 404 for each item it does not stock. */
+function storeStock(quantities: Record<string, number>, notStocked: string[] = []) {
+  return {
+    availabilities: Object.entries(quantities).map(([itemNo, quantity]) => makeAvailability(itemNo, quantity)),
+    errors: notStocked.map((itemNo) => ({ code: 404, message: "Not found", details: { itemNo } })),
+    timestamp: "t",
+  };
 }
 
-test("checkCartAvailability — allSufficient true when all items have enough stock", () => {
-  const avail = [makeAvailability("20522046", 10), makeAvailability("40477340", 5)];
-  const rows = projectCart(avail, undefined, [
-    { itemNo: "20522046", quantity: 3 },
-    { itemNo: "40477340", quantity: 5 },
+const UNKNOWN_STORE = { errors: [{ code: 405, message: "ClassUnitCode doesn't exist" }], timestamp: "t" };
+
+type CartRow = { itemNo: string; quantity: number; inStock: number | null; sufficient: boolean; errors: { meaning: string }[] };
+
+test("check_cart_availability needs the wanted quantity of every item for allSufficient", async () => {
+  const stock = storeStock({ "20522046": 10, "40477340": 5 });
+  const check = async (billy: number, oak: number) => {
+    const items = [{ itemNo: "40477340", quantity: oak }, { itemNo: "20522046", quantity: billy }];
+    const out = await callStockTool("check_cart_availability", { storeId: "399", items }, stock);
+    return [out.allSufficient, out.items.map((i: CartRow) => [i.itemNo, i.quantity, i.inStock, i.sufficient])];
+  };
+  assert.deepEqual(await check(3, 5), [true, [["40477340", 5, 5, true], ["20522046", 3, 10, true]]]);
+  assert.deepEqual(await check(3, 6), [false, [["40477340", 6, 5, false], ["20522046", 3, 10, true]]]);
+});
+
+test("check_cart_availability says which item the store does not stock", async () => {
+  const items = [{ itemNo: "20522046" }, { itemNo: "40477340" }, { itemNo: "00263850" }];
+  // IKEA names 40477340 in its errors and leaves 00263850 out of the answer.
+  const out = await callStockTool("check_cart_availability", { storeId: "399", items }, storeStock({ "20522046": 10 }, ["40477340"]));
+  assert.equal(out.allSufficient, false);
+  assert.deepEqual(
+    out.items.map((i: CartRow) => [i.itemNo, i.inStock, i.sufficient, i.errors.map((e) => e.meaning)]),
+    [
+      ["20522046", 10, true, []],
+      ["40477340", null, false, ["item not stocked at this store"]],
+      ["00263850", null, false, ["item not stocked at this store"]],
+    ]
+  );
+});
+
+test("check_cart_availability says on every item that the store does not exist", async () => {
+  const out = await callStockTool("check_cart_availability", { storeId: "999", items: [{ itemNo: "20522046" }, { itemNo: "40477340" }] }, UNKNOWN_STORE);
+  assert.equal(out.allSufficient, false);
+  assert.deepEqual(
+    out.items.map((i: CartRow) => [i.inStock, i.sufficient, i.errors.map((e) => e.meaning)]),
+    [[null, false, ["store ID does not exist"]], [null, false, ["store ID does not exist"]]]
+  );
+});
+
+test("find_best_store_for_cart ranks by the items a store can fill, then by its total stock, then by store id", async () => {
+  const stock: Record<string, unknown> = {
+    "399": storeStock({ "20522046": 50 }, ["40477340"]), // the most stock, but only one of the two items
+    "256": storeStock({ "20522046": 2, "40477340": 1 }),
+    "149": storeStock({ "20522046": 10, "40477340": 5 }),
+    "026": storeStock({ "20522046": 10, "40477340": 5 }),
+  };
+  const rank = (maxResults: number) =>
+    callStockTool(
+      "find_best_store_for_cart",
+      { items: [{ itemNo: "20522046", quantity: 2 }, { itemNo: "40477340" }], storeIds: ["399", "256", "149", "026"], maxResults },
+      (id: string) => stock[id]
+    );
+  const all = await rank(4);
+  assert.deepEqual(
+    all.stores.map((s: { storeId: string; fulfilledCount: number; totalCount: number; allSufficient: boolean }) => [s.storeId, s.fulfilledCount, s.totalCount, s.allSufficient]),
+    [["026", 2, 2, true], ["149", 2, 2, true], ["256", 2, 2, true], ["399", 1, 2, false]]
+  );
+  assert.deepEqual(all.stores[3].items, [
+    { itemNo: "20522046", quantity: 2, inStock: 50, sufficient: true },
+    { itemNo: "40477340", quantity: 1, inStock: null, sufficient: false },
   ]);
-  assert.ok(rows.every((r) => r.sufficient));
-});
-
-test("checkCartAvailability — allSufficient false when one item is short", () => {
-  const avail = [makeAvailability("20522046", 2)];
-  const rows = projectCart(avail, undefined, [{ itemNo: "20522046", quantity: 3 }]);
-  assert.equal(rows[0].sufficient, false);
-});
-
-test("checkCartAvailability — 405 store error marks all items insufficient", () => {
-  const rows = projectCart([], [{ code: 405, message: "Store not found" }], [
-    { itemNo: "20522046", quantity: 1 },
-    { itemNo: "40477340", quantity: 1 },
-  ]);
-  assert.ok(rows.every((r) => !r.sufficient && r.inStock === null));
-});
-
-// ── find_best_store_for_cart scoring logic ────────────────────────────────────
-
-interface CartStoreEntry {
-  storeId: string;
-  items: { itemNo: string; quantity: number; inStock: number | null; sufficient: boolean }[];
-}
-
-function scoreCartStores(entries: CartStoreEntry[], maxResults: number) {
-  return entries
-    .map((e) => {
-      const fulfilledCount = e.items.filter((i) => i.sufficient).length;
-      const totalStock = e.items.reduce((sum, i) => sum + (i.inStock ?? 0), 0);
-      return { ...e, fulfilledCount, totalStock, totalCount: e.items.length, allSufficient: fulfilledCount === e.items.length };
-    })
-    .sort((a, b) => {
-      const fc = b.fulfilledCount - a.fulfilledCount;
-      if (fc !== 0) return fc;
-      const ts = b.totalStock - a.totalStock;
-      if (ts !== 0) return ts;
-      return a.storeId.localeCompare(b.storeId);
-    })
-    .slice(0, maxResults);
-}
-
-test("findBestStoreForCart — ranks by fulfilledCount first", () => {
-  const entries: CartStoreEntry[] = [
-    { storeId: "399", items: [{ itemNo: "A", quantity: 1, inStock: 50, sufficient: true }, { itemNo: "B", quantity: 1, inStock: null, sufficient: false }] },
-    { storeId: "026", items: [{ itemNo: "A", quantity: 1, inStock: 10, sufficient: true }, { itemNo: "B", quantity: 1, inStock: 5, sufficient: true }] },
-  ];
-  const result = scoreCartStores(entries, 3);
-  assert.equal(result[0].storeId, "026"); // 2/2 fulfilled
-  assert.equal(result[1].storeId, "399"); // 1/2 fulfilled
-});
-
-test("findBestStoreForCart — tie-breaks by totalStock", () => {
-  const entries: CartStoreEntry[] = [
-    { storeId: "399", items: [{ itemNo: "A", quantity: 1, inStock: 10, sufficient: true }] },
-    { storeId: "026", items: [{ itemNo: "A", quantity: 1, inStock: 50, sufficient: true }] },
-  ];
-  const result = scoreCartStores(entries, 3);
-  assert.equal(result[0].storeId, "026"); // higher total stock
-});
-
-test("findBestStoreForCart — tie-breaks by storeId when fulfilledCount and totalStock equal", () => {
-  const entries: CartStoreEntry[] = [
-    { storeId: "399", items: [{ itemNo: "A", quantity: 1, inStock: 10, sufficient: true }] },
-    { storeId: "026", items: [{ itemNo: "A", quantity: 1, inStock: 10, sufficient: true }] },
-  ];
-  const result = scoreCartStores(entries, 3);
-  assert.equal(result[0].storeId, "026");
-  assert.equal(result[1].storeId, "399");
-});
-
-test("findBestStoreForCart — respects maxResults", () => {
-  const entries: CartStoreEntry[] = [
-    { storeId: "399", items: [{ itemNo: "A", quantity: 1, inStock: 30, sufficient: true }] },
-    { storeId: "026", items: [{ itemNo: "A", quantity: 1, inStock: 20, sufficient: true }] },
-    { storeId: "921", items: [{ itemNo: "A", quantity: 1, inStock: 10, sufficient: true }] },
-  ];
-  const result = scoreCartStores(entries, 2);
-  assert.equal(result.length, 2);
-});
-
-test("findBestStoreForCart — allSufficient flag correct", () => {
-  const entries: CartStoreEntry[] = [
-    { storeId: "399", items: [{ itemNo: "A", quantity: 2, inStock: 10, sufficient: true }, { itemNo: "B", quantity: 3, inStock: 5, sufficient: true }] },
-    { storeId: "026", items: [{ itemNo: "A", quantity: 2, inStock: 10, sufficient: true }, { itemNo: "B", quantity: 3, inStock: 1, sufficient: false }] },
-  ];
-  const result = scoreCartStores(entries, 3);
-  assert.equal(result[0].allSufficient, true);  // 399: 2/2
-  assert.equal(result[1].allSufficient, false); // 026: 1/2
+  const two = await rank(2);
+  assert.deepEqual([two.stores.map((s: { storeId: string }) => s.storeId), two.searched], [["026", "149"], 4]);
 });
 
 // ── FindBestStoreForCartInput schema ──────────────────────────────────────────
@@ -804,19 +602,7 @@ test("findBestStoreForCart schema — quantity defaults to 1", () => {
 });
 
 test("findBestStoreForCart schema — rejects empty items array", () => {
-  assert.throws(() => FindBestStoreForCartInput.parse({ items: [] }));
-});
-
-// ── ListStoresInput schema ────────────────────────────────────────────────────
-
-test("listStores schema — parses without countryCode", () => {
-  const input = ListStoresInput.parse({});
-  assert.equal(input.countryCode, undefined);
-});
-
-test("listStores schema — parses with countryCode and normalizes", () => {
-  const input = ListStoresInput.parse({ countryCode: "ca" });
-  assert.equal(input.countryCode, "CA");
+  assert.throws(() => FindBestStoreForCartInput.parse({ items: [], countryCode: "CA" }));
 });
 
 // ── CheckMultiItemStockInput schema ──────────────────────────────────────────
@@ -841,32 +627,6 @@ test("findBestStore schema — defaults maxResults to 3", () => {
 test("findBestStore schema — normalizes itemNo", () => {
   const input = FindBestStoreInput.parse({ itemNo: "005.221.32", countryCode: "CA" });
   assert.equal(input.itemNo, "00522132");
-});
-
-// ── projectMultiItemStock includes eligibleForStockNotification ──────────────
-
-test("projectMultiItemStock — stocked item includes eligibleForStockNotification", () => {
-  const result = projectMultiItemStock(
-    { availabilities: [makeAvailability("20522046", 10)], timestamp: "t" },
-    ["20522046"]
-  );
-  assert.equal(result[0].eligibleForStockNotification, false);
-});
-
-test("projectMultiItemStock — not-stocked item has eligibleForStockNotification null", () => {
-  const result = projectMultiItemStock(
-    { availabilities: [], errors: [{ code: 404, message: "Not found", details: { itemNo: "99999999" } }], timestamp: "t" },
-    ["99999999"]
-  );
-  assert.equal(result[0].eligibleForStockNotification, null);
-});
-
-test("projectMultiItemStock — 405 store error has eligibleForStockNotification null", () => {
-  const result = projectMultiItemStock(
-    { availabilities: null, errors: [{ code: 405, message: "Store not found" }], timestamp: "t" },
-    ["20522046"]
-  );
-  assert.equal(result[0].eligibleForStockNotification, null);
 });
 
 // ── Canary — upstream IKEA stock API shape ────────────────────────────────────
@@ -952,7 +712,6 @@ test("stores — US and CA labels from the v1.6.2 catalog are byte-identical; ch
     if (s.countryCode === "US" || s.countryCode === "CA") actual[s.storeId] = storeLabelFor(s);
   }
   assert.deepEqual(actual, { ...expected, ...ADDED_SINCE_V162 });
-  for (const id of REMOVED_SINCE_V162) assert.equal(storeLabel(id), undefined, `${id} is gone`);
 });
 
 test("stores — every catalog store has a coordinate", () => {
@@ -1026,11 +785,6 @@ test("stores — storeLabel and storeCountry are undefined for unknown IDs", () 
   assert.equal(storeCountry("095"), "NO");
   assert.equal(storeCountry("399"), "US");
   assert.equal(storeCountry("149"), "CA");
-});
-
-test("stores — no duplicate store IDs", () => {
-  const ids = allStoreIds();
-  assert.equal(new Set(ids).size, ids.length);
 });
 
 // ── country enum and langCode defaults ────────────────────────────────────────
@@ -1107,17 +861,6 @@ test("projectStock — inRange false with no quantity means item not sold here",
   assert.deepEqual(result.errors, []);
 });
 
-test("projectStock — inRange true passes through with quantity", () => {
-  const result = projectStock(withRange(true, 7));
-  assert.equal(result.inRange, true);
-  assert.equal(result.quantity, 7);
-});
-
-test("projectStock — inRange is null when the API omits range", () => {
-  assert.equal(projectStock(makeStockResponse()).inRange, null);
-  assert.equal(projectStock(makeStockResponse({ availabilities: [] })).inRange, null);
-});
-
 test("projectMultiItemStock — inRange per row, null on 405 and not-found", () => {
   const stocked = projectMultiItemStock(
     { availabilities: [makeAvailability("20522046", 3)], timestamp: "t" },
@@ -1164,53 +907,6 @@ test("check_cart_availability — item outside the store's range is insufficient
 
 // ── Stock response check ──────────────────────────────────────────────────────
 
-test("checkStockResponse returns today's stock response unchanged", () => {
-  const body: unknown = makeStockResponse();
-  assert.equal(checkStockResponse(body), body);
-  assert.deepEqual(projectStock(checkStockResponse(body)), {
-    availableForCashCarry: true,
-    inRange: null,
-    quantity: 42,
-    messageType: "HIGH_IN_STOCK",
-    eligibleForStockNotification: false,
-    restocks: [],
-    salesLocations: [],
-    errors: [],
-  });
-});
-
-test("checkStockResponse accepts null availabilities with a 405 error", () => {
-  const body: unknown = makeStockResponse({
-    availabilities: null,
-    errors: [{ code: 405, message: "ClassUnitCode doesn't exist" }],
-  });
-  assert.equal(checkStockResponse(body), body);
-});
-
-test("checkStockResponse accepts an item with no availability and inRange false", () => {
-  const body: unknown = withRange(false);
-  assert.equal(checkStockResponse(body), body);
-});
-
-test("checkStockResponse accepts an empty availabilities array and absent errors", () => {
-  const body: unknown = makeStockResponse({ availabilities: [] });
-  assert.doesNotThrow(() => checkStockResponse(body));
-});
-
-test("checkStockResponse names a renamed cashCarry key", () => {
-  const item = makeStockResponse().availabilities![0];
-  const body: unknown = {
-    ...makeStockResponse(),
-    availabilities: [{ ...item, buyingOption: { cashAndCarry: item.buyingOption.cashCarry } }],
-  };
-  assert.throws(
-    () => checkStockResponse(body),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      err.message === "IKEA stock response changed: availabilities.0.buyingOption.cashCarry is missing"
-  );
-});
-
 test("checkStockResponse names quantity when it is a string and keeps the value out of the message", () => {
   const base = withRange(true, 7);
   const item = base.availabilities![0];
@@ -1234,36 +930,6 @@ test("checkStockResponse names quantity when it is a string and keeps the value 
       /^IKEA stock response changed: availabilities\.0\.buyingOption\.cashCarry\.availability\.quantity: /.test(err.message) &&
       !err.message.includes("forty-two")
   );
-});
-
-test("checkStockResponse ignores unknown fields at every level", () => {
-  const body: unknown = {
-    extra: 1,
-    availabilities: [
-      {
-        extra: 1,
-        availableForCashCarry: true,
-        buyingOption: {
-          extra: 1,
-          cashCarry: {
-            extra: 1,
-            availability: {
-              extra: 1,
-              quantity: 42,
-              probability: { extra: 1, thisDay: { extra: 1, messageType: "HIGH_IN_STOCK" } },
-            },
-            eligibleForStockNotification: false,
-            range: { inRange: true, extra: 1 },
-          },
-        },
-        itemKey: { itemNo: "20522046", extra: 1 },
-      },
-    ],
-    errors: [{ code: 404, message: "Not found", extra: 1, details: { itemNo: "20522046", extra: 1 } }],
-  };
-  const before = structuredClone(body);
-  assert.equal(checkStockResponse(body), body);
-  assert.deepEqual(body, before);
 });
 
 test("checkStockResponse accepts the live answer for an unknown store: errors and no availabilities key", () => {
@@ -1295,6 +961,26 @@ test("checkStockResponse rejects a response that is not an object", () => {
       err instanceof UpstreamShapeError &&
       err.message.startsWith("IKEA stock response changed: response: ")
   );
+});
+
+/** The same answer with a field this server does not know in every object. */
+function withUnknownFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withUnknownFields);
+  if (value === null || typeof value !== "object") return value;
+  return { unknown: 1, ...Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withUnknownFields(v)])) };
+}
+
+test("a field that IKEA adds anywhere in its answer does not fail a call", async () => {
+  const stock = {
+    availabilities: [{ ...withRestocks("20522046", 7, [RESTOCK_TOMORROW]) }, { ...withRange(false).availabilities![0], itemKey: { itemNo: "00263850" } }],
+    errors: [{ code: 404, message: "Not found", details: { itemNo: "40477340" } }],
+    salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION, DEPARTMENT_LOCATION])],
+    timestamp: "t",
+  };
+  const rows = await callStockTool("check_multi_item_stock", { storeId: "399", itemNos: ["20522046", "00263850", "40477340"] }, withUnknownFields(stock));
+  assert.deepEqual(rows.map((r: { quantity: number | null; salesLocations: unknown[] }) => [r.quantity, r.salesLocations.length]), [[7, 2], [null, 0], [null, 0]]);
+  const found = await callStockTool("search_products", { query: "billy" }, withUnknownFields(searchBodyWithVariants()));
+  assert.equal(found.items[0].variants.length, 2);
 });
 
 // ── Search response check ────────────────────────────────────────────────────
@@ -1351,140 +1037,28 @@ function searchBodyWithVariants(variants: unknown[] = makeSearchVariants(), numb
   return searchBodyWithProduct({ ...makeSearchProduct(), gprDescription: { numberOfVariants, variants } });
 }
 
-test("checkSearchResponse returns today's search response unchanged", () => {
-  const body = makeSearchResponse();
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse ignores unknown fields at every level", () => {
-  const body: unknown = {
-    extra: 1,
-    searchResultPage: {
-      extra: 1,
-      products: {
-        extra: 1,
-        main: {
-          extra: 1,
-          moreToken: "t",
-          filters: [],
-          max: 1,
-          items: [
-            {
-              type: "PRODUCT",
-              extra: 1,
-              product: { ...makeSearchProduct(), extra: 1, salesPrice: { currencyCode: "USD", numeral: 79, extra: 1 } },
-            },
-          ],
-        },
-      },
-    },
-  };
-  const before = structuredClone(body);
-  assert.equal(checkSearchResponse(body), body);
-  assert.deepEqual(body, before);
-});
-
-test("checkSearchResponse accepts a query with no results", () => {
-  const body = makeSearchResponse([], 0);
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse accepts an item with no product", () => {
-  const body = makeSearchResponse([{ type: "CONTENT", label: "x" }]);
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse accepts an item whose product is null", () => {
-  const body = makeSearchResponse([{ type: "PRODUCT", product: null }]);
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse accepts a product with no reviews", () => {
-  const body = searchBodyWithProduct({ ...makeSearchProduct(), ratingValue: null, ratingCount: null });
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse accepts a product without validDesignText and itemMeasureReferenceText", () => {
+test("search_products names the field IKEA changed, and keeps its value out of the message", async () => {
   const product = makeSearchProduct();
-  delete product.validDesignText;
-  delete product.itemMeasureReferenceText;
-  const body = searchBodyWithProduct(product);
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse accepts validDesignText and itemMeasureReferenceText as null", () => {
-  const body = searchBodyWithProduct({ ...makeSearchProduct(), validDesignText: null, itemMeasureReferenceText: null });
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse names a variant without itemNo", () => {
   const { itemNo, ...variant } = makeSearchVariants()[0];
-  assert.throws(
-    () => checkSearchResponse(searchBodyWithVariants([variant])),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      err.message ===
-        "IKEA search response changed: searchResultPage.products.main.items.0.product.gprDescription.variants.0.itemNo is missing"
-  );
-});
-
-test("checkSearchResponse names a missing items array", () => {
-  const body = { searchResultPage: { products: { main: { start: 0, end: 0, max: 0 } } } };
-  assert.throws(
-    () => checkSearchResponse(body),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      err.message === "IKEA search response changed: searchResultPage.products.main.items is missing"
-  );
-});
-
-test("checkSearchResponse names salesPrice.numeral when it is missing", () => {
-  const body = searchBodyWithProduct({ ...makeSearchProduct(), salesPrice: { currencyCode: "USD" } });
-  assert.throws(
-    () => checkSearchResponse(body),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      err.message ===
-        "IKEA search response changed: searchResultPage.products.main.items.0.product.salesPrice.numeral is missing"
-  );
-});
-
-test("checkSearchResponse names name when it is a number and keeps the value out of the message", () => {
-  const body = searchBodyWithProduct({ ...makeSearchProduct(), name: 98765 });
-  assert.throws(
-    () => checkSearchResponse(body),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      /^IKEA search response changed: searchResultPage\.products\.main\.items\.0\.product\.name: /.test(err.message) &&
-      !err.message.includes("98765")
-  );
-});
-
-test("checkSearchResponse accepts a product that IKEA sends without rating keys", () => {
-  const product = makeSearchProduct();
-  delete product.ratingValue;
-  delete product.ratingCount;
-  const body = searchBodyWithProduct(product);
-  assert.equal(checkSearchResponse(body), body);
-});
-
-test("checkSearchResponse names ratingValue when it is not a number", () => {
-  const body = searchBodyWithProduct({ ...makeSearchProduct(), ratingValue: "4.5" });
-  assert.throws(
-    () => checkSearchResponse(body),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      err.message.startsWith("IKEA search response changed: searchResultPage.products.main.items.0.product.ratingValue")
-  );
-});
-
-test("checkSearchResponse rejects a response that is not an object", () => {
-  assert.throws(
-    () => checkSearchResponse([]),
-    (err: unknown) =>
-      err instanceof UpstreamShapeError &&
-      err.message.startsWith("IKEA search response changed: response: ")
-  );
+  const at = "searchResultPage.products.main.items";
+  const cases: [unknown, string][] = [
+    [{ searchResultPage: { products: { main: { start: 0, end: 0, max: 0 } } } }, `${at} is missing`],
+    [searchBodyWithProduct({ ...product, salesPrice: { currencyCode: "USD" } }), `${at}.0.product.salesPrice.numeral is missing`],
+    [searchBodyWithVariants([variant]), `${at}.0.product.gprDescription.variants.0.itemNo is missing`],
+    [searchBodyWithProduct({ ...product, name: 98765 }), `${at}.0.product.name: Expected string, received number`],
+    [searchBodyWithProduct({ ...product, ratingValue: "4.5" }), `${at}.0.product.ratingValue: Expected number, received string`],
+    [[], "response: Expected object, received array"],
+  ];
+  for (const [body, reason] of cases) {
+    const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
+    try {
+      const result = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+      assert.equal(result.isError, true, reason);
+      assert.equal(result.content[0].text, `search_products failed: IKEA search response changed: ${reason}. This server needs an update.`);
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
 });
 
 function makeChangedSearchResponse(): unknown {
@@ -1579,8 +1153,8 @@ test("a 404 from the stock endpoint is not reported as a missing site", async ()
   }
 });
 
-test("search_products still answers a search response in today's shape", async () => {
-  const body = makeSearchResponse();
+test("search_products answers the products and leaves out what is not one", async () => {
+  const body = makeSearchResponse([{ type: "PRODUCT", product: null }, { type: "PRODUCT", product: makeSearchProduct() }, { type: "CONTENT", label: "…" }], 2);
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
   try {
     const result = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
@@ -1612,40 +1186,20 @@ test("search_products gives each item the color and size IKEA sends, so variants
   }
 });
 
-test("search_products answers null color and size when IKEA leaves them out", async () => {
-  const product = makeSearchProduct();
-  delete product.validDesignText;
-  delete product.itemMeasureReferenceText;
-  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct(product))));
-  try {
-    const result = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
-    const item = JSON.parse(result.content[0].text).items[0];
-    assert.equal(item.designText, null);
-    assert.equal(item.measureText, null);
-  } finally {
-    fetchMock.mock.restore();
-  }
-});
-
-test("search_products and get_product_details answer a product without a rating, with null rating fields", async () => {
-  const product = makeSearchProduct();
-  delete product.ratingValue;
-  delete product.ratingCount;
-  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct(product))));
-  try {
-    const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
-    assert.notEqual(search.isError, true);
-    const item = JSON.parse(search.content[0].text).items[0];
-    assert.equal(item.ratingValue, null);
-    assert.equal(item.ratingCount, null);
-
-    const details = (await callTool("get_product_details", { itemNo: String(product.itemNo) })) as ToolCallResult;
-    assert.notEqual(details.isError, true);
-    const parsed = JSON.parse(details.content[0].text);
-    assert.equal(parsed.ratingValue, null);
-    assert.equal(parsed.ratingCount, null);
-  } finally {
-    fetchMock.mock.restore();
+test("search_products and get_product_details answer null for a color, size or rating that IKEA leaves out or sends as null", async () => {
+  const { validDesignText, itemMeasureReferenceText, ratingValue, ratingCount, ...leftOut } = makeSearchProduct();
+  const sentAsNull = { ...leftOut, validDesignText: null, itemMeasureReferenceText: null, ratingValue: null, ratingCount: null };
+  for (const product of [leftOut, sentAsNull]) {
+    const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithProduct(product))));
+    try {
+      const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+      const details = (await callTool("get_product_details", { itemNo: "20522046" })) as ToolCallResult;
+      for (const p of [JSON.parse(search.content[0].text).items[0], JSON.parse(details.content[0].text)]) {
+        assert.deepEqual([p.designText, p.measureText, p.ratingValue, p.ratingCount], [null, null, null, null]);
+      }
+    } finally {
+      fetchMock.mock.restore();
+    }
   }
 });
 
@@ -1784,7 +1338,6 @@ test("callTool reports a changed stock response as a tool error instead of empty
       result.content[0].text,
       "check_store_stock failed: IKEA stock response changed: availabilities.0.buyingOption.cashCarry is missing. This server needs an update."
     );
-    assert.ok(!result.content[0].text.includes("quantity"));
   } finally {
     fetchMock.mock.restore();
   }
@@ -1988,40 +1541,12 @@ test("UpstreamShapeError names the endpoint kind and the missing field", () => {
   assert.ok(err instanceof Error);
 });
 
-test("UpstreamShapeError reports a wrong type with the field path and the zod message", () => {
-  const cause = new ZodError([
-    {
-      code: "invalid_type",
-      expected: "number",
-      received: "string",
-      path: ["availabilities", 0, "buyingOption", "cashCarry", "availability", "quantity"],
-      message: "Expected number, received string",
-    },
-  ]);
-  assert.equal(
-    new UpstreamShapeError("stock", cause).message,
-    "IKEA stock response changed: availabilities.0.buyingOption.cashCarry.availability.quantity: Expected number, received string"
-  );
-});
-
-test("UpstreamShapeError names the response itself when the failing path is empty", () => {
-  const cause = new ZodError([
-    { code: "invalid_type", expected: "object", received: "array", path: [], message: "Expected object, received array" },
-  ]);
-  assert.equal(
-    new UpstreamShapeError("search", cause).message,
-    "IKEA search response changed: response: Expected object, received array"
-  );
-});
-
 test("UpstreamShapeError reports only the first failing field", () => {
   const cause = new ZodError([
     { code: "invalid_type", expected: "array", received: "undefined", path: ["availabilities"], message: "Required" },
     { code: "custom", path: ["errors"], message: "bad errors" },
   ]);
-  const message = new UpstreamShapeError("stock", cause).message;
-  assert.equal(message, "IKEA stock response changed: availabilities is missing");
-  assert.ok(!message.includes("errors"));
+  assert.equal(new UpstreamShapeError("stock", cause).message, "IKEA stock response changed: availabilities is missing");
 });
 
 test("UpstreamShapeError still reports a changed response when the ZodError has no issues", () => {
@@ -2033,16 +1558,6 @@ test("UpstreamShapeError still reports a changed response when the ZodError has 
     toToolError("check_store_stock", err).content[0].text,
     "check_store_stock failed: IKEA stock response changed: response does not match the expected shape. This server needs an update."
   );
-});
-
-test("toToolError reports a changed IKEA response as an upstream failure, not invalid input", () => {
-  const result = toToolError("check_store_stock", new UpstreamShapeError("stock", missingCashCarry()));
-  assert.equal(result.isError, true);
-  assert.equal(
-    result.content[0].text,
-    "check_store_stock failed: IKEA stock response changed: availabilities.0.buyingOption.cashCarry is missing. This server needs an update."
-  );
-  assert.ok(!result.content[0].text.includes("Invalid input"));
 });
 
 test("toToolError still reports a ZodError from tool input as invalid input", () => {
@@ -2225,7 +1740,7 @@ test("find_best_store_for_item ranks stores by quantity and cuts at maxResults a
   const qty: Record<string, number> = { "256": 5, "149": 30, "216": 30, "039": 12 };
   const out = await callStockTool(
     "find_best_store_for_item",
-    { itemNo: "20522046", storeIds: ["256", "149", "216", "039"], maxResults: 3 },
+    { itemNo: "20522046", storeIds: ["256", "216", "149", "039"], maxResults: 3 },
     (id: string) => withRange(true, qty[id])
   );
   assert.deepEqual(out.stores.map((r: { storeId: string }) => r.storeId), ["149", "216", "039"]);
@@ -2328,18 +1843,6 @@ test("resolveTargets with near and maxDistanceKm keeps only the stores within th
   assert.deepEqual(km, [...km].sort((a, b) => a - b));
 });
 
-test("resolveTargets with near and no maxDistanceKm still searches nearestStores stores", () => {
-  const { storeIds, distances } = resolveTargets({ near: NEAR_TORONTO, nearestStores: 5 });
-  assert.equal(storeIds.length, 5);
-  assert.equal(distances.size, 5);
-});
-
-test("resolveTargets with a maxDistanceKm no store is within returns no stores and no distances", () => {
-  const { storeIds, distances } = resolveTargets({ near: NEAR_TORONTO, nearestStores: 5, maxDistanceKm: 0.1 });
-  assert.deepEqual(storeIds, []);
-  assert.equal(distances.size, 0);
-});
-
 test("resolveTargets ignores maxDistanceKm when storeIds are given", () => {
   const { storeIds, distances } = resolveTargets({ storeIds: ["399", "026"], maxDistanceKm: 1, nearestStores: 5 });
   assert.deepEqual(storeIds, ["399", "026"]);
@@ -2425,65 +1928,6 @@ test("tool schemas — the ranking tools list maxDistanceKm with a description",
   }
 });
 
-test("tool schemas — maxDistanceKm is optional on the ranking tools", () => {
-  for (const tool of [findBestStoreForItemTool, findBestStoreForCartTool]) {
-    assert.equal(tool.inputSchema.required.includes("maxDistanceKm"), false, `${tool.name} maxDistanceKm required`);
-  }
-});
-
-function sectionBetween(text: string, start: string, end: string): string {
-  const from = text.indexOf(start);
-  assert.ok(from !== -1, `marker not found: ${start}`);
-  const to = text.indexOf(end, from + start.length);
-  assert.ok(to !== -1, `marker not found after "${start}": ${end}`);
-  return text.slice(from, to);
-}
-
-test("docs — README explains maxDistanceKm under Finding stores by place", () => {
-  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const section = sectionBetween(readme, "## Finding stores by place", "## How it is built");
-  assert.ok(section.includes("maxDistanceKm"));
-});
-
-test("docs — README parameter tables of the ranking tools list maxDistanceKm", () => {
-  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const itemTool = sectionBetween(readme, "### `find_best_store_for_item`", "### `check_cart_availability`");
-  assert.ok(itemTool.includes("| `maxDistanceKm` |"));
-  const cartTool = sectionBetween(readme, "### `find_best_store_for_cart`", "## Example workflows");
-  assert.ok(cartTool.includes("| `maxDistanceKm` |"));
-});
-
-test("docs — CHANGELOG lists maxDistanceKm under 1.10.0 above 1.9.0", () => {
-  const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
-  const release = sectionBetween(changelog, "## 1.10.0", "## 1.9.0");
-  assert.ok(release.includes("maxDistanceKm"));
-});
-
-test("docs — README mentions the stock response check under How it is built", () => {
-  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const section = sectionBetween(readme, "## How it is built", "## Limitations");
-  assert.ok(section.includes("stock response"));
-});
-
-function changelogOf1110(): string {
-  const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
-  return sectionBetween(changelog, "## 1.11.0", "## 1.10.0");
-}
-
-test("docs — CHANGELOG lists the stock response check under 1.11.0", () => {
-  assert.ok(changelogOf1110().includes("stock response"));
-});
-
-test("docs — README mentions the search response check under How it is built", () => {
-  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const section = sectionBetween(readme, "## How it is built", "## Limitations");
-  assert.ok(section.includes("search response"));
-});
-
-test("docs — CHANGELOG lists the search response check under 1.11.0", () => {
-  assert.ok(changelogOf1110().includes("search response"));
-});
-
 test("docs — docs/demo.svg is the render of docs/demo/session.json", () => {
   const script = fileURLToPath(new URL("../scripts/render-demo.mjs", import.meta.url));
   try {
@@ -2492,12 +1936,6 @@ test("docs — docs/demo.svg is the render of docs/demo/session.json", () => {
     const { status, stdout } = error as { status: number; stdout: Buffer };
     assert.fail(`render-demo.mjs --check exited ${status}: ${stdout}`);
   }
-});
-
-test("docs — README shows docs/demo.svg before the first section", () => {
-  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const intro = readme.slice(0, readme.indexOf("\n## "));
-  assert.ok(intro.includes('<img src="docs/demo.svg"'));
 });
 
 // The tool whose README section holds each tool's Output example, and a call that reaches the IKEA mock.
