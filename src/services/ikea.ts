@@ -31,7 +31,7 @@ interface SearchProduct {
   name: string;
   typeName: string;
   itemMeasureReferenceText?: string | null;
-  mainImageUrl: string;
+  mainImageUrl?: string | null;
   pipUrl: string;
   onlineSellable: boolean;
   lastChance: boolean;
@@ -244,7 +244,8 @@ const SearchProductSchema = z.object({
   name: z.string(),
   typeName: z.string(),
   pipUrl: z.string(),
-  mainImageUrl: z.string(),
+  // A new product can be listed before IKEA has a photo of it; the key is then left out (issue #32).
+  mainImageUrl: z.string().nullish(),
   // A product with no reviews has null ratings, or no rating keys at all (live, 2026-12-03).
   ratingValue: z.number().nullish(),
   ratingCount: z.number().nullish(),
@@ -377,7 +378,7 @@ export function projectProduct(p: SearchProduct) {
     variants: (p.gprDescription?.variants ?? []).map(projectVariant),
     ratingValue: p.ratingValue ?? null,
     ratingCount: p.ratingCount ?? null,
-    imageUrl: p.mainImageUrl,
+    imageUrl: p.mainImageUrl ?? null,
   };
 }
 

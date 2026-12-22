@@ -375,7 +375,8 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 ```
 
 `variants` has one entry for each other color, in IKEA's order, and is `[]` when IKEA sends none. The example shows
-two of the four. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product.
+two of the four. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is
+`null` when IKEA has no photo of it yet.
 
 ---
 

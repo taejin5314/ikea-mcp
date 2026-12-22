@@ -3,6 +3,15 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## Unreleased
+
+### Fixed
+
+- **One product without a photo no longer fails a whole search.** IKEA can list a new product before it has a photo of
+  it, and `search_products` then answered an error for the page. The product is now in the answer with `imageUrl`
+  `null`, and so are the results around it. `get_product_details` answers such a product too. Reported in
+  [#32](https://github.com/taejin5314/ikea-mcp/issues/32).
+
 ## 2.1.0
 
 ### Added

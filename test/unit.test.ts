@@ -1648,6 +1648,27 @@ test("search_products and get_product_details answer a product without a rating,
   }
 });
 
+test("a product without a photo has a null imageUrl and does not fail the rest of the page", async () => {
+  const { mainImageUrl, ...noPhoto } = makeSearchProduct();
+  const body = makeSearchResponse([
+    { type: "PRODUCT", product: makeSearchProduct() },
+    { type: "PRODUCT", product: { ...noPhoto, itemNo: "00639146", itemNoGlobal: "00639146" } },
+  ]);
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
+  try {
+    const search = (await callTool("search_products", { query: "billy" })) as ToolCallResult;
+    assert.notEqual(search.isError, true, search.content[0].text);
+    assert.deepEqual(
+      JSON.parse(search.content[0].text).items.map((i: { itemNo: string; imageUrl: string | null }) => [i.itemNo, i.imageUrl]),
+      [["20522046", mainImageUrl], ["00639146", null]]
+    );
+    const details = (await callTool("get_product_details", { itemNo: "00639146" })) as ToolCallResult;
+    assert.equal(JSON.parse(details.content[0].text).imageUrl, null);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
 test("get_product_details still answers a search response in today's shape", async () => {
   const body = makeSearchResponse();
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
