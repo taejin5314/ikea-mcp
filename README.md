@@ -307,11 +307,11 @@ instead of missing without a word.
   `isError`, naming the field to fix, instead of protocol errors a client may hide. Every request to IKEA times out
   after 10 seconds.
 - **A changed IKEA response is noticed.** IKEA's search and stock responses are checked against zod schemas where they
-  enter the server. When IKEA renames or moves a field that it always sends, such as a product's name or price, the call
-  fails with an error that names the field. When only some products on a page do not fit, `search_products` answers the
-  others and counts these in `unreadable`. IKEA leaves other parts out, such as the photo, the rating, or the quantity of
-  an item that the store does not sell. These are `null` or `[]` in the answer, and a renamed one gives no error, so the
-  daily smoke test fails when one of them is empty everywhere. It does not watch `restocks`, which IKEA rarely sends.
+  enter the server. When IKEA renames or moves a field that the server requires, such as a product's name or price, the
+  call fails with an error that names the field. When only some products on a page do not fit, `search_products` answers
+  the others and counts these in `unreadable`. Some fields may be missing, such as the photo or the rating: the answer
+  then has `null` or `[]` there, and no error. The daily smoke test fails when the photo, the rating, the color, the
+  size, the quantity or the shelf is missing from every product or store it asks about.
 - **Declared read-only.** Every tool carries MCP annotations (`readOnlyHint`, a title), so clients know they
   change nothing.
 - **Watched daily.** A scheduled job runs the smoke test against the live API and opens an issue when IKEA changes

@@ -321,7 +321,7 @@ try {
     ["product", products, ["designText", "measureText", "variants", "numberOfVariants", "ratingValue", "ratingCount", "imageUrl"]],
     ["variant", products.flatMap((p) => p.variants), ["designText", "measureText"]],
     ["stock row", stockRows, ["quantity", "messageType", "salesLocations"]],
-    ["sales location", stockRows.flatMap((r) => r.salesLocations ?? []), ["area", "aisle", "bin"]],
+    ["shelf", stockRows.flatMap((r) => r.salesLocations ?? []).filter((l) => l.type === "AISLE_AND_BIN"), ["area", "aisle", "bin"]],
   ]) {
     const filled = fields.map((f) => [f, rows.filter((r) => r[f] != null && r[f].length !== 0).length]);
     const ok = filled.every(([, n]) => n > 0);
