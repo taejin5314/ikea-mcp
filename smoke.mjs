@@ -10,7 +10,7 @@ const server = spawn("node", [join(__dirname, "dist/index.js")], {
 let failed = false;
 const log = console.log.bind(console);
 console.log = (...args) => {
-  if (/\b(FAIL|MISMATCH|LOCALE_MISMATCH)\b/.test(args.join(" "))) failed = true;
+  if (/FAIL|MISMATCH/.test(args.join(" "))) failed = true;
   log(...args);
 };
 
@@ -124,7 +124,7 @@ try {
   } else {
     const d = JSON.parse(cs999.result.content[0].text);
     const code = d.errors?.[0]?.code;
-    console.log(`check_store_stock[999] ${code === 405 ? "OK (405 as expected)" : "UNEXPECTED — code: " + code}`);
+    console.log(`check_store_stock[999] ${code === 405 ? "OK (405 as expected)" : "MISMATCH — code: " + code}`);
   }
 
   // compare_store_stock — mixed: standard + leading-zero + 4-digit
@@ -255,6 +255,8 @@ try {
     { code: "FI", locale: "fi/fi", query: "billy", itemNo: "00263850", storeId: "202", currency: "EUR", stores: 6, foreign: { inRange: false, errors: "" } },
     { code: "JP", locale: "jp/ja", query: "billy", itemNo: "00522047", storeId: "447", currency: "JPY", stores: 12, foreign: { inRange: null, errors: "404" } },
   ];
+  const products = [];
+  const stockRows = [];
   let rpcId = 100;
   async function call(name, args, timeout = 10000) {
     send({ jsonrpc: "2.0", id: rpcId++, method: "tools/call", params: { name, arguments: args } });
@@ -268,6 +270,7 @@ try {
       console.log(`search_products[${c.code}] FAIL:`, JSON.stringify(sp.error));
     } else {
       const { unreadable, items } = JSON.parse(sp.result.content[0].text);
+      products.push(...items);
       const item = items?.[0];
       const ok = item?.salesPrice?.currencyCode === c.currency && String(item?.pipUrl).includes(`/${c.locale}/`);
       console.log(`search_products[${c.code}] ${ok ? "OK" : "LOCALE_MISMATCH"} — name: ${item?.name} ${item?.typeName} price: ${item?.salesPrice?.amount} ${item?.salesPrice?.currencyCode}`);
@@ -298,6 +301,7 @@ try {
       console.log(`compare_store_stock[countryCode=${c.code}] FAIL:`, JSON.stringify(cmp.error));
     } else {
       const d = JSON.parse(cmp.result.content[0].text);
+      stockRows.push(...d);
       const ok = d.length === c.stores && d.every(ofCountry);
       console.log(`compare_store_stock[countryCode=${c.code}] ${ok ? "OK" : "MISMATCH"} — ${d.length} store(s): ${d.map((r) => `${r.storeId}(${r.quantity})`).join(", ")}`);
     }
@@ -309,6 +313,17 @@ try {
       const d = JSON.parse(ls.result.content[0].text);
       console.log(`list_stores[${c.code}] ${d.stores?.length === c.stores ? "OK" : "MISMATCH"} — ${d.stores?.length} store(s)`);
     }
+  }
+
+  // IKEA may leave these fields out, so the server answers null or [] and no error. A field that is empty in every row
+  // is one that IKEA renamed or moved. restocks is not watched: only 1 of 275 rows had one (live, 2026-12-22).
+  for (const [tool, rows, fields] of [
+    ["search_products", products, ["designText", "measureText", "variants", "numberOfVariants", "ratingValue", "ratingCount", "imageUrl"]],
+    ["compare_store_stock", stockRows, ["salesLocations"]],
+  ]) {
+    const filled = fields.map((f) => [f, rows.filter((r) => r[f] != null && r[f].length !== 0).length]);
+    const ok = filled.every(([, n]) => n > 0);
+    console.log(`${tool}[optional fields] ${ok ? "OK" : "MISMATCH"} — filled in ${rows.length} rows: ${filled.map(([f, n]) => `${f} ${n}`).join(", ")}`);
   }
 
   // ── Distance search ─────────────────────────────────────────────────────────

@@ -309,9 +309,10 @@ instead of missing without a word.
 - **A changed IKEA response is an error, not an empty answer.** The stock response is checked against a zod schema
   where it enters the server. When IKEA renames or moves a field the server reads, the call fails with an error that
   names the field, instead of answering `quantity: null`. The search response is checked the same way, so a renamed
-  product field fails `search_products` and `get_product_details` with an error that names it, instead of answering
-  an `undefined` price or name. When only some products on a page do not fit, `search_products` answers the others and
-  counts these in `unreadable`.
+  name or price field fails `search_products` and `get_product_details` with an error that names it, instead of
+  answering an `undefined` price or name. When only some products on a page do not fit, `search_products` answers the
+  others and counts these in `unreadable`. A field that IKEA may leave out, such as the photo or the rating, is `null`
+  instead, and the daily smoke test fails when it is `null` in every product.
 - **Declared read-only.** Every tool carries MCP annotations (`readOnlyHint`, a title), so clients know they
   change nothing.
 - **Watched daily.** A scheduled job runs the smoke test against the live API and opens an issue when IKEA changes
@@ -385,9 +386,10 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 example shows two of the four. IKEA lists at most six. `numberOfVariants` is IKEA's count of all of them, or `null` when
 IKEA sends no count. When it is higher than the length of `variants`, the list and its prices are not complete. On 22
 December 2026 a VIMLE sofa in Germany had 17 and listed six. To look for one that is not listed, add its color to the
-query: that day this found 32 of 54. `ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is
-`null` when IKEA has no photo of it yet. `unreadable` is the number of products on the page that the server left out
-because IKEA sent them without a field it needs, such as the price.
+query. That does not always find it: on the same day it found 33 of 51 unlisted colors, in searches in five countries.
+`ratingValue` and `ratingCount` are `null` when IKEA sends no rating for the product, and `imageUrl` is `null` when
+IKEA has no photo of it yet. `unreadable` is the number of products on the page that the server left out because IKEA
+sent them without a field it needs, such as the price.
 
 ---
 
@@ -1109,5 +1111,5 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `itemNo` validation error | Input must resolve to 6–9 digits; see Item numbers above |
-| The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query |
+| The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query, which may find it |
 | `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |
