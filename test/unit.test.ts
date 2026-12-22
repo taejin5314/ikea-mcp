@@ -1696,6 +1696,14 @@ test("tool schemas — the ranking tools say a place is required, without anyOf 
   }
 });
 
+test("every tool advertises as required exactly the parameters that a call cannot leave out", async () => {
+  for (const { name, inputSchema } of listTools()) {
+    const advertised = (inputSchema as { required?: readonly string[] }).required ?? [];
+    const answer = (await callTool(name, {})).content[0].text;
+    assert.deepEqual([...advertised].sort(), [...answer.matchAll(/(\w+): Required/g)].map((m) => m[1]).sort(), name);
+  }
+});
+
 // One answer per store: the ranked rows, the store below the maxResults cut, and one store for each reason to leave a store out.
 const NOT_AVAILABLE_ZERO = withRange(true, 0); // what store 602 (Busan) answered for 00522047 on 2026-12-03
 NOT_AVAILABLE_ZERO.availabilities![0].availableForCashCarry = false;
