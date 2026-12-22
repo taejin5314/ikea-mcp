@@ -248,7 +248,7 @@ try {
     { code: "FR", locale: "fr/fr", query: "billy", itemNo: "20522046", storeId: "131", currency: "EUR", stores: 38, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
     { code: "IT", locale: "it/it", query: "billy", itemNo: "20522046", storeId: "234", currency: "EUR", stores: 25, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
     { code: "SE", locale: "se/sv", query: "billy", itemNo: "00263850", storeId: "012", currency: "SEK", stores: 22, foreign: { inRange: false, errors: "" } },
-    { code: "ES", locale: "es/es", query: "billy", itemNo: "20522046", storeId: "498", currency: "EUR", stores: 22, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "ES", locale: "es/es", query: "billy", itemNo: "20522046", storeId: "498", currency: "EUR", stores: 23, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
     { code: "NL", locale: "nl/nl", query: "billy", itemNo: "00263850", storeId: "088", currency: "EUR", stores: 13, foreign: { inRange: false, errors: "" } },
     { code: "PL", locale: "pl/pl", query: "billy", itemNo: "00263850", storeId: "307", currency: "PLN", stores: 13, foreign: { inRange: false, errors: "" } },
     { code: "DK", locale: "dk/da", query: "billy", itemNo: "00263850", storeId: "094", currency: "DKK", stores: 6, foreign: { inRange: false, errors: "" } },

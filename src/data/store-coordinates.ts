@@ -229,7 +229,7 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "719": { lat: 48.8304, lon: 2.3549 }, // IKEA Paris Italie Deux
   "1300": { lat: 45.8963, lon: 1.2798 }, // IKEA Limoges - Family Village
   "1301": { lat: 47.9441, lon: 0.2394 }, // IKEA Le Mans - Les Hunaudières
-  "1328": { lat: 47.4825, lon: -0.6291 }, // IKEA Angers - Atoll
+  "1328": { lat: 47.4836, lon: -0.6286 }, // IKEA Angers - Atoll
   "029": { lat: 42.3941, lon: 14.1680 }, // IKEA Pescara
   "098": { lat: 37.4466, lon: 15.0363 }, // IKEA Catania
   "111": { lat: 44.0793, lon: 12.4752 }, // IKEA Rimini
@@ -299,6 +299,7 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "1027": { lat: 42.7875, lon: -1.6347 }, // IKEA Pamplona - La Galaria
   "1173": { lat: 42.8609, lon: -2.6651 }, // IKEA Vitoria - Gasteiz
   "1245": { lat: 41.9550, lon: 2.8089 }, // IKEA Girona - Carrer Astúries
+  "1346": { lat: 41.2374, lon: 1.7508 }, // IKEA Sant Pere de Ribes - Parc d Oci - RELOCATION
   "087": { lat: 51.4976, lon: 5.4708 }, // IKEA Eindhoven
   "088": { lat: 52.3031, lon: 4.9494 }, // IKEA Amsterdam
   "089": { lat: 50.8992, lon: 5.9454 }, // IKEA Heerlen
@@ -342,7 +343,7 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "392": { lat: 38.2255, lon: 140.8861 }, // IKEA Sendai
   "447": { lat: 35.6821, lon: 139.9922 }, // IKEA Tokyo - Bay
   "448": { lat: 35.5229, lon: 139.5905 }, // IKEA Tokyo - Kohoku
-  "486": { lat: 34.6648, lon: 135.2184 }, // IKEA Kobe - Port Island
+  "486": { lat: 34.6648, lon: 135.2184 }, // IKEA Kobe - Hyogo
   "496": { lat: 34.6369, lon: 135.4498 }, // IKEA Osaka - Tsuruhama
   "509": { lat: 35.1760, lon: 137.0758 }, // IKEA Nagoya - Nagakute
   "697": { lat: 36.3320, lon: 139.0904 }, // IKEA Gunma - Maebashi

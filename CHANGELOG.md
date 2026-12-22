@@ -11,6 +11,7 @@ and meaning do not change within a major version.
   said that there were more. Each item of `search_products`, and the answer of `get_product_details`, now has
   `numberOfVariants`, IKEA's count of all of them. When it is higher than the length of `variants`, the list and its
   prices are not complete. Reported in [#33](https://github.com/taejin5314/ikea-mcp/issues/33).
+- **The store in Sant Pere de Ribes, Spain** (`1346`), which opened on 15 December 2026. The catalog has 342 stores.
 - **How many products a search left out.** `search_products` answers `unreadable`, the number of products on the page
   that lack a field the server needs, such as the price. It is `0` for a usual page.
 
