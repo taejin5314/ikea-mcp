@@ -3,6 +3,20 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## Unreleased
+
+### Added
+
+- **Czechia.** `countryCode` takes `CZ` in every tool, and `near` finds its four stores: `178` (Zlicin, Praha), `278`
+  (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
+- **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
+  Pass `"langCode": "en"` for English product names.
+
+### Changed
+
+- **A search in Czechia answers in Czech.** 2.2.0 took `CZ` in `search_products` and `get_product_details` and used
+  `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
+
 ## 2.2.0
 
 ### Added
