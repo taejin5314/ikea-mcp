@@ -16,7 +16,7 @@ import { checkCartAvailabilityTool } from "../src/tools/check_cart_availability.
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { callTool, createServer, listTools } from "../src/server.js";
 import { toToolError, UpstreamShapeError } from "../src/utils/errors.js";
-import { fetchJson, REQUEST_TIMEOUT_MS } from "../src/utils/http.js";
+import { CALL_TIMEOUT_MS, fetchJson, REQUEST_TIMEOUT_MS } from "../src/utils/http.js";
 import { ZodError } from "zod";
 import { distanceKm, nearestStores } from "../src/data/geo.js";
 import { catalogRecord, recordLine } from "../scripts/feeds.mjs";
@@ -270,7 +270,10 @@ function withRestocks(itemNo: string, quantity: number, restocks: object[]) {
 /** `body` is IKEA's answer, or a function from the store id in the request URL to that store's answer. */
 async function callStockTool(name: string, args: object, body: unknown) {
   const answer = (url: unknown) => (typeof body === "function" ? body(String(url).match(/\/sto\/(\d+)/)?.[1]) : body);
-  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => new Response(JSON.stringify(answer(url))));
+  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => {
+    const answered = answer(url);
+    return answered instanceof Response ? answered : new Response(JSON.stringify(answered));
+  });
   try {
     const result = (await callTool(name, args)) as { isError?: boolean; content: { text: string }[] };
     assert.notEqual(result.isError, true, result.content[0].text);
@@ -1636,6 +1639,39 @@ test("fetchJson gives every request a timeout signal", async () => {
   }
 });
 
+test("fetchJson cuts a request off when the time of the call runs out", async () => {
+  const fetchMock = mock.method(
+    globalThis,
+    "fetch",
+    (_url: unknown, init: RequestInit) => new Promise((_resolve, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)))
+  );
+  try {
+    const start = performance.now();
+    await assert.rejects(() => fetchJson("https://example.invalid/x", {}, Date.now() + 50), { name: "TimeoutError" });
+    assert.ok(performance.now() - start < 1_000);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("fetchJson waits as long as Retry-After asks, but not past the time of the call", { timeout: 5_000 }, async () => {
+  const cases = [
+    { retryAfter: "0.05", requests: 2 }, // well under the usual half second
+    { retryAfter: "120", requests: 1 },
+  ];
+  for (const { retryAfter, requests } of cases) {
+    const fetchMock = mock.method(globalThis, "fetch", async () => new Response("slow down", { status: 429, statusText: "Too Many Requests", headers: { "Retry-After": retryAfter } }));
+    try {
+      const start = performance.now();
+      await assert.rejects(() => fetchJson("https://example.invalid/x"), /^Error: HTTP 429 Too Many Requests/);
+      assert.ok(performance.now() - start < 400, `Retry-After: ${retryAfter}`);
+      assert.equal(fetchMock.mock.callCount(), requests);
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
+
 // ── Distance search ───────────────────────────────────────────────────────────
 
 const TORONTO = { lat: 43.6532, lon: -79.3832 };
@@ -1811,6 +1847,98 @@ test("find_best_store_for_cart leaves out an unknown store and says so", async (
   assert.deepEqual(out.stores.map((r: { storeId: string; allSufficient: boolean }) => [r.storeId, r.allSufficient]), [["256", true], ["026", false]]);
   assert.equal(out.searched, 3);
   assert.deepEqual(out.leftOut, [{ storeId: "999", storeLabel: "999", reason: "unknown_store" }]);
+});
+
+// ── A store that IKEA does not answer for ─────────────────────────────────────
+
+const timesOut = () => {
+  throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+};
+/** Store 256 answers. Each of the others fails in its own way, on the retry too. */
+const ONLY_256_ANSWERS: Record<string, () => unknown> = {
+  "149": () => new Response("down", { status: 503, statusText: "Service Unavailable" }),
+  "256": () => makeStockResponse(),
+  "216": timesOut,
+  "039": () => {
+    throw new TypeError("fetch failed");
+  },
+};
+
+test("compare_store_stock answers the other stores when IKEA does not answer for some", async () => {
+  const storeIds = ["149", "256", "216", "039"];
+  const rows = await callStockTool("compare_store_stock", { itemNo: "20522046", storeIds }, (id: string) => ONLY_256_ANSWERS[id]());
+  assert.deepEqual(rows.map((r: { storeId: string; quantity: number | null }) => [r.storeId, r.quantity]), [["149", null], ["256", 42], ["216", null], ["039", null]]);
+  const meaning = "IKEA did not answer for this store; try again";
+  assert.deepEqual(rows.map((r: { errors: object[] }) => r.errors), [
+    [{ code: 0, message: "HTTP 503", meaning }],
+    [],
+    [{ code: 0, message: "no response", meaning }],
+    [{ code: 0, message: "no response", meaning }],
+  ]);
+  for (const row of rows) assert.deepEqual(Object.keys(row), Object.keys(rows[1]), row.storeId);
+});
+
+for (const [name, args] of [
+  ["find_best_store_for_item", { itemNo: "20522046" }],
+  ["find_best_store_for_cart", { items: [{ itemNo: "20522046" }, { itemNo: "40477340" }] }],
+] as [string, object][]) {
+  test(`${name} ranks the other stores when IKEA does not answer for some`, async () => {
+    const storeIds = ["149", "256", "216", "039"];
+    const out = await callStockTool(name, { ...args, storeIds }, (id: string) => ONLY_256_ANSWERS[id]());
+    assert.deepEqual(out.stores.map((r: { storeId: string }) => r.storeId), ["256"]);
+    assert.equal(out.searched, 4);
+    assert.deepEqual(out.leftOut, ["149", "216", "039"].map((storeId) => ({ storeId, storeLabel: storeLabel(storeId), reason: "store_error" })));
+  });
+}
+
+test("a call fails when IKEA answers for none of the stores, and when it refuses the request itself", async () => {
+  const cases: [() => Response, RegExp][] = [
+    [timesOut, /^compare_store_stock failed: the IKEA API did not answer in time/],
+    // 403 is not about one store: IKEA would refuse the next store too.
+    [() => new Response("no", { status: 403, statusText: "Forbidden" }), /^compare_store_stock failed: HTTP 403 Forbidden/],
+  ];
+  for (const [answer, message] of cases) {
+    const fetchMock = mock.method(globalThis, "fetch", async () => answer());
+    try {
+      const result = (await callTool("compare_store_stock", { itemNo: "20522046", storeIds: ["256", "149"] })) as { isError?: boolean; content: { text: string }[] };
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, message);
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
+
+test("a country-wide search fails without asking every store when IKEA does not answer at all", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => timesOut());
+  try {
+    const result = (await callTool("compare_store_stock", { itemNo: "20522046", countryCode: "US" })) as { isError?: boolean };
+    assert.equal(result.isError, true);
+    await new Promise((r) => setTimeout(r, 20)); // requests started after the answer would show up here
+    // Ten at a time: nine more can start before the tenth failure is in.
+    assert.ok(fetchMock.mock.callCount() < 20, `${fetchMock.mock.callCount()} requests for ${storeIdsByCountry("US").length} stores`);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("a country-wide search stops asking IKEA after 30 seconds and answers what it has", async () => {
+  let now = 1_000_000;
+  const clock = mock.method(Date, "now", () => now);
+  const asked: string[] = [];
+  try {
+    const storeIds = storeIdsByCountry("CA");
+    // Ten requests run at a time. The time runs out while the tenth is on its way.
+    const out = await callStockTool("find_best_store_for_item", { itemNo: "20522046", countryCode: "CA", maxResults: 50 }, (id: string) => {
+      if (asked.push(id) === 10) now += CALL_TIMEOUT_MS;
+      return makeStockResponse();
+    });
+    assert.deepEqual(asked, storeIds.slice(0, 10));
+    assert.equal(out.stores.length, 10);
+    assert.deepEqual(out.leftOut.map((s: { storeId: string; reason: string }) => [s.storeId, s.reason]), storeIds.slice(10).map((id) => [id, "store_error"]));
+  } finally {
+    clock.mock.restore();
+  }
 });
 
 test("with near, a left-out store carries its distance", async () => {
