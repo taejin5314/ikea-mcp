@@ -1643,7 +1643,14 @@ test("fetchJson cuts a request off when the time of the call runs out", async ()
   const fetchMock = mock.method(
     globalThis,
     "fetch",
-    (_url: unknown, init: RequestInit) => new Promise((_resolve, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)))
+    (_url: unknown, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        const connection = setInterval(() => {}, 1_000); // an open connection keeps the process running; the timer of the signal does not
+        init.signal!.addEventListener("abort", () => {
+          clearInterval(connection);
+          reject(init.signal!.reason);
+        });
+      })
   );
   try {
     const start = performance.now();
