@@ -490,11 +490,7 @@ Check stock at a single IKEA store.
 | param | type | default | required |
 |---|---|---|---|
 | `itemNo` | string | — | yes |
-| `storeId` | string | — | yes |
-| `countryCode` | string (2 letters): a code under [Supported countries](#supported-countries) | `"US"` | no |
-
-`countryCode` is accepted and has no effect on the stock lookup. The store ID decides the market. On 3 December 2026,
-item `20522046` at store `256` returned the same row with `countryCode` `"US"`, `"CA"` and left out.
+| `storeId` | string (2 to 5 digits) | — | yes |
 
 **Output** for `{ "itemNo": "20522046", "storeId": "256" }`
 ```json
@@ -574,7 +570,7 @@ store by its ID and the store ID decides the market.
 **Output** is an array with one row per store. Each row has the keys of the [`check_store_stock`](#check_store_stock)
 output.
 
-**Detecting partial failures:** rows with `errors` containing any code other than `404` indicate a store-level or API failure (e.g. `405` = invalid store ID). Rows with only `404` errors mean the item is simply not stocked at that store — this is expected, not a failure.
+**Detecting partial failures:** rows with `errors` containing any code other than `404` indicate a store-level or API failure (e.g. `405` = a store ID that IKEA does not know). Rows with only `404` errors mean the item is simply not stocked at that store — this is expected, not a failure.
 
 Code `0` is this server's own. It means that IKEA gave no usable answer for the store, so its stock is not known. `message` says what came back, such as `HTTP 503`, `no response` or `unreadable answer`. The call fails only when that goes for every store, or for all of the first ten.
 
@@ -587,7 +583,7 @@ Check cash-and-carry stock for multiple items at a single store in one call.
 **Input**
 | param | type | default | required |
 |---|---|---|---|
-| `storeId` | string | — | yes |
+| `storeId` | string (2 to 5 digits) | — | yes |
 | `itemNos` | string[] (min 1, max 20) | — | yes |
 
 **Output** for `{ "storeId": "256", "itemNos": ["20522046", "40595942"] }`, one entry per item in the order of
@@ -628,7 +624,7 @@ Check cash-and-carry stock for multiple items at a single store in one call.
 ]
 ```
 
-Items not stocked at that store appear with `availableForCashCarry: false`, `quantity: null`, and a 404 error entry. An invalid `storeId` (405) returns that error on every entry. `restocks` and `salesLocations` mean the same as in [`check_store_stock`](#check_store_stock), for each item.
+Items not stocked at that store appear with `availableForCashCarry: false`, `quantity: null`, and a 404 error entry. A `storeId` that IKEA does not know gives a 405 error on every entry. `restocks` and `salesLocations` mean the same as in [`check_store_stock`](#check_store_stock), for each item.
 
 ---
 
@@ -640,7 +636,7 @@ Find the stores that have an item in stock. The tool asks each store in parallel
 | param | type | default | required |
 |---|---|---|---|
 | `itemNo` | string | — | yes |
-| `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
+| `storeIds` | string[] (1 to 100) | — | one of `storeIds`, `near`, `countryCode` |
 | `maxResults` | integer (1 to 50) | `3` | no |
 | `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`, `near`, `countryCode` |
 | `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
@@ -712,7 +708,7 @@ Check whether all items in a shopping list are available in sufficient quantity 
 **Input**
 | param | type | default | required |
 |---|---|---|---|
-| `storeId` | string | — | yes |
+| `storeId` | string (2 to 5 digits) | — | yes |
 | `items` | array of `{ itemNo, quantity }` (1 to 20 items) | — | yes |
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
@@ -737,7 +733,7 @@ Check whether all items in a shopping list are available in sufficient quantity 
 }
 ```
 
-`allSufficient` is `true` only when every item has `sufficient: true`. Items not stocked appear with `inStock: null` and a 404 error. An invalid `storeId` (405) propagates to all items.
+`allSufficient` is `true` only when every item has `sufficient: true`. Items not stocked appear with `inStock: null` and a 404 error. A `storeId` that IKEA does not know gives a 405 error on every item.
 
 ---
 
@@ -751,7 +747,7 @@ Find the best store to buy several items in one trip. Ranks stores by how many c
 | `items` | array of `{ itemNo, quantity }` (1 to 20 items) | — | yes |
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
-| `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
+| `storeIds` | string[] (1 to 100) | — | one of `storeIds`, `near`, `countryCode` |
 | `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`, `near`, `countryCode` |
 | `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
 | `nearestStores` | integer (1 to 20) | `5` | no |
@@ -1052,7 +1048,7 @@ Norwegian IDs use the same 3-digit formats, e.g. `"095"` (Furuset, Oslo, NO) and
 
 Outside the US and Canada, a label follows IKEA's own store name: "IKEA Seoul - Goyang" is `"522"` (Goyang, Seoul, KR), the small store "IKEA Daejeon - Hyundai Premium" is `"1358"` (Hyundai Premium, Daejeon, KR), and "IKEA Belfast", a name with no " - ", is `"113"` (Belfast, GB). Japan's labels come from IKEA's English store list, so "IKEA Tokyo - Bay" is `"447"` (Bay, Tokyo, JP).
 
-An invalid or unsupported `storeId` returns a 405 error in the `errors` array.
+A `storeId` that is not 2 to 5 digits is refused before IKEA is asked. For one that IKEA does not know, the stock tools give a 405 error in the `errors` array, and the ranking tools the reason `unknown_store`.
 
 ## Item numbers
 
@@ -1117,7 +1113,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 
 | Symptom | Likely cause |
 |---|---|
-| `405` in `errors` | Invalid `storeId` — use `list_stores` to find valid IDs |
+| `405` in `errors` | IKEA does not know the `storeId`. Use `list_stores` to find valid IDs |
 | `404` in `errors` | Item not stocked at that store |
 | `0` in `errors`, or `store_error` in `leftOut` | IKEA gave no usable answer for that store. Call again, or ask for that store alone |
 | `inRange: false`, empty `errors` | Item not sold at that store or in that market — search with the matching `countryCode` |
@@ -1127,5 +1123,6 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `itemNo` validation error | Input must resolve to 6–9 digits; see Item numbers above |
+| `must be a store ID in digits` error | The call passed a city or a store name as `storeId`. Pass the ID, such as `026`, that `list_stores` or `find_nearby_stores` gives |
 | The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query, which may find it |
 | `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |

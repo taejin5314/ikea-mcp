@@ -411,16 +411,3 @@ export async function getStockAtStores(
     STORES_AT_ONCE
   );
 }
-
-export async function getStoreStock(
-  itemNo: string,
-  storeId: string,
-  // countryCode unused: endpoint path is /sto/{storeId}, country is implicit in storeId
-  _countryCode: string
-): Promise<StockResponse> {
-  // classUnitType must be "sto" (not country code); "ru" exists but storeId maps to "sto"
-  const url =
-    `${STOCK_BASE}/sto/${storeId}` +
-    `?itemNos=${encodeURIComponent(itemNo)}&expand=StoresList,Restocks,SalesLocations`;
-  return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }));
-}

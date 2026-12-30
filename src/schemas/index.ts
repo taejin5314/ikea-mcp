@@ -1,5 +1,6 @@
+import type { Tool } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { COUNTRY_CODES, defaultLangCode } from "../data/countries.js";
+import { COUNTRY_CODES, DEFAULT_LANG_TEXT, defaultLangCode } from "../data/countries.js";
 
 // ── normalizeItemNo ───────────────────────────────────────────────────────────
 
@@ -32,6 +33,12 @@ const ItemNo = z
       )
   );
 
+// The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
+const StoreId = z
+  .string()
+  .trim()
+  .regex(/^\d{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them");
+
 // ── countryCode helpers ───────────────────────────────────────────────────────
 
 const toUpper = (v: unknown): unknown =>
@@ -39,7 +46,12 @@ const toUpper = (v: unknown): unknown =>
 
 // Free-form 2-letter ISO country code normalised to uppercase.
 // Used by search and product-detail tools that accept any country code.
-const CountryCode2 = z.preprocess(toUpper, z.string().length(2));
+// A default() on a preprocessed field is missing from its JSON schema; a prefault() is there.
+const marketCode = (purpose: string) =>
+  z
+    .preprocess(toUpper, z.string().regex(/^[A-Z]{2}$/, "must be two letters, such as US"))
+    .prefault("US")
+    .describe(`Two-letter country code of the IKEA market to ${purpose}, e.g. ${COUNTRY_CODES.join(", ")}.`);
 
 // Uppercase-normalised enum restricted to the countries in the store catalog.
 // Accepts any case ("kr") and normalises to uppercase ("KR").
@@ -47,14 +59,23 @@ const CountryCodeEnum = z.preprocess(toUpper, z.enum(COUNTRY_CODES));
 
 // Two-letter language code for the search API. Optional on input; filled from the
 // country's default (see defaultLangCode) when omitted.
-const LangCode = z.string().length(2);
+const LangCode = z
+  .string()
+  .regex(/^[A-Za-z]{2}$/, "must be two letters, such as en")
+  .describe("Two-letter language code. Defaults to the country's language: " + DEFAULT_LANG_TEXT + ".");
 
 // ── Input schemas ─────────────────────────────────────────────────────────────
+
+/** The JSON schema that a tool lists for its arguments, made from the zod schema that checks them. */
+export function advertisedSchema(schema: z.ZodType): Tool["inputSchema"] {
+  const { $schema, ...jsonSchema } = z.toJSONSchema(schema, { io: "input" });
+  return jsonSchema as Tool["inputSchema"];
+}
 
 export const SearchProductsInput = z
   .object({
     query: z.string().min(1),
-    countryCode: CountryCode2.default("US"),
+    countryCode: marketCode("search"),
     langCode: LangCode.optional(),
     size: z.number().int().min(1).max(50).default(10),
   })
@@ -62,14 +83,13 @@ export const SearchProductsInput = z
 
 export const CheckStoreStockInput = z.object({
   itemNo: ItemNo,
-  storeId: z.string().min(1),
-  countryCode: CountryCode2.default("US"),
+  storeId: StoreId,
 });
 
 export const CompareStoreStockInput = z
   .object({
     itemNo: ItemNo,
-    storeIds: z.array(z.string().min(1)).min(2).max(10).optional(),
+    storeIds: z.array(StoreId).min(2).max(10).optional(),
     countryCode: CountryCodeEnum.optional(),
     sortBy: z.enum(["quantity", "storeId"]).optional(),
   })
@@ -82,14 +102,28 @@ export const ListStoresInput = z.object({
   countryCode: CountryCodeEnum.optional(),
 });
 
+const Latitude = z.number().min(-90).max(90);
+const Longitude = z.number().min(-180).max(180);
+const MaxDistanceKm = z.number().positive().optional().describe("Leave out stores farther than this.");
+
 // A point on the map: the user's city or address, in decimal degrees.
-const Near = z.object({
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-});
-const NearestStores = z.number().int().min(1).max(20).default(5);
-// Same rule as FindNearbyStoresInput.maxDistanceKm.
-const MaxDistanceKm = z.number().positive().optional();
+const Near = z.object({ latitude: Latitude, longitude: Longitude });
+
+const ONE_PLACE = "One of near, countryCode or storeIds is required.";
+
+/** The fields that say where a ranking tool looks. */
+const placeFields = {
+  storeIds: z.array(StoreId).min(1).max(100).optional().describe(`Search exactly these stores. ${ONE_PLACE}`),
+  countryCode: CountryCodeEnum.optional().describe(
+    `Search every store in this country, or with near, only its stores. ${ONE_PLACE}`
+  ),
+  near: Near.optional().describe(
+    `Search only the stores closest to this point (the user's city or address). Use this instead of countryCode when you know where the user is. ${ONE_PLACE}`
+  ),
+  nearestStores: z.number().int().min(1).max(20).default(5).describe("With near: how many of the closest stores to search."),
+  maxDistanceKm: MaxDistanceKm,
+};
+
 const MAX_DISTANCE_NEEDS_NEAR = "maxDistanceKm needs near";
 
 // A distance limit only means something for a `near` search; explicit `storeIds` are searched as given, so the limit is ignored there.
@@ -115,23 +149,19 @@ function hasPlace<T extends PlaceFields>(d: T): d is T & Place {
 }
 
 export const FindNearbyStoresInput = z.object({
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  countryCode: CountryCodeEnum.optional(),
-  maxResults: z.number().int().min(1).max(20).default(5),
-  maxDistanceKm: z.number().positive().optional(),
+  latitude: Latitude.describe("Latitude in decimal degrees, e.g. 43.65 for Toronto."),
+  longitude: Longitude.describe("Longitude in decimal degrees, e.g. -79.38 for Toronto."),
+  countryCode: CountryCodeEnum.optional().describe("Only return stores in this country."),
+  maxResults: z.number().int().min(1).max(20).default(5).describe("How many stores to return."),
+  maxDistanceKm: MaxDistanceKm,
 });
 
 export const FindBestStoreInput = z
   .object({
     itemNo: ItemNo,
-    storeIds: z.array(z.string().min(1)).optional(),
-    maxResults: z.number().int().min(1).max(50).default(3),
-    countryCode: CountryCodeEnum.optional(),
-    near: Near.optional(),
-    nearestStores: NearestStores,
-    maxDistanceKm: MaxDistanceKm,
     minQuantity: z.number().int().min(1).optional(),
+    ...placeFields,
+    maxResults: z.number().int().min(1).max(50).default(3),
   })
   .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] })
   .refine(hasPlace, { message: NO_PLACE });
@@ -139,39 +169,35 @@ export const FindBestStoreInput = z
 export const GetProductDetailsInput = z
   .object({
     itemNo: ItemNo,
-    countryCode: CountryCode2.default("US"),
+    countryCode: marketCode("price and localise the product in"),
     langCode: LangCode.optional(),
   })
   .transform((d) => ({ ...d, langCode: d.langCode ?? defaultLangCode(d.countryCode) }));
 
 export const CheckMultiItemStockInput = z.object({
-  storeId: z.string().min(1),
+  storeId: StoreId,
   itemNos: z.array(ItemNo).min(1).max(20),
 });
 
-export const CheckCartAvailabilityInput = z.object({
-  storeId: z.string().min(1),
-  items: z.array(
+const CartItems = z
+  .array(
     z.object({
       itemNo: ItemNo,
       quantity: z.number().int().min(1).max(99).default(1),
     })
-  ).min(1).max(20),
+  )
+  .min(1)
+  .max(20);
+
+export const CheckCartAvailabilityInput = z.object({
+  storeId: StoreId,
+  items: CartItems,
 });
 
 export const FindBestStoreForCartInput = z
   .object({
-    items: z.array(
-      z.object({
-        itemNo: ItemNo,
-        quantity: z.number().int().min(1).max(99).default(1),
-      })
-    ).min(1).max(20),
-    storeIds: z.array(z.string().min(1)).optional(),
-    countryCode: CountryCodeEnum.optional(),
-    near: Near.optional(),
-    nearestStores: NearestStores,
-    maxDistanceKm: MaxDistanceKm,
+    items: CartItems,
+    ...placeFields,
     maxResults: z.number().int().min(1).max(50).default(3),
   })
   .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] })

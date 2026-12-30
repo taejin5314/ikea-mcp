@@ -1,9 +1,9 @@
-import { FindBestStoreForCartInput } from "../schemas/index.js";
+import { FindBestStoreForCartInput, advertisedSchema } from "../schemas/index.js";
 import { getStockAtStores, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
 import { leftOutStore, stockVerdict, type Ranking } from "./ranking.js";
-import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
+import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForCartTool = {
   name: "find_best_store_for_cart",
@@ -12,36 +12,7 @@ export const findBestStoreForCartTool = {
     "Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. " +
     "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store or store_error). " +
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
-  inputSchema: {
-    type: "object" as const,
-    properties: {
-      items: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            itemNo: { type: "string" },
-            quantity: { type: "number", default: 1 },
-          },
-          required: ["itemNo"],
-        },
-        minItems: 1,
-        maxItems: 20,
-      },
-      storeIds: { type: "array", items: { type: "string" }, description: "Search exactly these stores. One of near, countryCode or storeIds is required." },
-      countryCode: { type: "string", enum: [...COUNTRY_CODES], description: "Search every store in this country, or with near, only its stores. One of near, countryCode or storeIds is required." },
-      near: {
-        type: "object",
-        description: "Search only the stores closest to this point (the user's city or address). Use this instead of countryCode when you know where the user is. One of near, countryCode or storeIds is required.",
-        properties: { latitude: { type: "number" }, longitude: { type: "number" } },
-        required: ["latitude", "longitude"],
-      },
-      nearestStores: { type: "number", default: 5, description: "With near: how many of the closest stores to search (1–20)." },
-      maxDistanceKm: { type: "number", description: "Leave out stores farther than this." },
-      maxResults: { type: "number", default: 3 },
-    },
-    required: ["items"],
-  },
+  inputSchema: advertisedSchema(FindBestStoreForCartInput),
   async handler(rawInput: unknown) {
     const input = FindBestStoreForCartInput.parse(rawInput);
     const { storeIds: targetIds, distances } = resolveTargets(input);
