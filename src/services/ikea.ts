@@ -197,7 +197,7 @@ const SearchProductSchema = z.object({
 
 const SearchPageSchema = z.object({
   searchResultPage: z.object({
-    products: z.object({ main: z.object({ max: z.number(), items: z.array(z.object({ product: z.unknown() })) }) }),
+    products: z.object({ main: z.object({ max: z.number(), items: z.array(z.object({ product: z.unknown().optional() })) }) }),
   }),
 });
 
@@ -225,9 +225,9 @@ function readSearchPage(json: unknown): SearchPage {
   items.forEach(({ product }, index) => {
     // Items such as type "CONTENT" carry no product.
     if (product == null) return;
-    const read = SearchProductSchema.safeParse(product, { path: ["searchResultPage", "products", "main", "items", index, "product"] });
+    const read = SearchProductSchema.safeParse(product);
     if (read.success) products.push(read.data);
-    else unreadable.push(new UpstreamShapeError("search", read.error));
+    else unreadable.push(new UpstreamShapeError("search", read.error, ["searchResultPage", "products", "main", "items", index, "product"]));
   });
   if (products.length === 0 && unreadable.length > 0) throw unreadable[0];
   return { total: max, products, unreadable };

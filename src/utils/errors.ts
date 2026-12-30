@@ -7,32 +7,39 @@ export interface ToolErrorResult {
   content: { type: "text"; text: string }[];
 }
 
+/** zod names the type it received only in the message. */
+function isMissing(issue: ZodIssue): boolean {
+  return issue.code === "invalid_type" && issue.message.endsWith("received undefined");
+}
+
+/** The issue without zod's opening "Invalid input:", which the sentence around it already says. */
+function issueText(issue: ZodIssue): string {
+  return issue.message.replace(/^Invalid input: /, "");
+}
+
 function describeIssues(err: ZodError): string {
   return err.issues
     .map((issue) => {
       const where = issue.path.length ? issue.path.join(".") : "input";
-      return `${where}: ${issue.message}`;
+      return `${where}: ${isMissing(issue) ? "Required" : issueText(issue)}`;
     })
     .join("; ");
 }
 
 export type UpstreamKind = "search" | "stock";
 
-function describeShapeIssue(issue: ZodIssue | undefined): string {
+function describeShapeIssue(issue: ZodIssue | undefined, checkedAt: readonly PropertyKey[]): string {
   if (!issue) {
     return "response does not match the expected shape";
   }
-  const where = issue.path.length ? issue.path.join(".") : "response";
-  if (issue.code === "invalid_type" && issue.received === "undefined") {
-    return `${where} is missing`;
-  }
-  return `${where}: ${issue.message}`;
+  const where = [...checkedAt, ...issue.path].join(".") || "response";
+  return isMissing(issue) ? `${where} is missing` : `${where}: ${issueText(issue)}`;
 }
 
-/** IKEA answered, but not in the shape this server reads. */
+/** IKEA answered, but not in the shape this server reads. `checkedAt` is the path to the part of the response that was checked. */
 export class UpstreamShapeError extends Error {
-  constructor(kind: UpstreamKind, cause: ZodError) {
-    super(`IKEA ${kind} response changed: ${describeShapeIssue(cause.issues[0])}`, { cause });
+  constructor(kind: UpstreamKind, cause: ZodError, checkedAt: readonly PropertyKey[] = []) {
+    super(`IKEA ${kind} response changed: ${describeShapeIssue(cause.issues[0], checkedAt)}`, { cause });
     this.name = "UpstreamShapeError";
   }
 }

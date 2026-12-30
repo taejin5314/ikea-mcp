@@ -1088,9 +1088,9 @@ test("search_products names the field IKEA changed, and keeps its value out of t
     [{ searchResultPage: { products: { main: { start: 0, end: 0, max: 0 } } } }, `${at} is missing`],
     [searchBodyWithProduct({ ...product, salesPrice: { currencyCode: "USD" } }), `${at}.0.product.salesPrice.numeral is missing`],
     [searchBodyWithVariants([variant]), `${at}.0.product.gprDescription.variants.0.itemNo is missing`],
-    [searchBodyWithProduct({ ...product, name: 98765 }), `${at}.0.product.name: Expected string, received number`],
-    [searchBodyWithProduct({ ...product, ratingValue: "4.5" }), `${at}.0.product.ratingValue: Expected number, received string`],
-    [[], "response: Expected object, received array"],
+    [searchBodyWithProduct({ ...product, name: 98765 }), `${at}.0.product.name: expected string, received number`],
+    [searchBodyWithProduct({ ...product, ratingValue: "4.5" }), `${at}.0.product.ratingValue: expected number, received string`],
+    [[], "response: expected object, received array"],
   ];
   for (const [body, reason] of cases) {
     const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
@@ -1576,7 +1576,7 @@ test("toToolError lists every invalid field of a zod error", () => {
 
 function missingCashCarry(): ZodError {
   return new ZodError([
-    { code: "invalid_type", expected: "object", received: "undefined", path: ["availabilities", 0, "buyingOption", "cashCarry"], message: "Required" },
+    { code: "invalid_type", expected: "object", path: ["availabilities", 0, "buyingOption", "cashCarry"], message: "Invalid input: expected object, received undefined" },
   ]);
 }
 
@@ -1591,7 +1591,7 @@ test("UpstreamShapeError names the endpoint kind and the missing field", () => {
 
 test("UpstreamShapeError reports only the first failing field", () => {
   const cause = new ZodError([
-    { code: "invalid_type", expected: "array", received: "undefined", path: ["availabilities"], message: "Required" },
+    { code: "invalid_type", expected: "array", path: ["availabilities"], message: "Invalid input: expected array, received undefined" },
     { code: "custom", path: ["errors"], message: "bad errors" },
   ]);
   assert.equal(new UpstreamShapeError("stock", cause).message, "IKEA stock response changed: availabilities is missing");
