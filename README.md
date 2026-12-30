@@ -335,8 +335,7 @@ instead of missing without a word.
 - `search_products` returns at most `size` items, and `size` is at most 50. The tool drops the entries in IKEA's
   results that are not products, so it can return fewer. On 3 December 2026, `size: 50` returned 48 items for each of
   three queries. `total` is IKEA's count of all matching products.
-- The HTTP transport is open by default. Set the `API_KEY` environment variable to require an `x-api-key` header
-  on `/mcp`.
+- The HTTP transport is open by default. Set the `API_KEY` environment variable to require a key on `/mcp`.
 
 ## Tool reference
 
@@ -987,14 +986,15 @@ The `Procfile` in the repo root declares `web: node dist/http.js`. No environmen
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `3000` | The port to listen on |
-| `API_KEY` | none | The key that `/mcp` then requires in the `x-api-key` header |
+| `API_KEY` | none | The key that `/mcp` then requires, as `x-api-key: <key>` or as `Authorization: Bearer <key>` |
+| `LISTEN_HOST` | every address of the machine | The address to listen on. With `127.0.0.1`, only programs on the same machine reach the server |
 | `ALLOWED_ORIGIN_HOSTNAMES` | none | Host names whose web pages may call `/mcp`, separated by commas, such as `app.example.com` |
 
 Endpoints after deploy:
 - `POST /mcp` — MCP Streamable HTTP
 - `GET /health` — returns `{"status":"ok"}`
 
-> **Security note:** Set `API_KEY` to protect the `/mcp` endpoint. Requests without a matching `x-api-key` header return 401. `/health` is always open. The server is read-only — no cart, order, or account operations are possible.
+> **Security note:** Set `API_KEY` to protect the `/mcp` endpoint. A request without the key gets 401. `/health` is always open. The server is read-only — no cart, order, or account operations are possible.
 >
 > ```bash
 > API_KEY=your-secret node dist/http.js
@@ -1004,31 +1004,31 @@ Endpoints after deploy:
 
 ## Connecting a remote MCP client (HTTP)
 
-Point your MCP client at `https://<your-host>/mcp`.
+The address is `https://<your-host>/mcp`. When the server has an `API_KEY`, the client sends it as `x-api-key: <key>` or as `Authorization: Bearer <key>`.
 
-**Claude Desktop** (`claude_desktop_config.json`):
+**Claude Code.** Leave out `--header` for a server without a key.
+
+```bash
+claude mcp add --transport http ikea-mcp https://<your-host>/mcp --header "x-api-key: <key>"
+```
+
+To share the server with everyone who works on a project, put it in the project's `.mcp.json`. Claude Code reads the key from the environment of the person who runs it:
+
 ```json
 {
   "mcpServers": {
     "ikea-mcp": {
       "type": "http",
-      "url": "https://<your-host>/mcp"
+      "url": "https://<your-host>/mcp",
+      "headers": { "x-api-key": "${IKEA_MCP_KEY}" }
     }
   }
 }
 ```
 
-**`.mcp.json`** (project-local, Claude Code):
-```json
-{
-  "mcpServers": {
-    "ikea-mcp": {
-      "type": "http",
-      "url": "https://<your-host>/mcp"
-    }
-  }
-}
-```
+**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, choose **API key** and enter it. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
+
+**Claude API.** Pass the address as `url` and the key as `authorization_token` in [`mcp_servers`](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector).
 
 **Manual / curl** (for debugging):
 ```bash
