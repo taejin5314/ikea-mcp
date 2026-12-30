@@ -733,7 +733,7 @@ Check whether all items in a shopping list are available in sufficient quantity 
 }
 ```
 
-`allSufficient` is `true` only when every item has `sufficient: true`. Items not stocked appear with `inStock: null` and a 404 error. A `storeId` that IKEA does not know gives a 405 error on every item.
+`allSufficient` is `true` only when every item has `sufficient: true`. Items not stocked appear with `inStock: null` and a 404 error. An error for the store, such as 405 for an unknown `storeId`, is on every item.
 
 ---
 

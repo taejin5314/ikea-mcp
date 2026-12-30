@@ -559,6 +559,12 @@ test("check_cart_availability says which item the store does not stock", async (
   );
 });
 
+test("check_cart_availability gives IKEA's error for the store on every item, not a claim that the item is not stocked", async () => {
+  const body = { errors: [{ code: 500, message: "Internal error" }], timestamp: "t" };
+  const out = await callStockTool("check_cart_availability", { storeId: "399", items: [{ itemNo: "20522046" }, { itemNo: "40477340" }] }, body);
+  for (const item of out.items) assert.deepEqual(item.errors, [{ code: 500, message: "Internal error", meaning: "unknown" }]);
+});
+
 test("check_cart_availability says on every item that the store does not exist", async () => {
   const out = await callStockTool("check_cart_availability", { storeId: "999", items: [{ itemNo: "20522046" }, { itemNo: "40477340" }] }, UNKNOWN_STORE);
   assert.equal(out.allSufficient, false);
