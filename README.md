@@ -340,6 +340,11 @@ instead of missing without a word.
 
 ## Tool reference
 
+Every tool answers JSON. The text of an answer has no line breaks; they are here to make the examples easy to read. A
+client that takes `structuredContent` gets the same answer there, and each tool lists its shape as `outputSchema`.
+The answers of `compare_store_stock` and `check_multi_item_stock` are lists. MCP versions before `2026-07-28` allow only
+an object in `structuredContent`, so a client of such a version finds the list there as `{ "result": [...] }`.
+
 ### `search_products`
 
 Search IKEA products by keyword. Each item has its color in `designText` and its size in `measureText`, so a model

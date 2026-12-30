@@ -15,7 +15,8 @@ import { searchProductsTool } from "../src/tools/search_products.js";
 import { getProductDetailsTool } from "../src/tools/get_product_details.js";
 import { checkCartAvailabilityTool } from "../src/tools/check_cart_availability.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { callTool, createServer, listTools } from "../src/server.js";
+import { AjvJsonSchemaValidator } from "@modelcontextprotocol/server/validators/ajv";
+import { callTool as callToolAsServed, createServer, listTools } from "../src/server.js";
 import { toToolError, UpstreamShapeError } from "../src/utils/errors.js";
 import { CALL_TIMEOUT_MS, fetchJson, REQUEST_TIMEOUT_MS } from "../src/utils/http.js";
 import { ZodError } from "zod";
@@ -24,6 +25,31 @@ import { catalogRecord, recordLine } from "../scripts/feeds.mjs";
 import { STORE_COORDINATES } from "../src/data/store-coordinates.js";
 import { findNearbyStoresTool } from "../src/tools/find_nearby_stores.js";
 import { resolveTargets } from "../src/tools/targets.js";
+
+// ── Every answer against its output schema ────────────────────────────────────
+
+const outputSchemas = new Map(
+  listTools().map(({ name, outputSchema }) => {
+    // The schema that the tool lists, with one change: a key that it does not name is an error.
+    const closed = JSON.parse(JSON.stringify(outputSchema), (_key, value) =>
+      value?.type === "object" && value.additionalProperties === undefined ? { ...value, additionalProperties: false } : value
+    );
+    return [name, new AjvJsonSchemaValidator().getValidator(closed)];
+  })
+);
+
+/** callTool, which also holds every answer in this file to the output schema of its tool. */
+async function callTool(name: string, args: unknown) {
+  const result = await callToolAsServed(name, args);
+  if ("structuredContent" in result) {
+    const { valid, errorMessage } = outputSchemas.get(name)!(result.structuredContent);
+    assert.ok(valid, `${name} does not fit its output schema: ${errorMessage}`);
+    assert.equal(result.content[0].text, JSON.stringify(result.structuredContent), `${name} says the same in its text`);
+  }
+  return result;
+}
+
+const answerOf = async (name: string, args: unknown) => JSON.parse((await callTool(name, args)).content[0].text);
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -907,8 +933,7 @@ test("check_cart_availability — item outside the store's range is insufficient
     new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } })
   );
   try {
-    const res = await checkCartAvailabilityTool.handler({ storeId: "095", items: [{ itemNo: "20522046", quantity: 1 }] });
-    const out = JSON.parse(res.content[0].text) as {
+    const out = (await answerOf("check_cart_availability", { storeId: "095", items: [{ itemNo: "20522046", quantity: 1 }] })) as {
       allSufficient: boolean;
       items: { inStock: number | null; sufficient: boolean; inRange: boolean | null; errors: unknown[] }[];
     };
@@ -1454,8 +1479,7 @@ test("check_store_stock still answers a 405 store error as data", async () => {
 // ── list_stores handler and tool schemas ──────────────────────────────────────
 
 async function listStores(args: Record<string, unknown>) {
-  const res = await listStoresTool.handler(args);
-  return JSON.parse(res.content[0].text) as { stores: { storeId: string; storeLabel: string; countryCode: string }[] };
+  return (await answerOf("list_stores", args)) as { stores: { storeId: string; storeLabel: string; countryCode: string }[] };
 }
 
 test("list_stores — countryCode NO returns the eight Norwegian stores", async () => {
@@ -1730,7 +1754,7 @@ test("nearestStores returns the closest stores first and respects country, limit
 test("find_nearby_stores answers from the catalog without calling IKEA", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response("{}"));
   try {
-    const out = JSON.parse((await findNearbyStoresTool.handler({ latitude: OSLO.lat, longitude: OSLO.lon, maxResults: 2 })).content[0].text);
+    const out = await answerOf("find_nearby_stores", { latitude: OSLO.lat, longitude: OSLO.lon, maxResults: 2 });
     assert.equal(out.stores.length, 2);
     assert.match(out.stores[0].storeLabel, /NO\)$/);
     assert.equal(typeof out.stores[0].distanceKm, "number");
@@ -2039,10 +2063,7 @@ test("a country-wide search stops asking IKEA after 30 seconds and answers what 
 test("with near, a left-out store carries its distance", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(ANSWER_BY_STORE["026"])));
   try {
-    const out = JSON.parse(
-      (await findBestStoreForItemTool.handler({ itemNo: "20522046", near: { latitude: TORONTO.lat, longitude: TORONTO.lon }, nearestStores: 2 }))
-        .content[0].text
-    );
+    const out = await answerOf("find_best_store_for_item", { itemNo: "20522046", near: { latitude: TORONTO.lat, longitude: TORONTO.lon }, nearestStores: 2 });
     assert.deepEqual(out.stores, []);
     assert.equal(out.searched, 2);
     assert.deepEqual(out.leftOut.map((s: { reason: string }) => s.reason), ["not_stocked", "not_stocked"]);
@@ -2060,9 +2081,7 @@ test("find_best_store_for_item with near searches only the closest stores and re
     return new Response(JSON.stringify(makeStockResponse()));
   });
   try {
-    const out = JSON.parse(
-      (await findBestStoreForItemTool.handler({ itemNo: "20522046", near: { latitude: TORONTO.lat, longitude: TORONTO.lon }, nearestStores: 3 })).content[0].text
-    );
+    const out = await answerOf("find_best_store_for_item", { itemNo: "20522046", near: { latitude: TORONTO.lat, longitude: TORONTO.lon }, nearestStores: 3 });
     const rows = out.stores;
     assert.equal(out.searched, 3);
     assert.deepEqual(out.leftOut, []);
@@ -2079,7 +2098,7 @@ test("find_best_store_for_item with near searches only the closest stores and re
 test("find_best_store_for_item without near keeps its row keys", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   try {
-    const rows = JSON.parse((await findBestStoreForItemTool.handler({ itemNo: "20522046", storeIds: ["399", "026"] })).content[0].text).stores;
+    const rows = (await answerOf("find_best_store_for_item", { itemNo: "20522046", storeIds: ["399", "026"] })).stores;
     assert.deepEqual(Object.keys(rows[0]), ["storeId", "storeLabel", "availableForCashCarry", "quantity", "messageType"]);
   } finally {
     fetchMock.mock.restore();
@@ -2089,16 +2108,12 @@ test("find_best_store_for_item without near keeps its row keys", async () => {
 test("find_best_store_for_cart with near ranks equally good stores nearest first", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   try {
-    const rows = JSON.parse(
-      (
-        await findBestStoreForCartTool.handler({
-          items: [{ itemNo: "20522046", quantity: 1 }],
-          near: { latitude: TORONTO.lat, longitude: TORONTO.lon },
-          nearestStores: 4,
-          maxResults: 4,
-        })
-      ).content[0].text
-    ).stores;
+    const { stores: rows } = await answerOf("find_best_store_for_cart", {
+      items: [{ itemNo: "20522046", quantity: 1 }],
+      near: { latitude: TORONTO.lat, longitude: TORONTO.lon },
+      nearestStores: 4,
+      maxResults: 4,
+    });
     assert.equal(rows.length, 4);
     const km = rows.map((r: { distanceKm: number }) => r.distanceKm);
     assert.deepEqual(km, [...km].sort((a, b) => a - b));
@@ -2158,8 +2173,8 @@ test("ranking schemas reject a zero or negative maxDistanceKm like FindNearbySto
 test("find_best_store_for_item returns an empty list without calling IKEA when no store is within maxDistanceKm", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   try {
-    const result = await findBestStoreForItemTool.handler({ itemNo: "20522046", near: NEAR_TORONTO, maxDistanceKm: 0.1 });
-    assert.deepEqual(JSON.parse(result.content[0].text), { stores: [], searched: 0, leftOut: [] });
+    const answer = await answerOf("find_best_store_for_item", { itemNo: "20522046", near: NEAR_TORONTO, maxDistanceKm: 0.1 });
+    assert.deepEqual(answer, { stores: [], searched: 0, leftOut: [] });
     assert.equal(fetchMock.mock.callCount(), 0);
   } finally {
     fetchMock.mock.restore();
@@ -2169,12 +2184,8 @@ test("find_best_store_for_item returns an empty list without calling IKEA when n
 test("find_best_store_for_cart returns an empty list without calling IKEA when no store is within maxDistanceKm", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   try {
-    const result = await findBestStoreForCartTool.handler({
-      items: [{ itemNo: "20522046", quantity: 1 }],
-      near: NEAR_TORONTO,
-      maxDistanceKm: 0.1,
-    });
-    assert.deepEqual(JSON.parse(result.content[0].text), { stores: [], searched: 0, leftOut: [] });
+    const answer = await answerOf("find_best_store_for_cart", { items: [{ itemNo: "20522046", quantity: 1 }], near: NEAR_TORONTO, maxDistanceKm: 0.1 });
+    assert.deepEqual(answer, { stores: [], searched: 0, leftOut: [] });
     assert.equal(fetchMock.mock.callCount(), 0);
   } finally {
     fetchMock.mock.restore();
@@ -2312,11 +2323,38 @@ async function askOverHttp(method: string, params: object, protocolVersion?: "20
 }
 
 test("a client of a 2025 protocol version and a 2026-07-28 client get the same tools and answers", async () => {
-  const expectedTools = JSON.parse(JSON.stringify(listTools()));
+  const expectedTools = JSON.parse(JSON.stringify(listTools())) as ReturnType<typeof listTools>;
+  const isList = (tool: { outputSchema?: { type?: unknown } }) => tool.outputSchema?.type === "array";
   const call = { name: "list_stores", arguments: { countryCode: "KR" } };
-  const expectedContent = (await callTool(call.name, call.arguments)).content;
+  const { content, structuredContent } = await callTool(call.name, call.arguments);
   for (const version of [undefined, "2026-07-28"] as const) {
-    assert.deepEqual((await askOverHttp("tools/list", {}, version)).tools, expectedTools);
-    assert.deepEqual((await askOverHttp("tools/call", call, version)).content, expectedContent);
+    const { tools } = await askOverHttp("tools/list", {}, version);
+    assert.deepEqual(
+      tools.filter((_: unknown, i: number) => version || !isList(expectedTools[i])),
+      expectedTools.filter((tool) => version || !isList(tool))
+    );
+    const answer = await askOverHttp("tools/call", call, version);
+    assert.deepEqual([answer.content, answer.structuredContent], [content, structuredContent]);
+  }
+});
+
+test("an answer that is a list is { result: [...] } in structuredContent for a client of a 2025 protocol version, which takes only an object", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
+  try {
+    for (const call of [
+      { name: "check_multi_item_stock", arguments: { itemNos: ["20522046"], storeId: "256" } },
+      { name: "compare_store_stock", arguments: { itemNo: "20522046", storeIds: ["256", "149"] } },
+    ]) {
+      const rows = await answerOf(call.name, call.arguments);
+      assert.ok(Array.isArray(rows), call.name);
+      for (const [version, structured, root] of [[undefined, { result: rows }, "object"], ["2026-07-28", rows, "array"]] as const) {
+        const answer = await askOverHttp("tools/call", call, version);
+        assert.deepEqual([JSON.parse(answer.content[0].text), answer.structuredContent], [rows, structured]);
+        const { tools } = await askOverHttp("tools/list", {}, version);
+        assert.equal(tools.find((tool: { name: string }) => tool.name === call.name).outputSchema.type, root);
+      }
+    }
+  } finally {
+    fetchMock.mock.restore();
   }
 });

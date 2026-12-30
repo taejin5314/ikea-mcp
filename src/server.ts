@@ -34,10 +34,11 @@ const TITLES: Record<string, string> = {
 };
 
 export function listTools() {
-  return tools.map(({ name, description, inputSchema }) => ({
+  return tools.map(({ name, description, inputSchema, outputSchema }) => ({
     name,
     description,
     inputSchema,
+    outputSchema,
     annotations: {
       title: TITLES[name],
       readOnlyHint: true,
@@ -58,7 +59,8 @@ export async function callTool(name: string, args: unknown) {
     throw new Error(`Unknown tool: ${name}`);
   }
   try {
-    return await tool.handler(args);
+    const answer = await tool.handler(args);
+    return { content: [{ type: "text" as const, text: JSON.stringify(answer) }], structuredContent: answer };
   } catch (err) {
     return toToolError(name, err);
   }
@@ -72,7 +74,11 @@ export function createServer(): Server {
 
   server.setRequestHandler("tools/list", async () => ({ tools: listTools() }));
 
-  server.setRequestHandler("tools/call", async (req) => callTool(req.params.name, req.params.arguments));
+  server.setRequestHandler("tools/call", async (req) => {
+    const result = await callTool(req.params.name, req.params.arguments);
+    // Before 2026-07-28, structuredContent could only be an object. For those clients this makes a list { result: [...] }.
+    return server.projectCallToolResult(result, undefined);
+  });
 
   return server;
 }

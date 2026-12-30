@@ -65,11 +65,12 @@ Item numbers are per market. Use an item found by searching with the new country
 
 ## Changing a tool
 
-- Inputs are validated with the zod schemas in `src/schemas/index.ts`. The JSON schema each tool advertises is made
-  from the same zod schema, so write a parameter's limits, default and description there.
+- The zod schema of a tool's arguments is in `src/schemas/index.ts`, and that of its answer in `src/schemas/outputs.ts`.
+  `defineTool` makes the JSON schemas that the tool lists from them, so write limits, defaults and descriptions there.
 - A handler may throw. `callTool` in `src/server.ts` turns anything thrown into a result marked `isError`, so
   write the message for the model that will read it.
-- Do not change the keys or meaning of an existing result. Add fields instead, and pin the shape with a test.
+- Do not change the keys or meaning of an existing result. Add fields instead, to the output schema and to the README
+  example. The unit tests compare both with what the tool answers.
 
 ## Refreshing the demo
 
