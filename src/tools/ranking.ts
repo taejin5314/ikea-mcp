@@ -1,27 +1,7 @@
 import { storeLabel } from "../data/stores.js";
+import type { LeftOut } from "../schemas/outputs.js";
 
-/** Why a ranking tool asked a store and did not rank it. */
-export type LeftOutReason =
-  | "unknown_store" // IKEA does not know the store id (error 405)
-  | "not_stocked" // the store does not stock the item (error 404)
-  | "store_error" // IKEA answered another error for this store, or gave no usable answer
-  | "not_sold_here" // the item is not in this store's range
-  | "no_quantity" // no cash-and-carry quantity
-  | "below_min_quantity";
-
-export interface LeftOut {
-  storeId: string;
-  storeLabel: string;
-  reason: LeftOutReason;
-  distanceKm?: number;
-}
-
-/** What both ranking tools answer: the ranked rows, how many stores were asked, and every asked store that was not ranked. */
-export interface Ranking<Row> {
-  stores: Row[];
-  searched: number;
-  leftOut: LeftOut[];
-}
+type LeftOutReason = LeftOut["reason"];
 
 interface StockRow {
   availableForCashCarry: boolean;

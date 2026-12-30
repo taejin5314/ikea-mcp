@@ -1,20 +1,22 @@
-import { FindBestStoreForCartInput, advertisedSchema } from "../schemas/index.js";
+import { FindBestStoreForCartInput } from "../schemas/index.js";
+import { FindBestStoreForCartOutput } from "../schemas/outputs.js";
+import { defineTool } from "./tool.js";
 import { getStockAtStores, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
-import { leftOutStore, stockVerdict, type Ranking } from "./ranking.js";
+import { leftOutStore, stockVerdict } from "./ranking.js";
 import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
-export const findBestStoreForCartTool = {
+export const findBestStoreForCartTool = defineTool({
   name: "find_best_store_for_cart",
   description:
     "Find the best store to buy multiple items in one trip. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
     "Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. " +
     "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store or store_error). " +
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
-  inputSchema: advertisedSchema(FindBestStoreForCartInput),
-  async handler(rawInput: unknown) {
-    const input = FindBestStoreForCartInput.parse(rawInput);
+  input: FindBestStoreForCartInput,
+  output: FindBestStoreForCartOutput,
+  async answer(input) {
     const { storeIds: targetIds, distances } = resolveTargets(input);
     const itemNos = input.items.map((i) => i.itemNo);
 
@@ -65,7 +67,6 @@ export const findBestStoreForCartTool = {
       items,
     }));
 
-    const answer: Ranking<(typeof stores)[number]> = { stores, searched: targetIds.length, leftOut };
-    return { content: [{ type: "text" as const, text: JSON.stringify(answer, null, 2) }] };
+    return { stores, searched: targetIds.length, leftOut };
   },
-};
+});

@@ -1,14 +1,16 @@
-import { FindNearbyStoresInput, advertisedSchema } from "../schemas/index.js";
+import { FindNearbyStoresInput } from "../schemas/index.js";
+import { FindNearbyStoresOutput } from "../schemas/outputs.js";
+import { defineTool } from "./tool.js";
 import { nearestStores } from "../data/geo.js";
 import { storeLabel } from "../data/stores.js";
 
-export const findNearbyStoresTool = {
+export const findNearbyStoresTool = defineTool({
   name: "find_nearby_stores",
   description:
     "Find the IKEA stores closest to a place. Pass the latitude and longitude of the user's city or address (an approximate city-centre coordinate is fine). Returns stores nearest first with the straight-line distance in km. Use the returned storeId values with the stock tools, or pass the same coordinates as `near` to find_best_store_for_item / find_best_store_for_cart.",
-  inputSchema: advertisedSchema(FindNearbyStoresInput),
-  async handler(rawInput: unknown) {
-    const input = FindNearbyStoresInput.parse(rawInput);
+  input: FindNearbyStoresInput,
+  output: FindNearbyStoresOutput,
+  async answer(input) {
     const stores = nearestStores(
       { lat: input.latitude, lon: input.longitude },
       { countryCode: input.countryCode, limit: input.maxResults, maxDistanceKm: input.maxDistanceKm }
@@ -18,6 +20,6 @@ export const findNearbyStoresTool = {
       countryCode: s.countryCode,
       distanceKm: s.distanceKm,
     }));
-    return { content: [{ type: "text" as const, text: JSON.stringify({ stores }, null, 2) }] };
+    return { stores };
   },
-};
+});

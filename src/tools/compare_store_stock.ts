@@ -1,15 +1,17 @@
-import { CompareStoreStockInput, advertisedSchema } from "../schemas/index.js";
+import { CompareStoreStockInput } from "../schemas/index.js";
+import { CompareStoreStockOutput } from "../schemas/outputs.js";
+import { defineTool } from "./tool.js";
 import { getStockAtStores, projectStock } from "../services/ikea.js";
 import { storeLabel, storeIdsByCountry } from "../data/stores.js";
 import { COUNTRY_CODES_TEXT, type CountryCode } from "../data/countries.js";
 
-export const compareStoreStockTool = {
+export const compareStoreStockTool = defineTool({
   name: "compare_store_stock",
   description:
     "Compare cash-and-carry stock for an item across multiple IKEA stores. Provide explicit storeIds, or use countryCode (" + COUNTRY_CODES_TEXT + ") to compare all catalog stores for that country. inRange: false on a row means the item is not sold at that store or in that country's market; null means the upstream response carried no range information. restocks says when IKEA expects more at the store, and salesLocations says where in the store to pick the item up (aisle and bin, or department).",
-  inputSchema: advertisedSchema(CompareStoreStockInput),
-  async handler(rawInput: unknown) {
-    const input = CompareStoreStockInput.parse(rawInput);
+  input: CompareStoreStockInput,
+  output: CompareStoreStockOutput,
+  async answer(input) {
     const targetIds = input.storeIds
       ?? storeIdsByCountry(input.countryCode as CountryCode);
     const results = (await getStockAtStores([input.itemNo], targetIds)).map(({ storeId, response }) => ({
@@ -25,6 +27,6 @@ export const compareStoreStockTool = {
     } else if (input.sortBy === "storeId") {
       results.sort((a, b) => a.storeId.localeCompare(b.storeId));
     }
-    return { content: [{ type: "text" as const, text: JSON.stringify(results, null, 2) }] };
+    return results;
   },
-};
+});

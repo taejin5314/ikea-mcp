@@ -1,14 +1,16 @@
-import { ListStoresInput, advertisedSchema } from "../schemas/index.js";
+import { ListStoresInput } from "../schemas/index.js";
+import { ListStoresOutput } from "../schemas/outputs.js";
+import { defineTool } from "./tool.js";
 import { STORES, storeLabelFor } from "../data/stores.js";
 import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
-export const listStoresTool = {
+export const listStoresTool = defineTool({
   name: "list_stores",
   description:
     "List known IKEA store IDs and display names. Use countryCode (" + COUNTRY_CODES_TEXT + ") to filter by country, or omit to return all stores. Use the returned storeId values with the stock tools.",
-  inputSchema: advertisedSchema(ListStoresInput),
-  async handler(rawInput: unknown) {
-    const input = ListStoresInput.parse(rawInput);
+  input: ListStoresInput,
+  output: ListStoresOutput,
+  async answer(input) {
     const records = input.countryCode
       ? STORES.filter((s) => s.countryCode === input.countryCode)
       : STORES;
@@ -17,6 +19,6 @@ export const listStoresTool = {
       storeLabel: storeLabelFor(s),
       countryCode: s.countryCode,
     }));
-    return { content: [{ type: "text" as const, text: JSON.stringify({ stores }, null, 2) }] };
+    return { stores };
   },
-};
+});

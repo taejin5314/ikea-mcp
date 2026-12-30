@@ -1,4 +1,3 @@
-import type { Tool } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { COUNTRY_CODES, DEFAULT_LANG_TEXT, defaultLangCode } from "../data/countries.js";
 
@@ -65,12 +64,6 @@ const LangCode = z
   .describe("Two-letter language code. Defaults to the country's language: " + DEFAULT_LANG_TEXT + ".");
 
 // ── Input schemas ─────────────────────────────────────────────────────────────
-
-/** The JSON schema that a tool lists for its arguments, made from the zod schema that checks them. */
-export function advertisedSchema(schema: z.ZodType): Tool["inputSchema"] {
-  const { $schema, ...jsonSchema } = z.toJSONSchema(schema, { io: "input" });
-  return jsonSchema as Tool["inputSchema"];
-}
 
 export const SearchProductsInput = z
   .object({
