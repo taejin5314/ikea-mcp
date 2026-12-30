@@ -1026,7 +1026,7 @@ To share the server with everyone who works on a project, put it in the project'
 }
 ```
 
-**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, choose **API key**, enter the key, and choose **Authorization: Bearer** under **Send as**. If the dialog has no **API key** choice, enter `Authorization` under **Request headers**, with the value `Bearer <key>`. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
+**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, that page says under [Authenticate with request headers](https://claude.com/docs/connectors/custom/add-unlisted#authenticate-with-request-headers) how to enter it. Either of the two headers above works. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
 
 **Claude API.** Pass the address as `url` and the key as `authorization_token` in [`mcp_servers`](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector).
 
