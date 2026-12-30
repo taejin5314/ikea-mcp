@@ -25,12 +25,10 @@ async function startServer(env: Record<string, string> = {}): Promise<string> {
   });
 }
 
+const MCP_HEADERS = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
+
 function post(server: string, body: BodyInit, headers: Record<string, string> = {}): Promise<Response> {
-  return fetch(`${server}/mcp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
-    body,
-  });
+  return fetch(`${server}/mcp`, { method: "POST", headers: { ...MCP_HEADERS, ...headers }, body });
 }
 
 /** Calls a tool that needs no answer from IKEA. */
@@ -142,7 +140,7 @@ test("a body over 1 MB answers 413", async () => {
   const ping = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" });
   assert.equal((await post(open, ping.padEnd(1024 * 1024))).status, 200);
   // Announces the length and sends nothing: a client that is still sending when the server closes the connection can miss the answer.
-  const headers = { "Content-Type": "application/json", "Content-Length": 1024 * 1024 + 1 };
+  const headers = { ...MCP_HEADERS, "Content-Length": 1024 * 1024 + 1 };
   const tooLong = request(`${open}/mcp`, { method: "POST", headers, signal: AbortSignal.timeout(5000) });
   tooLong.flushHeaders();
   const [res] = await once(tooLong, "response");
@@ -153,8 +151,7 @@ test("a body over 1 MB answers 413", async () => {
 test("a letter that is cut between two chunks of a body arrives whole", async () => {
   const body = Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: "Bücherregal", method: "ping" }));
   const insideTheUmlaut = body.indexOf("ü") + 1;
-  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
-  const inTwoChunks = request(`${open}/mcp`, { method: "POST", headers });
+  const inTwoChunks = request(`${open}/mcp`, { method: "POST", headers: MCP_HEADERS });
   inTwoChunks.write(body.subarray(0, insideTheUmlaut));
   inTwoChunks.end(body.subarray(insideTheUmlaut));
   const [res] = await once(inTwoChunks, "response");

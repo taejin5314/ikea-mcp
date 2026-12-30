@@ -1825,26 +1825,27 @@ test("tool schemas — the ranking tools say a place is required, and no tool ha
   }
 });
 
-test("every tool that takes an item number says how many digits it has, and the server takes those and no others", () => {
-  const descriptions: string[] = [];
-  JSON.parse(JSON.stringify(listTools().map((tool) => tool.inputSchema)), (key, value) => {
-    if (key === "itemNo") descriptions.push(value.description);
-    if (key === "itemNos") descriptions.push(value.items.description);
+/** Every value under a key, at any depth, in the input schemas that the tools list. */
+function listedInputs(key: string) {
+  const values: any[] = [];
+  JSON.stringify(listTools().map((tool) => tool.inputSchema), (name, value) => {
+    if (name === key) values.push(value);
     return value;
   });
-  assert.ok(descriptions.length > 0);
-  for (const description of descriptions) assert.match(description, /6 to 9 digits/);
+  return values;
+}
+
+test("every tool that takes an item number says how many digits it has, and the server takes those and no others", () => {
+  const itemNos = [...listedInputs("itemNo"), ...listedInputs("itemNos").map((list) => list.items)];
+  assert.ok(itemNos.length > 0);
+  for (const { description } of itemNos) assert.match(description, /6 to 9 digits/);
   const taken = ["12345", "123456", "123.456.789", "1234567890"].map((itemNo) => CheckStoreStockInput.safeParse({ itemNo, storeId: "256" }).success);
   assert.deepEqual(taken, [false, true, true, false]);
 });
 
-// llama.cpp makes a grammar from the patterns of the tools that a chat request offers. Before b10533 (20 August 2026) it could not read \d.
+// llama.cpp makes a grammar from the patterns of the tools that a chat request offers. Before build b10533 (August 2026) it could not read \d.
 test("no listed pattern has a shorthand such as \\d", () => {
-  const patterns: string[] = [];
-  JSON.parse(JSON.stringify(listTools()), (key, value) => {
-    if (key === "pattern") patterns.push(value);
-    return value;
-  });
+  const patterns = listedInputs("pattern");
   assert.ok(patterns.length > 0);
   assert.deepEqual(patterns.filter((pattern) => /\\[a-z]/i.test(pattern)), []);
 });

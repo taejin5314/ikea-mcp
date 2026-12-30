@@ -36,7 +36,7 @@ const ItemNo = z
   .describe("Item number from search_products: 6 to 9 digits, such as 20522046 or 205.220.46.");
 
 // The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
-// [0-9], not \d: llama.cpp before b10533 (20 August 2026) cannot read \d in a pattern, and can refuse the whole chat request.
+// [0-9], not \d: llama.cpp before build b10533 (August 2026) cannot read \d in a pattern, and can refuse the whole chat request.
 const StoreId = z
   .string()
   .trim()
