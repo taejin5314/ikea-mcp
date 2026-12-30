@@ -2415,3 +2415,11 @@ test("the server tells the model which tools to use, and names only tools and co
   for (const name of instructions.match(/[a-z]+(_[a-z]+)+/g)) assert.ok(tools.includes(name), name);
   assert.deepEqual(instructions.match(/\b[A-Z]{2}\b/g), [...COUNTRY_CODES]);
 });
+
+test("server.json, the entry in the MCP registry, has the name and version of the package", () => {
+  const readJson = (file: string) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
+  const { name, version, mcpName } = readJson("package.json");
+  const entry = readJson("server.json");
+  assert.deepEqual([entry.name, entry.version], [mcpName, version]);
+  assert.deepEqual(entry.packages.map((p: { identifier: string; version: string }) => [p.identifier, p.version]), [[name, version]]);
+});

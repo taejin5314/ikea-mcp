@@ -13,7 +13,7 @@ npm run build
 npm run smoke     # the built server against the live IKEA API
 ```
 
-CI runs the first four on Node 20 and 22. It also installs the package in an empty folder and runs the official MCP
+CI runs the first four on Node 20, 22 and 24. It also installs the package in an empty folder and runs the official MCP
 conformance suite against it. The smoke test runs once a day on `master`, not in CI.
 
 ## Adding or removing a store
@@ -82,6 +82,15 @@ Item numbers are per market. Use an item found by searching with the new country
 Run `node scripts/render-demo.mjs --extract capture.jsonl --prompt "<prompt>"`, then `node scripts/render-demo.mjs`, and
 commit both files, not the capture. `node scripts/render-demo.mjs --check` fails when the SVG is stale, and the unit
 tests run it. The server version in `session.json` comes from `package.json`, so capture with that published version.
+
+## Releasing
+
+1. In a pull request, set the version in `package.json`, `package-lock.json` and in both places in `server.json`, and
+   give the `Unreleased` section of `CHANGELOG.md` its number. A unit test fails when `server.json` has another version.
+2. After the merge, run `npm publish`, and make a GitHub release with the tag `v<version>`.
+3. Run `mcp-publisher login github` and `mcp-publisher publish`. They put `server.json` in the
+   [MCP Registry](https://modelcontextprotocol.io/registry/quickstart), where clients look for servers. The registry
+   accepts a version only when npm has it with the same `mcpName`.
 
 ## Pull requests
 
