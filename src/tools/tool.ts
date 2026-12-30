@@ -14,7 +14,8 @@ export function defineTool<Input extends z.ZodType, Output extends z.ZodType>(to
   description: string;
   input: Input;
   output: Output;
-  answer(input: z.output<Input>): Promise<z.output<Output>>;
+  /** `cancelled` is for the tools that ask many stores. The others make one request, which is left to finish. */
+  answer(input: z.output<Input>, cancelled?: AbortSignal): Promise<z.output<Output>>;
 }) {
   return {
     name: tool.name,
@@ -23,6 +24,6 @@ export function defineTool<Input extends z.ZodType, Output extends z.ZodType>(to
     inputSchema: jsonSchema(tool.input) as Tool["inputSchema"],
     outputSchema: jsonSchema(tool.output),
     /** Throws a ZodError when the arguments do not fit. */
-    handler: async (args: unknown): Promise<z.output<Output>> => tool.answer(tool.input.parse(args)),
+    handler: async (args: unknown, cancelled?: AbortSignal): Promise<z.output<Output>> => tool.answer(tool.input.parse(args), cancelled),
   };
 }

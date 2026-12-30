@@ -45,13 +45,13 @@ export function listTools() {
  * Runs one tool. An unknown tool name is a protocol error; anything a known tool throws (bad input, an upstream
  * failure) comes back as a tool result with isError set, so the model can read it and correct the call.
  */
-export async function callTool(name: string, args: unknown) {
+export async function callTool(name: string, args: unknown, cancelled?: AbortSignal) {
   const tool = tools.find((t) => t.name === name);
   if (!tool) {
     throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`);
   }
   try {
-    const answer = await tool.handler(args);
+    const answer = await tool.handler(args, cancelled);
     return { content: [{ type: "text" as const, text: JSON.stringify(answer) }], structuredContent: answer };
   } catch (err) {
     return toToolError(name, err);
@@ -66,8 +66,8 @@ export function createServer(): Server {
 
   server.setRequestHandler("tools/list", async () => ({ tools: listTools() }));
 
-  server.setRequestHandler("tools/call", async (req) => {
-    const result = await callTool(req.params.name, req.params.arguments);
+  server.setRequestHandler("tools/call", async (req, ctx) => {
+    const result = await callTool(req.params.name, req.params.arguments, ctx.mcpReq.signal);
     // Before 2026-07-28, structuredContent could only be an object. For those clients this makes a list { result: [...] }.
     return server.projectCallToolResult(result, undefined);
   });

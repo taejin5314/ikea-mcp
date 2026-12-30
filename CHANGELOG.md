@@ -62,6 +62,8 @@ and meaning do not change within a major version.
   answers for none of the stores, or for none of the first ten.
 - **`check_cart_availability` and `check_multi_item_stock` no longer say that no item is stocked when IKEA answers an
   error for the store.** Every item now carries IKEA's own error. Only that of an unknown store (405) was passed on before.
+- **A cancelled call stops asking IKEA.** A tool that asks many stores went on to the last one, up to 100 requests, after
+  the client had cancelled the call. A client of a version before `2026-07-28` can cancel over stdio only.
 - **A tool call ends after 30 seconds.** Nothing limited the whole call before, and a `Retry-After` of two minutes from
   IKEA made it wait two minutes.
 - **Another site's web page can no longer call the HTTP server through a visitor's browser.** The MCP specification

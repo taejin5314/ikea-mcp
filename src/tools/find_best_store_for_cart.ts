@@ -17,11 +17,11 @@ export const findBestStoreForCartTool = defineTool({
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   input: FindBestStoreForCartInput,
   output: FindBestStoreForCartOutput,
-  async answer(input) {
+  async answer(input, cancelled) {
     const { storeIds: targetIds, distances } = resolveTargets(input);
     const itemNos = input.items.map((i) => i.itemNo);
 
-    const storeResults = (await getStockAtStores(itemNos, targetIds)).map(({ storeId, response }) => {
+    const storeResults = (await getStockAtStores(itemNos, targetIds, cancelled)).map(({ storeId, response }) => {
       const projected = projectMultiItemStock(response, itemNos);
       // An error about the store comes back on every item.
       const storeFailure = (["unknown_store", "store_error"] as const).find((reason) => projected.every((p) => stockVerdict(p) === reason));
