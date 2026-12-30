@@ -963,7 +963,7 @@ npm run dev:http
 
 Requests must include `Accept: application/json, text/event-stream`. Stateless — no session management.
 
-Both transports serve MCP clients of the 2025 protocol versions and of `2026-07-28` from the same tools.
+Both transports serve MCP clients of protocol version `2026-07-28` and of the older versions `2024-10-07` to `2025-11-25` from the same tools.
 
 ## Deploy (HTTP transport)
 
@@ -1026,7 +1026,7 @@ curl -X POST https://<your-host>/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-The `Accept: application/json, text/event-stream` header is required by the MCP SDK — requests without it will be rejected with a `-32000` error.
+Keep the `Accept: application/json, text/event-stream` header. Without it, the MCP SDK rejects a request of a protocol version before `2026-07-28`, such as the one above, with a `-32000` error. A `2026-07-28` request works without it.
 
 ## Store IDs
 
