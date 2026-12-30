@@ -1,5 +1,5 @@
 import { CheckCartAvailabilityInput, advertisedSchema } from "../schemas/index.js";
-import { getMultiItemStock, type StockResponse } from "../services/ikea.js";
+import { getMultiItemStock, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 
 export const checkCartAvailabilityTool = {
@@ -10,60 +10,11 @@ export const checkCartAvailabilityTool = {
   async handler(rawInput: unknown) {
     const input = CheckCartAvailabilityInput.parse(rawInput);
     const itemNos = input.items.map((i) => i.itemNo);
-    const result = await getMultiItemStock(itemNos, input.storeId);
-
-    const byItemNo = new Map<string, NonNullable<StockResponse["availabilities"]>[number]>();
-    for (const a of result.availabilities ?? []) {
-      byItemNo.set(a.itemKey.itemNo, a);
-    }
-    const errorByItemNo = new Map<string, { code: number; message: string; meaning: string }>();
-    for (const e of result.errors ?? []) {
-      if (e.details?.itemNo) {
-        errorByItemNo.set(e.details.itemNo, {
-          ...e,
-          meaning: e.code === 404 ? "item not stocked at this store" : "unknown",
-        });
-      }
-    }
-    const storeError = result.errors?.find((e) => e.code === 405);
-
-    const items = input.items.map((item) => {
-      if (storeError) {
-        return {
-          itemNo: item.itemNo,
-          quantity: item.quantity,
-          inStock: null as number | null,
-          inRange: null as boolean | null,
-          sufficient: false,
-          eligibleForStockNotification: null as boolean | null,
-          errors: [{ code: storeError.code, message: storeError.message, meaning: "store ID does not exist" }],
-        };
-      }
-      const a = byItemNo.get(item.itemNo);
-      if (a) {
-        const inStock = a.buyingOption?.cashCarry?.availability?.quantity ?? null;
-        return {
-          itemNo: item.itemNo,
-          quantity: item.quantity,
-          inStock,
-          inRange: a.buyingOption?.cashCarry?.range?.inRange ?? null,
-          sufficient: inStock !== null && inStock >= item.quantity,
-          eligibleForStockNotification: a.buyingOption?.cashCarry?.eligibleForStockNotification ?? null,
-          errors: [] as { code: number; message: string; meaning: string }[],
-        };
-      }
-      const err = errorByItemNo.get(item.itemNo);
-      return {
-        itemNo: item.itemNo,
-        quantity: item.quantity,
-        inStock: null as number | null,
-        inRange: null as boolean | null,
-        sufficient: false,
-        eligibleForStockNotification: null as boolean | null,
-        errors: err
-          ? [err]
-          : [{ code: 404, message: "Not found", meaning: "item not stocked at this store" }],
-      };
+    const rows = projectMultiItemStock(await getMultiItemStock(itemNos, input.storeId), itemNos);
+    const items = input.items.map(({ itemNo, quantity }, i) => {
+      const { quantity: inStock, inRange, eligibleForStockNotification, errors } = rows[i];
+      const sufficient = inStock !== null && inStock >= quantity;
+      return { itemNo, quantity, inStock, inRange, sufficient, eligibleForStockNotification, errors };
     });
 
     const allSufficient = items.every((i) => i.sufficient);

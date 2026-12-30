@@ -47,6 +47,8 @@ and meaning do not change within a major version.
   timed out, even with 60 other stores answered. The ranking tools now put that store in `leftOut` with the reason
   `store_error`, and `compare_store_stock` gives it a row with the new error code `0`. The call still fails when IKEA
   answers for none of the stores, or for none of the first ten.
+- **`check_cart_availability` and `check_multi_item_stock` no longer say that no item is stocked when IKEA answers an
+  error for the store.** Every item now carries IKEA's own error. Only that of an unknown store (405) was passed on before.
 - **A tool call ends after 30 seconds.** Nothing limited the whole call before, and a `Retry-After` of two minutes from
   IKEA made it wait two minutes.
 - **Another site's web page can no longer call the HTTP server through a visitor's browser.** The MCP specification
