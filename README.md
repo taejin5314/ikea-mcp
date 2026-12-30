@@ -999,7 +999,7 @@ Endpoints after deploy:
 > API_KEY=your-secret node dist/http.js
 > ```
 >
-> A web page can make its visitor's browser call a server on the visitor's own machine or network. `/mcp` therefore answers 403 to a request from a web page (one with an `Origin` header) unless the page is on `localhost` or its host is in `ALLOWED_ORIGIN_HOSTNAMES`. MCP clients that are not web pages send no `Origin` and are not affected.
+> A web page can make its visitor's browser call a server on the visitor's own machine or network. `/mcp` therefore answers 403 to a request from a web page (one with an `Origin` header) unless the page is on `localhost` or its host is in `ALLOWED_ORIGIN_HOSTNAMES`. Those pages get the CORS headers that a browser needs to call `/mcp` from another origin. MCP clients that are not web pages send no `Origin` and are not affected.
 
 ## Connecting a remote MCP client (HTTP)
 

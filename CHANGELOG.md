@@ -13,7 +13,8 @@ and meaning do not change within a major version.
   (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
 - **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
   Pass `"langCode": "en"` for English product names.
-- **`ALLOWED_ORIGIN_HOSTNAMES`** for the HTTP server: the host names whose web pages may call `/mcp`.
+- **Web pages can call the HTTP server**, when they are on `localhost` or on a host named in the new setting
+  `ALLOWED_ORIGIN_HOSTNAMES`. `/mcp` answers them with the CORS headers that a browser asks for.
 
 ### Changed
 

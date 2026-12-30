@@ -9,6 +9,10 @@ const BODY_LIMIT = 1024 * 1024; // 1 MB
 const API_KEY = process.env.API_KEY ?? "";
 const ALLOWED_ORIGIN_HOSTNAMES = (process.env.ALLOWED_ORIGIN_HOSTNAMES ?? "").split(",").map((host) => host.trim()).filter(Boolean);
 
+// A URL, a port or a wildcard would never match, and nothing would say why.
+const notAHostname = ALLOWED_ORIGIN_HOSTNAMES.find((entry) => !/^([\w-]+(\.[\w-]+)*|\[[\da-f:.]+\])$/i.test(entry));
+if (notAHostname) throw new Error(`ALLOWED_ORIGIN_HOSTNAMES takes host names such as app.example.com, not ${JSON.stringify(notAHostname)}`);
+
 // The message can quote the client's request. Escape it, so that a line break in it cannot start a new log line.
 function logMcpError(err: Error) {
   console.error("ERROR POST /mcp:", JSON.stringify(err.message));
@@ -20,6 +24,19 @@ const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcp
 // Any web page can make its visitor's browser call a server on that machine or network (DNS rebinding). The browser then
 // names the page's host in Origin. Programs send no Origin, and pass. Answers 403 itself when it returns false.
 const passesOriginCheck = originValidation([...localhostAllowedOrigins(), ...ALLOWED_ORIGIN_HOSTNAMES]);
+
+/** Tells the browser that a page that passed the check may read the answer. Ends the browser's preflight request itself, and is then true. */
+function answersPreflight(req: IncomingMessage, res: ServerResponse): boolean {
+  const { origin } = req.headers;
+  if (!origin) return false;
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Vary", "Origin");
+  if (req.method !== "OPTIONS") return false;
+  res.setHeader("Access-Control-Allow-Methods", "POST");
+  res.setHeader("Access-Control-Allow-Headers", req.headers["access-control-request-headers"] ?? "");
+  res.writeHead(204).end();
+  return true;
+}
 
 function readBody(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -61,13 +78,15 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
       return;
     }
 
+    // Before the key: a preflight request never carries one.
+    if (url === "/mcp" && (!passesOriginCheck(req, res) || answersPreflight(req, res))) return;
+
     if (API_KEY && req.headers["x-api-key"] !== API_KEY) {
       sendJson(res, 401, { error: "unauthorized" });
       return;
     }
 
     if (url === "/mcp") {
-      if (!passesOriginCheck(req, res)) return;
       await handleMcp(req, res, method === "POST" ? await readBody(req) : undefined);
       return;
     }

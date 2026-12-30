@@ -37,7 +37,7 @@ let restricted: string;
 before(async () => {
   [open, restricted] = await Promise.all([
     startServer(),
-    startServer({ API_KEY: "secret", ALLOWED_ORIGIN_HOSTNAMES: "app.example, other.example" }),
+    startServer({ API_KEY: "secret", ALLOWED_ORIGIN_HOSTNAMES: "App.example, other.example" }),
   ]);
 });
 
@@ -64,6 +64,44 @@ test("ALLOWED_ORIGIN_HOSTNAMES lets the pages of those hosts in, and no others",
   assert.equal((await callListStores(restricted, { ...key, Origin: "https://app.example" })).status, 200);
   assert.equal((await callListStores(restricted, { ...key, Origin: "https://other.example:8443" })).status, 200);
   assert.equal((await callListStores(restricted, { ...key, Origin: "https://evil.example" })).status, 403);
+});
+
+/** What a browser asks before it lets a page on another origin call the server. It never carries the key. */
+function preflight(server: string, origin: string): Promise<Response> {
+  return fetch(`${server}/mcp`, {
+    method: "OPTIONS",
+    headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,mcp-protocol-version,x-api-key" },
+  });
+}
+
+test("a browser lets the pages that pass the check call the server from another origin", async () => {
+  for (const [server, origin] of [[restricted, "https://app.example"], [open, "http://localhost:6274"]]) {
+    const asked = await preflight(server, origin);
+    assert.equal(asked.status, 204, origin);
+    assert.equal(asked.headers.get("access-control-allow-origin"), origin);
+    assert.equal(asked.headers.get("access-control-allow-methods"), "POST");
+    assert.equal(asked.headers.get("access-control-allow-headers"), "content-type,mcp-protocol-version,x-api-key");
+  }
+  for (const key of ["secret", "wrong"]) {
+    const res = await callListStores(restricted, { Origin: "https://app.example", "x-api-key": key });
+    assert.equal(res.status, key === "secret" ? 200 : 401);
+    assert.equal(res.headers.get("access-control-allow-origin"), "https://app.example", "the page can read the answer, a refusal included");
+    assert.equal(res.headers.get("vary"), "Origin");
+  }
+});
+
+test("a browser does not let another site's page call the server", async () => {
+  for (const res of [await preflight(open, "https://evil.example"), await callListStores(open, { Origin: "https://evil.example" })]) {
+    assert.equal(res.status, 403);
+    assert.equal(res.headers.get("access-control-allow-origin"), null);
+  }
+});
+
+test("an entry of ALLOWED_ORIGIN_HOSTNAMES that is not a host name ends the start and says so", async () => {
+  await Promise.all(["https://app.example", "app.example:8080", "app.example/path", "::1", "*.example"].map((entry) =>
+    assert.rejects(startServer({ ALLOWED_ORIGIN_HOSTNAMES: `other.example,[::1],${entry}` }), (err: Error) =>
+      err.message.includes(`ALLOWED_ORIGIN_HOSTNAMES takes host names such as app.example.com, not ${JSON.stringify(entry)}`), entry)
+  ));
 });
 
 test("with API_KEY set, /mcp needs the key and /health does not", async () => {
