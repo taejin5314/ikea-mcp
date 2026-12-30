@@ -67,6 +67,8 @@ Item numbers are per market. Use an item found by searching with the new country
 
 - The zod schema of a tool's arguments is in `src/schemas/index.ts`, and that of its answer in `src/schemas/outputs.ts`.
   `defineTool` makes the JSON schemas that the tool lists from them, so write limits, defaults and descriptions there.
+- `INSTRUCTIONS` in `src/server.ts` tells the model which tool to use for what. Some clients show it before any tool, so
+  change it when a tool changes what it is for.
 - A handler may throw. `callTool` in `src/server.ts` turns anything thrown into a result marked `isError`, so
   write the message for the model that will read it.
 - Do not change the keys or meaning of an existing result. Add fields instead, to the output schema and to the README

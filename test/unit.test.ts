@@ -1652,6 +1652,17 @@ test("every listed tool is annotated read-only with a title; only the catalog to
   }
 });
 
+test("every argument of every tool has a description", () => {
+  type Schema = { description?: string; properties?: Record<string, Schema>; items?: Schema };
+  const undescribed = ({ properties = {} }: Schema, path: string): string[] =>
+    Object.entries(properties).flatMap(([key, value]) => [
+      ...(value.description ? [] : [`${path}.${key}`]),
+      ...undescribed(value, `${path}.${key}`),
+      ...undescribed(value.items ?? {}, `${path}.${key}[]`),
+    ]);
+  assert.deepEqual(listTools().flatMap((tool) => undescribed(tool.inputSchema as Schema, tool.name)), []);
+});
+
 test("fetchJson gives every request a timeout signal", async () => {
   let signal: AbortSignal | undefined;
   const fetchMock = mock.method(globalThis, "fetch", async (_url: unknown, init?: RequestInit) => {
@@ -2394,4 +2405,13 @@ test("a call that its client has cancelled asks IKEA about no more stores", asyn
   } finally {
     fetchMock.mock.restore();
   }
+});
+
+test("the server tells the model which tools to use, and names only tools and countries that exist", async () => {
+  const { instructions } = await askOverHttp("server/discover", {}, "2026-07-28");
+  const client = { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } };
+  assert.equal((await askOverHttp("initialize", client)).instructions, instructions);
+  const tools = listTools().map((tool) => tool.name);
+  for (const name of instructions.match(/[a-z]+(_[a-z]+)+/g)) assert.ok(tools.includes(name), name);
+  assert.deepEqual(instructions.match(/\b[A-Z]{2}\b/g), [...COUNTRY_CODES]);
 });
