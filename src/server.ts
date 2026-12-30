@@ -11,6 +11,7 @@ import { listStoresTool } from "./tools/list_stores.js";
 import { checkCartAvailabilityTool } from "./tools/check_cart_availability.js";
 import { findBestStoreForCartTool } from "./tools/find_best_store_for_cart.js";
 import { findNearbyStoresTool } from "./tools/find_nearby_stores.js";
+import { COUNTRY_CODES } from "./data/countries.js";
 import { toToolError } from "./utils/errors.js";
 
 // The server reports the version and the home page of the package, read from package.json next to dist/ (or src/ in dev).
@@ -20,6 +21,18 @@ const { version, homepage } = createRequire(import.meta.url)("../package.json") 
 const CACHE_HINT = { ttlMs: 60 * 60 * 1000, cacheScope: "public" } as const;
 
 const tools = [listStoresTool, findNearbyStoresTool, searchProductsTool, checkStoreStockTool, compareStoreStockTool, findBestStoreForItemTool, getProductDetailsTool, checkMultiItemStockTool, checkCartAvailabilityTool, findBestStoreForCartTool];
+
+// For the model. A client may show it only this at first, and load the tools when it asks for them by name.
+const INSTRUCTIONS = `IKEA products and the live stock of IKEA stores, read-only. The stores are in ${COUNTRY_CODES.join(", ")}.
+
+1. search_products gives item numbers. They differ by country, and so do prices: search in the country of the store.
+2. find_nearby_stores and list_stores give store IDs.
+3. Ask for stock in one call, not store by store or item by item:
+- one item at several stores: find_best_store_for_item ranks the stores near a place or in a country, and compare_store_stock also says where in each store the item is.
+- several items at one store: check_multi_item_stock.
+- a shopping list: find_best_store_for_cart, or check_cart_availability for one store.
+
+Stock is what a customer can take home from the store. It says nothing about delivery.`;
 
 // Every tool only reads. All but the two catalog tools call the live IKEA API, so their answers can change between calls.
 const CATALOG_ONLY = new Set(["list_stores", "find_nearby_stores"]);
@@ -61,7 +74,7 @@ export async function callTool(name: string, args: unknown, cancelled?: AbortSig
 export function createServer(): Server {
   const server = new Server(
     { name: "ikea-mcp", title: "IKEA products and stock", version, websiteUrl: homepage },
-    { capabilities: { tools: {} }, cacheHints: { "tools/list": CACHE_HINT, "server/discover": CACHE_HINT } }
+    { instructions: INSTRUCTIONS, capabilities: { tools: {} }, cacheHints: { "tools/list": CACHE_HINT, "server/discover": CACHE_HINT } }
   );
 
   server.setRequestHandler("tools/list", async () => ({ tools: listTools() }));

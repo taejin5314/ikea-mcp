@@ -561,7 +561,7 @@ Compare stock for one item across multiple stores. Provide explicit `storeIds`, 
 
 `storeIds` takes precedence. If both are given, `countryCode` has no effect, because each stock lookup goes to one
 store by its ID and the store ID decides the market.
-`sortBy: "quantity"` sorts descending, null quantities last, `storeId` as tie-breaker. `sortBy: "storeId"` sorts ascending. Omitting `sortBy` preserves input order.
+`sortBy: "quantity"` sorts descending, null quantities last, `storeId` as tie-breaker. `sortBy: "storeId"` sorts ascending. Without `sortBy`, `storeIds` keep their order, and the stores of a country come in the order of `list_stores`.
 
 **Examples**
 ```json

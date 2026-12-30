@@ -30,13 +30,15 @@ const ItemNo = z
         /^\d{8,9}$/,
         "itemNo must resolve to 8 or 9 digits after stripping non-digit characters"
       )
-  );
+  )
+  .describe("Item number from search_products, such as 20522046 or 205.220.46.");
 
 // The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
 const StoreId = z
   .string()
   .trim()
-  .regex(/^\d{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them");
+  .regex(/^\d{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them")
+  .describe("Store ID from list_stores or find_nearby_stores, such as 026.");
 
 // ── countryCode helpers ───────────────────────────────────────────────────────
 
@@ -67,10 +69,10 @@ const LangCode = z
 
 export const SearchProductsInput = z
   .object({
-    query: z.string().min(1),
+    query: z.string().min(1).describe("Words that name the product, such as BILLY bookcase white. Leave out a price: it does not filter, and hides products that fit."),
     countryCode: marketCode("search"),
     langCode: LangCode.optional(),
-    size: z.number().int().min(1).max(50).default(10),
+    size: z.number().int().min(1).max(50).default(10).describe("How many products to return. To compare prices, ask for more."),
   })
   .transform((d) => ({ ...d, langCode: d.langCode ?? defaultLangCode(d.countryCode) }));
 
@@ -82,9 +84,9 @@ export const CheckStoreStockInput = z.object({
 export const CompareStoreStockInput = z
   .object({
     itemNo: ItemNo,
-    storeIds: z.array(StoreId).min(2).max(10).optional(),
-    countryCode: CountryCodeEnum.optional(),
-    sortBy: z.enum(["quantity", "storeId"]).optional(),
+    storeIds: z.array(StoreId).min(2).max(10).optional().describe("Compare exactly these stores. One of storeIds or countryCode is required."),
+    countryCode: CountryCodeEnum.optional().describe("Compare every store in this country. One of storeIds or countryCode is required."),
+    sortBy: z.enum(["quantity", "storeId"]).optional().describe("quantity puts the highest first. Without it, storeIds keep their order."),
   })
   .refine(
     (d) => d.storeIds !== undefined || d.countryCode !== undefined,
@@ -92,11 +94,11 @@ export const CompareStoreStockInput = z
   );
 
 export const ListStoresInput = z.object({
-  countryCode: CountryCodeEnum.optional(),
+  countryCode: CountryCodeEnum.optional().describe("Only list the stores in this country."),
 });
 
-const Latitude = z.number().min(-90).max(90);
-const Longitude = z.number().min(-180).max(180);
+const Latitude = z.number().min(-90).max(90).describe("Latitude in decimal degrees, e.g. 43.65 for Toronto.");
+const Longitude = z.number().min(-180).max(180).describe("Longitude in decimal degrees, e.g. -79.38 for Toronto.");
 const MaxDistanceKm = z.number().positive().optional().describe("Leave out stores farther than this.");
 
 // A point on the map: the user's city or address, in decimal degrees.
@@ -116,6 +118,8 @@ const placeFields = {
   nearestStores: z.number().int().min(1).max(20).default(5).describe("With near: how many of the closest stores to search."),
   maxDistanceKm: MaxDistanceKm,
 };
+
+const BestStores = z.number().int().min(1).max(50).default(3).describe("How many stores to return, the best first.");
 
 const MAX_DISTANCE_NEEDS_NEAR = "maxDistanceKm needs near";
 
@@ -142,8 +146,8 @@ function hasPlace<T extends PlaceFields>(d: T): d is T & Place {
 }
 
 export const FindNearbyStoresInput = z.object({
-  latitude: Latitude.describe("Latitude in decimal degrees, e.g. 43.65 for Toronto."),
-  longitude: Longitude.describe("Longitude in decimal degrees, e.g. -79.38 for Toronto."),
+  latitude: Latitude,
+  longitude: Longitude,
   countryCode: CountryCodeEnum.optional().describe("Only return stores in this country."),
   maxResults: z.number().int().min(1).max(20).default(5).describe("How many stores to return."),
   maxDistanceKm: MaxDistanceKm,
@@ -152,9 +156,9 @@ export const FindNearbyStoresInput = z.object({
 export const FindBestStoreInput = z
   .object({
     itemNo: ItemNo,
-    minQuantity: z.number().int().min(1).optional(),
+    minQuantity: z.number().int().min(1).optional().describe("Leave out stores that have fewer than this."),
     ...placeFields,
-    maxResults: z.number().int().min(1).max(50).default(3),
+    maxResults: BestStores,
   })
   .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] })
   .refine(hasPlace, { message: NO_PLACE });
@@ -169,18 +173,19 @@ export const GetProductDetailsInput = z
 
 export const CheckMultiItemStockInput = z.object({
   storeId: StoreId,
-  itemNos: z.array(ItemNo).min(1).max(20),
+  itemNos: z.array(ItemNo).min(1).max(20).describe("The items to look up."),
 });
 
 const CartItems = z
   .array(
     z.object({
       itemNo: ItemNo,
-      quantity: z.number().int().min(1).max(99).default(1),
+      quantity: z.number().int().min(1).max(99).default(1).describe("How many the customer wants."),
     })
   )
   .min(1)
-  .max(20);
+  .max(20)
+  .describe("The shopping list.");
 
 export const CheckCartAvailabilityInput = z.object({
   storeId: StoreId,
@@ -191,7 +196,7 @@ export const FindBestStoreForCartInput = z
   .object({
     items: CartItems,
     ...placeFields,
-    maxResults: z.number().int().min(1).max(50).default(3),
+    maxResults: BestStores,
   })
   .refine(maxDistanceHasPlace, { message: MAX_DISTANCE_NEEDS_NEAR, path: ["maxDistanceKm"] })
   .refine(hasPlace, { message: NO_PLACE });
