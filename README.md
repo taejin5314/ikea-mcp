@@ -991,7 +991,7 @@ The `Procfile` in the repo root declares `web: node dist/http.js`. No environmen
 | `ALLOWED_ORIGIN_HOSTNAMES` | none | Host names whose web pages may call `/mcp`, separated by commas, such as `app.example.com` |
 
 Endpoints after deploy:
-- `POST /mcp` — MCP Streamable HTTP
+- `POST /mcp` — MCP Streamable HTTP, for request bodies of up to 1 MB
 - `GET /health` — returns `{"status":"ok"}`
 
 > **Security note:** Set `API_KEY` to protect the `/mcp` endpoint. A request without the key gets 401. `/health` is always open. The server is read-only — no cart, order, or account operations are possible.
@@ -1127,7 +1127,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `restocks: []` | IKEA sent no planned delivery of the item to that store. It usually sends none for an item in stock |
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
-| `itemNo` validation error | Input must resolve to 6–9 digits; see Item numbers above |
+| `must be an item number of 6 to 9 digits` error | The call passed a product name, or a number of another length, as `itemNo`. Pass the `itemNo` that `search_products` gives; see [Item numbers](#item-numbers) |
 | `must be a store ID in digits` error | The call passed a city or a store name as `storeId`. Pass the ID, such as `026`, that `list_stores` or `find_nearby_stores` gives |
 | The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query, which may find it |
 | `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |

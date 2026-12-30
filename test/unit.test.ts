@@ -1838,7 +1838,7 @@ test("every tool that takes an item number says how many digits it has, and the 
   assert.deepEqual(taken, [false, true, true, false]);
 });
 
-// llama.cpp turns the patterns of a chat request's tools into a grammar. Before b10533 (20 August 2026) it refused the request when one had \d.
+// llama.cpp makes a grammar from the patterns of the tools that a chat request offers. Before b10533 (20 August 2026) it could not read \d.
 test("no listed pattern has a shorthand such as \\d", () => {
   const patterns: string[] = [];
   JSON.parse(JSON.stringify(listTools()), (key, value) => {

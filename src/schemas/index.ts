@@ -36,7 +36,7 @@ const ItemNo = z
   .describe("Item number from search_products: 6 to 9 digits, such as 20522046 or 205.220.46.");
 
 // The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
-// [0-9], not \d: llama.cpp before b10533 (20 August 2026) refuses a chat request that offers a tool with \d in a pattern.
+// [0-9], not \d: llama.cpp before b10533 (20 August 2026) cannot read \d in a pattern, and can refuse the whole chat request.
 const StoreId = z
   .string()
   .trim()
@@ -50,7 +50,7 @@ const toUpper = (v: unknown): unknown =>
 
 // Free-form 2-letter ISO country code normalised to uppercase.
 // Used by search and product-detail tools that accept any country code.
-// The tool list has the pattern, so it comes before the change to uppercase and takes "us" as the server does.
+// The tool list shows the pattern, so it must also fit "us": the change to uppercase comes after it.
 const marketCode = (purpose: string) =>
   z
     .string()
