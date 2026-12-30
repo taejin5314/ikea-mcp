@@ -105,9 +105,14 @@ test("an entry of ALLOWED_ORIGIN_HOSTNAMES that is not a host name ends the star
 });
 
 test("with API_KEY set, /mcp needs the key and /health does not", async () => {
-  assert.equal((await callListStores(restricted)).status, 401);
-  assert.equal((await callListStores(restricted, { "x-api-key": "wrong" })).status, 401);
-  assert.equal((await callListStores(restricted, { "x-api-key": "secret" })).status, 200);
+  const wrong = [{}, { "x-api-key": "wrong" }, { Authorization: "Bearer wrong" }, { Authorization: "Basic secret" }] as Record<string, string>[];
+  for (const headers of wrong) {
+    const res = await callListStores(restricted, headers);
+    assert.deepEqual([res.status, res.headers.get("www-authenticate")], [401, "Bearer"], JSON.stringify(headers));
+  }
+  for (const headers of [{ "x-api-key": "secret" }, { Authorization: "Bearer secret" }] as Record<string, string>[]) {
+    assert.equal((await callListStores(restricted, headers)).status, 200, JSON.stringify(headers));
+  }
   const health = await fetch(`${restricted}/health`);
   assert.deepEqual([health.status, await health.json()], [200, { status: "ok" }]);
 });
@@ -118,4 +123,10 @@ test("GET and DELETE on /mcp answer 405: there is no stream to open and no sessi
     assert.equal(res.status, 405, method);
   }
   assert.equal((await fetch(`${open}/other`)).status, 404);
+});
+
+test("LISTEN_HOST keeps the server to one address", async () => {
+  const local = await startServer({ LISTEN_HOST: "127.0.0.1" });
+  assert.equal((await fetch(`${local}/health`)).status, 200);
+  await assert.rejects(fetch(`${local.replace("127.0.0.1", "[::1]")}/health`));
 });

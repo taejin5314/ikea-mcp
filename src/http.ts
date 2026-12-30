@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { originValidation, toNodeHandler } from "@modelcontextprotocol/node";
@@ -5,6 +6,7 @@ import { createMcpHandler, localhostAllowedOrigins } from "@modelcontextprotocol
 import { createServer } from "./server.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
+const LISTEN_HOST = process.env.LISTEN_HOST || undefined; // undefined listens on every address of the machine
 const BODY_LIMIT = 1024 * 1024; // 1 MB
 const API_KEY = process.env.API_KEY ?? "";
 const ALLOWED_ORIGIN_HOSTNAMES = (process.env.ALLOWED_ORIGIN_HOSTNAMES ?? "").split(",").map((host) => host.trim()).filter(Boolean);
@@ -36,6 +38,14 @@ function answersPreflight(req: IncomingMessage, res: ServerResponse): boolean {
   res.setHeader("Access-Control-Allow-Headers", req.headers["access-control-request-headers"] ?? "");
   res.writeHead(204).end();
   return true;
+}
+
+const sha256 = (text: string) => createHash("sha256").update(text).digest();
+
+/** Some clients can send the key only as `Authorization: Bearer`. The digests make a wrong key take as long to compare as a right one. */
+function hasKey({ headers }: IncomingMessage): boolean {
+  const keys = [headers["x-api-key"], headers.authorization?.match(/^Bearer +(.+)$/i)?.[1]];
+  return keys.some((key) => typeof key === "string" && timingSafeEqual(sha256(key), sha256(API_KEY)));
 }
 
 function readBody(req: IncomingMessage): Promise<unknown> {
@@ -78,20 +88,21 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
       return;
     }
 
+    if (url !== "/mcp") {
+      res.writeHead(404).end("Not found");
+      return;
+    }
+
     // Before the key: a preflight request never carries one.
-    if (url === "/mcp" && (!passesOriginCheck(req, res) || answersPreflight(req, res))) return;
+    if (!passesOriginCheck(req, res) || answersPreflight(req, res)) return;
 
-    if (API_KEY && req.headers["x-api-key"] !== API_KEY) {
-      sendJson(res, 401, { error: "unauthorized" });
+    if (API_KEY && !hasKey(req)) {
+      res.setHeader("WWW-Authenticate", "Bearer");
+      sendJson(res, 401, { error: "unauthorized", message: "Send the key of this server in the x-api-key header, or as Authorization: Bearer <key>." });
       return;
     }
 
-    if (url === "/mcp") {
-      await handleMcp(req, res, method === "POST" ? await readBody(req) : undefined);
-      return;
-    }
-
-    res.writeHead(404).end("Not found");
+    await handleMcp(req, res, method === "POST" ? await readBody(req) : undefined);
   } catch (err) {
     const message = err instanceof Error ? err.message : "internal error";
     console.error(`ERROR ${method} ${url}:`, message);
@@ -101,9 +112,10 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
   }
 });
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, LISTEN_HOST, () => {
   const { port } = httpServer.address() as AddressInfo; // PORT=0 takes a free port
-  console.error(`ikea-mcp HTTP listening on http://localhost:${port}/mcp`);
-  console.error(`health: http://localhost:${port}/health`);
-  console.error(`auth: ${API_KEY ? "API_KEY required (x-api-key header)" : "open (set API_KEY to enable)"}`);
+  const address = `http://${LISTEN_HOST ?? "localhost"}:${port}`;
+  console.error(`ikea-mcp HTTP listening on ${address}/mcp`);
+  console.error(`health: ${address}/health`);
+  console.error(`auth: ${API_KEY ? "API_KEY required (x-api-key or Authorization: Bearer header)" : "open (set API_KEY to enable)"}`);
 });

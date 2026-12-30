@@ -18,6 +18,10 @@ and meaning do not change within a major version.
   (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
 - **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
   Pass `"langCode": "en"` for English product names.
+- **The HTTP server also takes its key as `Authorization: Bearer <key>`**, the only way that some clients can send one,
+  such as the Claude API. The answer to a request without the key says how to send it.
+- **A setting for the address that the HTTP server listens on.** With `LISTEN_HOST=127.0.0.1`, other computers on the
+  network cannot reach it.
 - **Web pages can call the HTTP server**, when they are on `localhost` or on a host named in the new setting
   `ALLOWED_ORIGIN_HOSTNAMES`. `/mcp` answers them with the CORS headers that a browser asks for.
 
@@ -45,6 +49,7 @@ and meaning do not change within a major version.
   not exist, answers `-32602` instead of `-32603`. Over HTTP, a body that is not a JSON-RPC message answers code `-32600`
   instead of `-32700`, and a `Content-Type` that only contains `application/json` as part of another type answers status
   415.
+- **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404** instead of 401.
 - **A search in Czechia answers in Czech.** 2.2.0 took `CZ` in `search_products` and `get_product_details` and used
   `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
 
