@@ -21,7 +21,7 @@ function logMcpError(err: Error) {
 }
 
 // One stateless endpoint for both protocol eras: clients that open with `initialize` and 2026-07-28 clients.
-const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcpError }), { onerror: logMcpError });
+const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcpError }), { onerror: logMcpError, maxRequestBodySize: BODY_LIMIT });
 
 // Any web page can make its visitor's browser call a server on that machine or network (DNS rebinding). The browser then
 // names the page's host in Origin. Programs send no Origin, and pass. Answers 403 itself when it returns false.

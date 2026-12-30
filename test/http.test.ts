@@ -1,6 +1,8 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
+import { request } from "node:http";
 import { networkInterfaces } from "node:os";
 
 const servers: ChildProcess[] = [];
@@ -134,6 +136,18 @@ test("GET and DELETE on /mcp answer 405: there is no stream to open and no sessi
 test("a body that is not JSON answers 400 with the JSON-RPC code for a parse error", async () => {
   const res = await post(open, "{");
   assert.deepEqual([res.status, (await res.json()).error?.code], [400, -32700]);
+});
+
+test("a body over 1 MB answers 413", async () => {
+  const ping = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" });
+  assert.equal((await post(open, ping.padEnd(1024 * 1024))).status, 200);
+  // Announces the length and sends nothing: a client that is still sending when the server closes the connection can miss the answer.
+  const headers = { "Content-Type": "application/json", "Content-Length": 1024 * 1024 + 1 };
+  const tooLong = request(`${open}/mcp`, { method: "POST", headers, signal: AbortSignal.timeout(5000) });
+  tooLong.flushHeaders();
+  const [res] = await once(tooLong, "response");
+  tooLong.destroy();
+  assert.equal(res.statusCode, 413);
 });
 
 test("LISTEN_HOST keeps the server to one address", async () => {
