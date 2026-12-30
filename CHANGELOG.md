@@ -42,10 +42,11 @@ ship here.
   `size: Number must be less than or equal to 50`.
 - **The text of an answer is JSON without line breaks and indentation**, a third shorter for a model to read. Its keys and
   values are as before.
-- **Every tool lists the limits of its arguments**, such as 1 to 50 for `maxResults`, so a client can keep to them. Most
-  limits were only known from the error.
-- **A store ID that is not 2 to 5 digits is refused, and so is a country or language code with a character that is not a
-  letter**, such as `U1`. The error says what to pass. Such a value went into the address of the request to IKEA before.
+- **Every tool lists the limits of its arguments**, such as 1 to 50 for the `maxResults` of `find_best_store_for_item`, so
+  a client can keep to them. Most limits were only known from the error.
+- **A store ID that is not 2 to 5 digits is refused, and so is a two-character country or language code that is not two
+  letters**, such as `U1` in `search_products`. The error says what to pass. Such a value went into the address of the
+  request to IKEA before.
 - **`find_best_store_for_item` and `find_best_store_for_cart` take 1 to 100 `storeIds`.** There was no limit, and an
   empty list answered that no store was searched, even with a `countryCode`.
 - **`check_store_stock` no longer lists `countryCode`**, which never had an effect. A call may still pass it, with any
@@ -53,9 +54,10 @@ ship here.
 - **Over stdio, a request still running when the client closes stdin is not answered.** The SDK now takes a closed
   stdin as the client leaving. A script that pipes requests in must keep stdin open until it has read the answers.
 - **Some malformed requests get another error.** A `tools/call` with no tool name, or with the name of a tool that does
-  not exist, answers `-32602` instead of `-32603`. Over HTTP, a body that is not a JSON-RPC message answers code `-32600`
-  instead of `-32700`.
-- **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404** instead of 401.
+  not exist, answers `-32602` instead of `-32603`. Over HTTP, a JSON object that is not a JSON-RPC message answers code
+  `-32600` instead of `-32700`.
+- **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404 without the key too.** It
+  answered 401 before.
 - **A search in Czechia answers in Czech.** 2.1.0 took `CZ` in `search_products` and `get_product_details` and used
   `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
 
