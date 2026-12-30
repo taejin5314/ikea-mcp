@@ -4,7 +4,7 @@ import { storeLabel } from "../data/stores.js";
 export type LeftOutReason =
   | "unknown_store" // IKEA does not know the store id (error 405)
   | "not_stocked" // the store does not stock the item (error 404)
-  | "store_error" // IKEA answered another error for this store
+  | "store_error" // IKEA answered another error for this store, or did not answer
   | "not_sold_here" // the item is not in this store's range
   | "no_quantity" // no cash-and-carry quantity
   | "below_min_quantity";

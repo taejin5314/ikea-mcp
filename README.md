@@ -299,13 +299,14 @@ instead of missing without a word.
 - **Two transports from one server.** stdio for local clients and stateless Streamable HTTP for remote ones, with
   optional `x-api-key` auth on `/mcp` and an open `/health` endpoint.
 - **Fan-out with limits.** A country-wide query asks every store in parallel, capped at 10 concurrent requests,
-  with one retry on 5xx, 429 or network errors and `Retry-After` respected.
+  with one retry on 5xx, 429 or network errors and `Retry-After` respected. A store that IKEA does not answer for is
+  named in the answer, and the other stores are answered as usual.
 - **Errors that mean something.** A 404 is "not stocked here", a 405 is "not a valid store" and `inRange: false`
   is "not sold in this market"; each comes back as data on the row instead of failing the whole call, so an
   assistant can explain a partial answer.
 - **Failures the assistant can read.** Invalid arguments and upstream failures come back as tool results marked
-  `isError`, naming the field to fix, instead of protocol errors a client may hide. Every request to IKEA times out
-  after 10 seconds.
+  `isError`, naming the field to fix, instead of protocol errors a client may hide. A request to IKEA times out after
+  10 seconds, and a whole tool call after 30.
 - **A changed IKEA response is noticed.** IKEA's search and stock responses are checked against zod schemas where they
   enter the server. When IKEA renames or moves a field that the server requires, such as a product's name or price, the
   call fails with an error that names the field. When only some products on a page do not fit, `search_products` answers
@@ -575,6 +576,8 @@ output.
 
 **Detecting partial failures:** rows with `errors` containing any code other than `404` indicate a store-level or API failure (e.g. `405` = invalid store ID). Rows with only `404` errors mean the item is simply not stocked at that store — this is expected, not a failure.
 
+Code `0` is this server's own. It means that IKEA did not answer for the store, so its stock is not known. `message` says what came back, such as `HTTP 503`, or `no response`. The call fails only when IKEA answers for none of the stores, or for none of the first ten.
+
 ---
 
 ### `check_multi_item_stock`
@@ -693,7 +696,7 @@ Every call needs a place: `storeIds`, `near` or `countryCode`. `storeIds` takes 
 |---|---|
 | `unknown_store` | IKEA does not know the store ID (error 405). Use `list_stores` to find valid IDs |
 | `not_stocked` | The store does not stock the item (error 404) |
-| `store_error` | IKEA answered another error for this store |
+| `store_error` | IKEA answered another error for this store, or did not answer. The store may have the item: call again |
 | `not_sold_here` | The item is not sold at this store (`inRange: false`) |
 | `no_quantity` | IKEA gave no cash-and-carry quantity, as when the store is out of stock |
 | `below_min_quantity` | The store has the item, but less than `minQuantity` |
@@ -782,7 +785,7 @@ Every call needs a place, as for `find_best_store_for_item`: `storeIds` takes pr
 
 `fulfilledCount` is the number of items with `sufficient: true`. Stores are sorted by `fulfilledCount`, highest first. Ties are broken by distance when `near` is given, then by total stock, highest first, then by `storeId`. With `near`, each row also has `distanceKm`.
 
-`searched` and `leftOut` work as for `find_best_store_for_item`. This tool ranks every store it asked, even one that has none of the items, so the only reason it leaves a store out is `unknown_store`. Store `149` above was ranked too, but `maxResults` is 1.
+`searched` and `leftOut` work as for `find_best_store_for_item`. This tool ranks every store that IKEA answers for, even one that has none of the items, so it leaves a store out only as `unknown_store` or `store_error`. Store `149` above was ranked too, but `maxResults` is 1.
 
 ---
 
@@ -1098,7 +1101,8 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 
 - Fan-out requests (country-wide `compare_store_stock` / `find_best_store_for_item`) are capped at **10 concurrent** outbound requests.
 - `fetchJson` retries **once** after 500 ms on 5xx, 429, or network errors. 404 and 405 are not retried (they are semantic responses, not transient failures).
-- `Retry-After` header is respected for 429 responses.
+- `Retry-After` header is respected for 5xx and 429 responses. When it asks for a longer wait than the call has left, there is no retry.
+- A tool call gives IKEA **30 seconds** in all. A tool that asks many stores then answers with the stores it has, and names the others.
 - Do not use in high-frequency loops — the upstream IKEA API has no published rate limit but will block repeated bursts.
 
 ## Troubleshooting
@@ -1107,6 +1111,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 |---|---|
 | `405` in `errors` | Invalid `storeId` — use `list_stores` to find valid IDs |
 | `404` in `errors` | Item not stocked at that store |
+| `0` in `errors`, or `store_error` in `leftOut` | IKEA did not answer for that store. Call again, or ask for that store alone |
 | `inRange: false`, empty `errors` | Item not sold at that store or in that market — search with the matching `countryCode` |
 | `find_best_store_for_item` returns `"stores": []` | No store asked could be ranked. `leftOut` gives each store's reason, such as `not_sold_here` or `below_min_quantity`. With `"searched": 0`, no store is within `maxDistanceKm` |
 | `Say where to look` error from a ranking tool | The call had none of `near`, `countryCode` and `storeIds`. Pass one; the tools never search every store |

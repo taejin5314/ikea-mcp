@@ -28,6 +28,16 @@ and meaning do not change within a major version.
 - **A search in Czechia answers in Czech.** 2.2.0 took `CZ` in `search_products` and `get_product_details` and used
   `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
 
+### Fixed
+
+- **One store that IKEA does not answer for no longer fails the whole answer.** `compare_store_stock`,
+  `find_best_store_for_item` and `find_best_store_for_cart` answered an error when the request for one store failed or
+  timed out, even with 60 other stores answered. The ranking tools now put that store in `leftOut` with the reason
+  `store_error`, and `compare_store_stock` gives it a row with the new error code `0`. The call still fails when IKEA
+  answers for none of the first ten stores.
+- **A tool call ends after 30 seconds.** Nothing limited the whole call before, and a `Retry-After` of two minutes from
+  IKEA made it wait two minutes.
+
 ## 2.2.0
 
 ### Added
