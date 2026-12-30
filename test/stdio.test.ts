@@ -1,11 +1,15 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { listTools } from "../src/server.js";
 
+const servers: ChildProcess[] = [];
+after(() => servers.forEach((server) => server.kill()));
+
 function startServer() {
   const server = spawn(process.execPath, ["--import", "tsx/esm", "src/index.ts"], { stdio: ["pipe", "pipe", "inherit"] });
+  servers.push(server);
   const lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]();
   const send = (message: object) => server.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
   let id = 0;

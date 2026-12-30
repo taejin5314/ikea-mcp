@@ -12,6 +12,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       matrix:
         node: [20, 22]
@@ -30,6 +31,7 @@ jobs:
   # prompts or resources made for the suite.
   conformance:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +45,7 @@ jobs:
       - name: The ikea-mcp command answers over stdio
         run: |
           hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
-          (echo "$hello"; sleep 3) | "$RUNNER_TEMP/user/node_modules/.bin/ikea-mcp" | grep '"name":"ikea-mcp"'
+          (echo "$hello"; sleep 3) | "$RUNNER_TEMP/user/node_modules/.bin/ikea-mcp" | jq -e '.result.serverInfo.name == "ikea-mcp"'
       - name: The HTTP server passes the conformance suite
         run: |
           node "$RUNNER_TEMP/user/node_modules/ikea-mcp/dist/http.js" &
