@@ -34,6 +34,9 @@ import type { CountryCode } from "./countries.js";
 //   least one. 1319, 1330, 1337, 669, 1015, 1224, 1322, 1348, 1176 and 1324 answered for the small items only.
 // 1346 (Sant Pere de Ribes, ES, opened 2026-12-15) added 2026-12-22 with `node scripts/audit-catalog.mjs --probe`: 744 for
 //   FRAKTA 20611108. IKEA's list calls it "Parc d Oci - RELOCATION"; the label has the name in its address.
+// CZ stores added 2026-12-29 from IKEA's Czech store list with `node scripts/audit-catalog.mjs --probe`, one stock
+//   request per store for 00263850 (BILLY), 20611108 (FRAKTA) and 10270478 (POKAL): all four answered a quantity
+//   for each item.
 // TODO: 448, 612, 634, 652, 661, 663, 692, 693 — valid API IDs, city/country unknown.
 
 export interface StoreRecord {
@@ -410,6 +413,11 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "887", name: "Shin Misato", city: "Tokyo", countryCode: "JP" },
   { storeId: "1176", name: "Bay Quarter", city: "Yokohama", countryCode: "JP" },
   { storeId: "1324", name: "Lalaport", city: "Toyosu", countryCode: "JP" },
+  // ── Czechia ──────────────────────────────────────────────────────────────────
+  { storeId: "178", name: "Zlicin", city: "Praha", countryCode: "CZ" },
+  { storeId: "278", city: "Brno", countryCode: "CZ" },
+  { storeId: "309", city: "Ostrava", countryCode: "CZ" },
+  { storeId: "408", name: "Cerny Most", city: "Praha", countryCode: "CZ" },
 ];
 
 /**

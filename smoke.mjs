@@ -254,6 +254,7 @@ try {
     { code: "DK", locale: "dk/da", query: "billy", itemNo: "00263850", storeId: "094", currency: "DKK", stores: 6, foreign: { inRange: false, errors: "" } },
     { code: "FI", locale: "fi/fi", query: "billy", itemNo: "00263850", storeId: "202", currency: "EUR", stores: 6, foreign: { inRange: false, errors: "" } },
     { code: "JP", locale: "jp/ja", query: "billy", itemNo: "00522047", storeId: "447", currency: "JPY", stores: 12, foreign: { inRange: null, errors: "404" } },
+    { code: "CZ", locale: "cz/cs", query: "billy", itemNo: "00263850", storeId: "178", currency: "CZK", stores: 4, foreign: { inRange: false, errors: "" } },
   ];
   const products = [];
   const stockRows = [];

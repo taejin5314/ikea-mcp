@@ -324,7 +324,7 @@ instead of missing without a word.
 ## Limitations
 
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
-- Only the countries under [Supported countries](#supported-countries), with 342 stores in all: every store and
+- Only the countries under [Supported countries](#supported-countries), with 346 stores in all: every store and
   small-format store IKEA lists as selling cash-and-carry in those countries.
   Plan-and-order points are excluded because they carry no stock.
 - The ranking tools search one place per call: `near`, `countryCode` or `storeIds`. Item numbers differ by country,
@@ -440,7 +440,7 @@ List the stores in the catalog, with their IDs and labels.
 |---|---|---|---|
 | `countryCode` | a code under [Supported countries](#supported-countries) | — | no |
 
-Without `countryCode`, the tool lists all 342 stores.
+Without `countryCode`, the tool lists all 346 stores.
 
 **Output** for `{ "countryCode": "NO" }`, shortened to two of the eight stores
 ```json
@@ -1082,11 +1082,13 @@ When a store's market does not sell an item, the stock tools answer in one of tw
 | Denmark | `DK` | 6 | Danish (`da`) |
 | Finland | `FI` | 6 | Finnish (`fi`) |
 | Japan | `JP` | 12 | Japanese (`ja`) |
-| **All** | | **342** | |
+| Czechia | `CZ` | 4 | Czech (`cs`) |
+| **All** | | **346** | |
 
 A search uses the country's default language unless you pass `langCode`. Pass `"langCode": "en"` for English product
 names where the country's IKEA site has an English version; the prices and item numbers stay the same. On 3 December 2026
 Norway, South Korea, Japan, Germany and Sweden answered in English, and France and Italy answered that they have no English site.
+Czechia answered in English on 29 December 2026.
 
 Use `list_stores` to get the current catalog. Every store in it answered the stock API when it was added, and a weekly job checks the catalog against IKEA's store lists. To add a store or a country, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

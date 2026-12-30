@@ -350,4 +350,8 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "887": { lat: 35.8562, lon: 139.8704 }, // IKEA Tokyo - Shin Misato
   "1176": { lat: 35.4666, lon: 139.6266 }, // IKEA Yokohama - Bay Quarter
   "1324": { lat: 35.6558, lon: 139.7929 }, // IKEA Toyosu - Lalaport
+  "178": { lat: 50.0511, lon: 14.2984 }, // IKEA Praha - Zlicin
+  "278": { lat: 49.1555, lon: 16.6274 }, // IKEA Brno
+  "309": { lat: 49.7991, lon: 18.2277 }, // IKEA Ostrava
+  "408": { lat: 50.1043, lon: 14.5873 }, // IKEA Praha - Cerny Most
 };
