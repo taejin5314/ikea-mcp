@@ -475,6 +475,12 @@ test("storeIdsByCountry — the ten countries added from IKEA's lists on 2026-12
   assert.equal(storeLabel("447"), "447 (Bay, Tokyo, JP)");
 });
 
+test("storeIdsByCountry — CZ returns the four Czech stores in store-ID order, with their labels", () => {
+  assert.deepEqual(storeIdsByCountry("CZ"), ["178", "278", "309", "408"]);
+  assert.equal(storeLabel("178"), "178 (Zlicin, Praha, CZ)");
+  assert.equal(storeLabel("278"), "278 (Brno, CZ)");
+});
+
 test("storeIdsByCountry — the countries partition all stores exactly", () => {
   const byCountry = COUNTRY_CODES.map((cc) => storeIdsByCountry(cc));
   const all = allStoreIds();
@@ -667,6 +673,7 @@ test("countries — every country has a default language", () => {
   }
   assert.deepEqual(DEFAULT_LANG_CODE, { US: "en", CA: "en", NO: "no", KR: "ko", GB: "en", IE: "en", AU: "en",
     DE: "de", FR: "fr", IT: "it", SE: "sv", ES: "es", NL: "nl", PL: "pl", DK: "da", FI: "fi", JP: "ja",
+    CZ: "cs",
   });
 });
 
@@ -1457,7 +1464,7 @@ test("list_stores — countryCode KR returns the six Korean stores", async () =>
 
 test("list_stores — no filter returns every store with correct country tags", async () => {
   const { stores } = await listStores({});
-  assert.equal(stores.length, 342);
+  assert.equal(stores.length, 346);
   assert.equal(stores.filter((s) => s.countryCode === "US").length, 61);
   assert.equal(stores.filter((s) => s.countryCode === "CA").length, 16);
   assert.equal(stores.filter((s) => s.countryCode === "NO").length, 8);
@@ -1475,6 +1482,7 @@ test("list_stores — no filter returns every store with correct country tags", 
   assert.equal(stores.filter((s) => s.countryCode === "DK").length, 6);
   assert.equal(stores.filter((s) => s.countryCode === "FI").length, 6);
   assert.equal(stores.filter((s) => s.countryCode === "JP").length, 12);
+  assert.equal(stores.filter((s) => s.countryCode === "CZ").length, 4);
   for (const cc of COUNTRY_CODES) {
     assert.equal(stores.filter((s) => s.countryCode === cc).length, storeIdsByCountry(cc).length, cc);
   }
@@ -1646,7 +1654,7 @@ test("every coordinate belongs to a catalog store and is a plausible place for i
     GB: [49.8, 60.9, -8.7, 1.8], IE: [51.3, 55.5, -10.7, -5.9], AU: [-44, -10, 112, 154],
     DE: [47.2, 55.1, 5.8, 15.1], FR: [41.3, 51.2, -5.2, 9.6], IT: [36.6, 47.1, 6.6, 18.6], SE: [55.3, 69.1, 10.9, 24.2],
     ES: [35.9, 43.8, -9.4, 4.4], NL: [50.7, 53.6, 3.3, 7.3], PL: [49.0, 54.9, 14.1, 24.2], DK: [54.5, 57.8, 8.0, 15.2],
-    FI: [59.7, 70.1, 20.5, 31.6], JP: [24.0, 45.6, 122.9, 145.9],
+    FI: [59.7, 70.1, 20.5, 31.6], JP: [24.0, 45.6, 122.9, 145.9], CZ: [48.5, 51.1, 12.0, 18.9],
   } as const;
   for (const [storeId, at] of Object.entries(STORE_COORDINATES)) {
     const country = storeCountry(storeId);

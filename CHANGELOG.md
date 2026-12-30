@@ -9,6 +9,10 @@ and meaning do not change within a major version.
 
 - **Clients of MCP protocol version `2026-07-28` can connect**, over stdio and HTTP. Clients of the older versions
   connect as before and get the same tools and answers.
+- **Czechia.** `countryCode` takes `CZ` in every tool, and `near` finds its four stores: `178` (Zlicin, Praha), `278`
+  (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
+- **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
+  Pass `"langCode": "en"` for English product names.
 
 ### Changed
 
@@ -21,6 +25,8 @@ and meaning do not change within a major version.
 - **Some malformed requests get another error.** A `tools/call` with no tool name answers `-32602` instead of
   `-32603`. Over HTTP, a body that is not a JSON-RPC message answers code `-32600` instead of `-32700`, and a
   `Content-Type` that only contains `application/json` as part of another type answers status 415.
+- **A search in Czechia answers in Czech.** 2.2.0 took `CZ` in `search_products` and `get_product_details` and used
+  `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
 
 ## 2.2.0
 
