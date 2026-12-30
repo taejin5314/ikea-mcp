@@ -86,7 +86,7 @@ export const CompareStoreStockInput = z
     itemNo: ItemNo,
     storeIds: z.array(StoreId).min(2).max(10).optional().describe("Compare exactly these stores. One of storeIds or countryCode is required."),
     countryCode: CountryCodeEnum.optional().describe("Compare every store in this country. One of storeIds or countryCode is required."),
-    sortBy: z.enum(["quantity", "storeId"]).optional().describe("quantity puts the highest first. Without it, the stores keep the order they were given in."),
+    sortBy: z.enum(["quantity", "storeId"]).optional().describe("quantity puts the highest first. Without it, storeIds keep their order."),
   })
   .refine(
     (d) => d.storeIds !== undefined || d.countryCode !== undefined,
