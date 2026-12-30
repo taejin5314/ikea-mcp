@@ -1,9 +1,8 @@
 import { FindBestStoreInput } from "../schemas/index.js";
-import { getStoreStock, projectStock } from "../services/ikea.js";
+import { getStockAtStores, projectStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
 import { leftOutStore, stockVerdict, type Ranking } from "./ranking.js";
-import { pMap } from "../utils/http.js";
 import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForItemTool = {
@@ -36,15 +35,10 @@ export const findBestStoreForItemTool = {
     const input = FindBestStoreInput.parse(rawInput);
     const { storeIds: targetIds, distances } = resolveTargets(input);
 
-    const results = await pMap(
-      targetIds,
-      async (storeId) => {
-        const data = await getStoreStock(input.itemNo, storeId, "us");
-        const stock = projectStock(data);
-        return { storeId, stock, verdict: stockVerdict(stock, input.minQuantity) };
-      },
-      10
-    );
+    const results = (await getStockAtStores([input.itemNo], targetIds)).map(({ storeId, response }) => {
+      const stock = projectStock(response);
+      return { storeId, stock, verdict: stockVerdict(stock, input.minQuantity) };
+    });
 
     const leftOut = results.flatMap((r) => (r.verdict === "ranked" ? [] : [leftOutStore(r.storeId, r.verdict, distances)]));
     const stores = results

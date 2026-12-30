@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fetchJson } from "../utils/http.js";
+import { CALL_TIMEOUT_MS, failureReason, fetchJson, pMap } from "../utils/http.js";
 import { NoItemError, NoSiteError, UpstreamShapeError } from "../utils/errors.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
@@ -235,11 +235,17 @@ function readSearchPage(json: unknown): SearchPage {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function annotateStockErrors(errors: StockResponse["errors"]) {
-  return errors?.map((e) => ({
-    ...e,
-    meaning: e.code === 404 ? "item not stocked at this store" : e.code === 405 ? "store ID does not exist" : "unknown",
-  }));
+/** This server's own code; the others are IKEA's. */
+const NO_ANSWER = 0;
+
+const ERROR_MEANINGS: Record<number, string> = {
+  [NO_ANSWER]: "no usable answer from IKEA for this store; try again",
+  404: "item not stocked at this store",
+  405: "store ID does not exist",
+};
+
+function annotateStockError(e: StockError) {
+  return { ...e, meaning: ERROR_MEANINGS[e.code] ?? "unknown" };
 }
 
 function projectSalesLocation(l: StockSalesLocation) {
@@ -275,7 +281,7 @@ function projectAvailability(result: StockResponse, a: StockAvailabilityItem | u
 export function projectStock(result: StockResponse) {
   return {
     ...projectAvailability(result, result.availabilities?.[0]),
-    errors: annotateStockErrors(result.errors) ?? [],
+    errors: (result.errors ?? []).map(annotateStockError),
   };
 }
 
@@ -289,28 +295,13 @@ export function projectMultiItemStock(result: StockResponse, itemNos: string[]) 
   for (const e of result.errors ?? []) {
     if (e.details?.itemNo) errorByItemNo.set(e.details.itemNo, e);
   }
-  // 405 = store doesn't exist — applies to all items
-  const storeError = result.errors?.find((e) => e.code === 405);
+  // An error that names no item is about the store, such as 405, so it applies to every item.
+  const storeError = result.errors?.find((e) => !e.details?.itemNo);
 
   return itemNos.map((itemNo) => {
-    if (storeError) {
-      return {
-        itemNo,
-        ...projectAvailability(result, undefined),
-        errors: [{ ...storeError, meaning: "store ID does not exist" }],
-      };
-    }
     const a = byItemNo.get(itemNo);
-    if (a) {
-      return { itemNo, ...projectAvailability(result, a), errors: [] as typeof annotatedNotStocked };
-    }
-    const itemErr = errorByItemNo.get(itemNo);
-    const annotatedNotStocked = [
-      itemErr
-        ? { ...itemErr, meaning: itemErr.code === 404 ? "item not stocked at this store" : "unknown" }
-        : { code: 404, message: "Not found", meaning: "item not stocked at this store" },
-    ];
-    return { itemNo, ...projectAvailability(result, undefined), errors: annotatedNotStocked };
+    const error = errorByItemNo.get(itemNo) ?? storeError ?? { code: 404, message: "Not found" };
+    return { itemNo, ...projectAvailability(result, a), errors: a ? [] : [annotateStockError(error)] };
   });
 }
 
@@ -375,12 +366,50 @@ export async function getProductDetails(
 
 export async function getMultiItemStock(
   itemNos: string[],
-  storeId: string
+  storeId: string,
+  deadline?: number
 ): Promise<StockResponse> {
   const url =
     `${STOCK_BASE}/sto/${storeId}` +
     `?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks,SalesLocations`;
-  return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }));
+  return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, deadline));
+}
+
+const STORES_AT_ONCE = 10;
+
+/**
+ * IKEA's stock answer for each store, in the order given.
+ * A store that IKEA gives no usable answer for gets a NO_ANSWER error in its place, so that it does not cost the
+ * caller the other stores. Throws when that goes for all of the first ten, and then asks for no others.
+ */
+export async function getStockAtStores(
+  itemNos: string[],
+  storeIds: string[]
+): Promise<{ storeId: string; response: StockResponse }[]> {
+  const deadline = Date.now() + CALL_TIMEOUT_MS;
+  let answered = false;
+  let failed = 0;
+  let onFirstAnswer!: () => void;
+  const firstAnswer = new Promise<void>((resolve) => (onFirstAnswer = resolve));
+  return pMap(
+    storeIds,
+    async (storeId) => {
+      try {
+        const response = await getMultiItemStock(itemNos, storeId, deadline);
+        answered = true;
+        onFirstAnswer();
+        return { storeId, response };
+      } catch (err) {
+        failed++;
+        if (!answered && failed === Math.min(STORES_AT_ONCE, storeIds.length)) throw err;
+        // IKEA may be down. Do not ask for one more store before some store has answered.
+        await firstAnswer;
+        const error = { code: NO_ANSWER, message: failureReason(err) };
+        return { storeId, response: { errors: [error], timestamp: new Date().toISOString() } };
+      }
+    },
+    STORES_AT_ONCE
+  );
 }
 
 export async function getStoreStock(

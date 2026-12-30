@@ -1,7 +1,6 @@
 import { CompareStoreStockInput } from "../schemas/index.js";
-import { getStoreStock, projectStock } from "../services/ikea.js";
+import { getStockAtStores, projectStock } from "../services/ikea.js";
 import { storeLabel, storeIdsByCountry } from "../data/stores.js";
-import { pMap } from "../utils/http.js";
 import { COUNTRY_CODES, COUNTRY_CODES_TEXT, type CountryCode } from "../data/countries.js";
 
 export const compareStoreStockTool = {
@@ -22,17 +21,11 @@ export const compareStoreStockTool = {
     const input = CompareStoreStockInput.parse(rawInput);
     const targetIds = input.storeIds
       ?? storeIdsByCountry(input.countryCode as CountryCode);
-    const apiCountry = input.countryCode?.toLowerCase() ?? "us";
-    const results = await pMap(
-      targetIds,
-      (storeId) =>
-        getStoreStock(input.itemNo, storeId, apiCountry).then((data) => ({
-          storeId,
-          storeLabel: storeLabel(storeId) ?? storeId,
-          ...projectStock(data),
-        })),
-      10
-    );
+    const results = (await getStockAtStores([input.itemNo], targetIds)).map(({ storeId, response }) => ({
+      storeId,
+      storeLabel: storeLabel(storeId) ?? storeId,
+      ...projectStock(response),
+    }));
     if (input.sortBy === "quantity") {
       results.sort((a, b) => {
         const diff = (b.quantity ?? -Infinity) - (a.quantity ?? -Infinity);

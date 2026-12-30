@@ -1,9 +1,8 @@
 import { FindBestStoreForCartInput } from "../schemas/index.js";
-import { getMultiItemStock, projectMultiItemStock } from "../services/ikea.js";
+import { getStockAtStores, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
-import { leftOutStore, type Ranking } from "./ranking.js";
-import { pMap } from "../utils/http.js";
+import { leftOutStore, stockVerdict, type Ranking } from "./ranking.js";
 import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForCartTool = {
@@ -11,7 +10,7 @@ export const findBestStoreForCartTool = {
   description:
     "Find the best store to buy multiple items in one trip. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
     "Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. " +
-    "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store). " +
+    "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store or store_error). " +
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   inputSchema: {
     type: "object" as const,
@@ -48,21 +47,16 @@ export const findBestStoreForCartTool = {
     const { storeIds: targetIds, distances } = resolveTargets(input);
     const itemNos = input.items.map((i) => i.itemNo);
 
-    const storeResults = await pMap(
-      targetIds,
-      async (storeId) => {
-        const data = await getMultiItemStock(itemNos, storeId);
-        const projected = projectMultiItemStock(data, itemNos);
-        return { storeId, projected };
-      },
-      10,
-    );
+    const storeResults = (await getStockAtStores(itemNos, targetIds)).map(({ storeId, response }) => {
+      const projected = projectMultiItemStock(response, itemNos);
+      // An error about the store comes back on every item.
+      const storeFailure = (["unknown_store", "store_error"] as const).find((reason) => projected.every((p) => stockVerdict(p) === reason));
+      return { storeId, projected, storeFailure };
+    });
 
-    // A 405 means IKEA does not know the store, and it comes back on every item.
-    const isUnknown = (r: (typeof storeResults)[number]) => r.projected[0]?.errors.some((e) => e.code === 405) ?? false;
-    const leftOut = storeResults.filter(isUnknown).map((r) => leftOutStore(r.storeId, "unknown_store", distances));
+    const leftOut = storeResults.flatMap((r) => (r.storeFailure ? [leftOutStore(r.storeId, r.storeFailure, distances)] : []));
     const scored = storeResults
-      .filter((r) => !isUnknown(r))
+      .filter((r) => !r.storeFailure)
       .map(({ storeId, projected }) => {
         const items = input.items.map((item, i) => {
           const p = projected[i];
