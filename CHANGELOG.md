@@ -13,6 +13,8 @@ and meaning do not change within a major version.
   (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
 - **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
   Pass `"langCode": "en"` for English product names.
+- **Web pages can call the HTTP server**, when they are on `localhost` or on a host named in the new setting
+  `ALLOWED_ORIGIN_HOSTNAMES`. `/mcp` answers them with the CORS headers that a browser asks for.
 
 ### Changed
 
@@ -37,6 +39,12 @@ and meaning do not change within a major version.
   answers for none of the stores, or for none of the first ten.
 - **A tool call ends after 30 seconds.** Nothing limited the whole call before, and a `Retry-After` of two minutes from
   IKEA made it wait two minutes.
+- **Another site's web page can no longer call the HTTP server through a visitor's browser.** The MCP specification
+  requires this check, and the server did not have it. `/mcp` now answers 403 to a request with an `Origin` header,
+  unless the page is on `localhost` or its host is in `ALLOWED_ORIGIN_HOSTNAMES`. Other MCP clients send no `Origin` and
+  connect as before.
+- **`GET` and `DELETE` on `/mcp` answer 405 instead of 404**, as the MCP specification asks. The official client reported
+  `Failed to open SSE stream: Not Found` on every connection.
 
 ## 2.2.0
 
