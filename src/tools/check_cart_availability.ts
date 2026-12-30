@@ -1,4 +1,4 @@
-import { CheckCartAvailabilityInput } from "../schemas/index.js";
+import { CheckCartAvailabilityInput, advertisedSchema } from "../schemas/index.js";
 import { getMultiItemStock, type StockResponse } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 
@@ -6,26 +6,7 @@ export const checkCartAvailabilityTool = {
   name: "check_cart_availability",
   description:
     "Check whether all items in a shopping list are available in sufficient quantity at a single IKEA store. inRange: false on an item means the item is not sold at that store or in that country's market; null means the upstream response carried no range information.",
-  inputSchema: {
-    type: "object" as const,
-    properties: {
-      storeId: { type: "string" },
-      items: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            itemNo: { type: "string" },
-            quantity: { type: "number", default: 1 },
-          },
-          required: ["itemNo"],
-        },
-        minItems: 1,
-        maxItems: 20,
-      },
-    },
-    required: ["storeId", "items"],
-  },
+  inputSchema: advertisedSchema(CheckCartAvailabilityInput),
   async handler(rawInput: unknown) {
     const input = CheckCartAvailabilityInput.parse(rawInput);
     const itemNos = input.items.map((i) => i.itemNo);

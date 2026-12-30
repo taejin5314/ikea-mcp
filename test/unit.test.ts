@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { COUNTRY_CODES, DEFAULT_LANG_CODE, defaultLangCode, isCountryCode } from "../src/data/countries.js";
 import { listStoresTool } from "../src/tools/list_stores.js";
+import { checkStoreStockTool } from "../src/tools/check_store_stock.js";
 import { compareStoreStockTool } from "../src/tools/compare_store_stock.js";
 import { findBestStoreForItemTool } from "../src/tools/find_best_store_for_item.js";
 import { findBestStoreForCartTool } from "../src/tools/find_best_store_for_cart.js";
@@ -426,7 +427,7 @@ test("checkStockResponse names a missing restock date and a wrong-typed aisle", 
 
 // ── compareStoreStock input resolution ───────────────────────────────────────
 
-import { CompareStoreStockInput, CheckCartAvailabilityInput, FindBestStoreForCartInput, FindNearbyStoresInput, ListStoresInput, CheckMultiItemStockInput, FindBestStoreInput, SearchProductsInput, GetProductDetailsInput } from "../src/schemas/index.js";
+import { CheckStoreStockInput, CompareStoreStockInput, CheckCartAvailabilityInput, FindBestStoreForCartInput, FindNearbyStoresInput, ListStoresInput, CheckMultiItemStockInput, FindBestStoreInput, SearchProductsInput, GetProductDetailsInput } from "../src/schemas/index.js";
 
 test("compareStoreStock — storeIds provided, no countryCode: uses storeIds", () => {
   const input = CompareStoreStockInput.parse({ itemNo: "20522046", storeIds: ["399", "026"] });
@@ -1776,12 +1777,77 @@ test("the ranking tools reject a call that names no place, say how to fix it, an
   }
 });
 
-test("tool schemas — the ranking tools say a place is required, without anyOf or oneOf at the top level", () => {
+test("tool schemas — the ranking tools say a place is required, and no tool has anyOf or oneOf at the top level", () => {
   for (const tool of [findBestStoreForItemTool, findBestStoreForCartTool]) {
-    const schema = tool.inputSchema as Record<string, unknown>;
-    assert.equal(schema.anyOf ?? schema.oneOf ?? schema.allOf, undefined, tool.name);
     assert.match(tool.description, /needs near, countryCode or storeIds/, tool.name);
   }
+  for (const { name, inputSchema } of listTools()) {
+    const schema = inputSchema as Record<string, unknown>;
+    assert.equal(schema.anyOf ?? schema.oneOf ?? schema.allOf, undefined, name);
+  }
+});
+
+test("a store ID, country or language that cannot exist is refused before IKEA is asked, and the error says what fits", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
+  const itemNo = "20522046";
+  const items = [{ itemNo }];
+  const storeId = "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them";
+  const country = "countryCode: must be two letters, such as US";
+  const language = "langCode: must be two letters, such as en";
+  const calls: [string, object, string][] = [
+    ["check_store_stock", { itemNo, storeId: "256/x" }, `storeId: ${storeId}`],
+    ["check_multi_item_stock", { itemNos: [itemNo], storeId: "6" }, `storeId: ${storeId}`],
+    ["check_cart_availability", { items, storeId: "" }, `storeId: ${storeId}`],
+    ["compare_store_stock", { itemNo, storeIds: ["256", "Etobicoke"] }, `storeIds.1: ${storeId}`],
+    ["find_best_store_for_item", { itemNo, storeIds: ["256?"] }, `storeIds.0: ${storeId}`],
+    ["find_best_store_for_cart", { items, storeIds: ["123456"] }, `storeIds.0: ${storeId}`],
+    ["search_products", { query: "billy", countryCode: "U/" }, country],
+    ["search_products", { query: "billy", langCode: "e?" }, language],
+    ["get_product_details", { itemNo, countryCode: "12" }, country],
+    ["get_product_details", { itemNo, langCode: ".." }, language],
+  ];
+  try {
+    for (const [name, args, message] of calls) {
+      const result = (await callTool(name, args)) as ToolCallResult;
+      assert.equal(result.isError, true, `${name} ${JSON.stringify(args)}`);
+      assert.equal(result.content[0].text, `Invalid input for ${name}: ${message}. Fix the arguments and call the tool again.`);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("the ranking tools refuse a list of no stores, which countryCode does not fill in, and a list of over 100", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
+  const lists: [string[], RegExp][] = [
+    [[], /: storeIds: Too small: expected array to have >=1 items/],
+    [allStoreIds().slice(0, 101), /: storeIds: Too big: expected array to have <=100 items/],
+  ];
+  try {
+    for (const [storeIds, message] of lists) {
+      for (const [name, what] of [["find_best_store_for_item", { itemNo: "20522046" }], ["find_best_store_for_cart", { items: [{ itemNo: "20522046" }] }]] as const) {
+        const result = (await callTool(name, { ...what, storeIds, countryCode: "CA" })) as ToolCallResult;
+        assert.equal(result.isError, true, `${name} with ${storeIds.length} stores`);
+        assert.match(result.content[0].text, message);
+      }
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("the stock tools take the ID of every store in the catalog, spaces around it included", () => {
+  for (const storeId of allStoreIds()) {
+    assert.equal(CheckStoreStockInput.parse({ itemNo: "20522046", storeId: ` ${storeId} ` }).storeId, storeId);
+  }
+});
+
+test("check_store_stock does not list countryCode, which has no effect, and still answers a call that passes it", async () => {
+  assert.deepEqual(Object.keys(checkStoreStockTool.inputSchema.properties ?? {}), ["itemNo", "storeId"]);
+  const out = await callStockTool("check_store_stock", { itemNo: "20522046", storeId: "256", countryCode: "CA" }, makeStockResponse());
+  assert.equal(out.quantity, 42);
 });
 
 test("every tool advertises as required exactly the parameters that a call cannot leave out", async () => {

@@ -490,11 +490,7 @@ Check stock at a single IKEA store.
 | param | type | default | required |
 |---|---|---|---|
 | `itemNo` | string | — | yes |
-| `storeId` | string | — | yes |
-| `countryCode` | string (2 letters): a code under [Supported countries](#supported-countries) | `"US"` | no |
-
-`countryCode` is accepted and has no effect on the stock lookup. The store ID decides the market. On 3 December 2026,
-item `20522046` at store `256` returned the same row with `countryCode` `"US"`, `"CA"` and left out.
+| `storeId` | string (2 to 5 digits) | — | yes |
 
 **Output** for `{ "itemNo": "20522046", "storeId": "256" }`
 ```json
@@ -587,7 +583,7 @@ Check cash-and-carry stock for multiple items at a single store in one call.
 **Input**
 | param | type | default | required |
 |---|---|---|---|
-| `storeId` | string | — | yes |
+| `storeId` | string (2 to 5 digits) | — | yes |
 | `itemNos` | string[] (min 1, max 20) | — | yes |
 
 **Output** for `{ "storeId": "256", "itemNos": ["20522046", "40595942"] }`, one entry per item in the order of
@@ -640,7 +636,7 @@ Find the stores that have an item in stock. The tool asks each store in parallel
 | param | type | default | required |
 |---|---|---|---|
 | `itemNo` | string | — | yes |
-| `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
+| `storeIds` | string[] (1 to 100) | — | one of `storeIds`, `near`, `countryCode` |
 | `maxResults` | integer (1 to 50) | `3` | no |
 | `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`, `near`, `countryCode` |
 | `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
@@ -712,7 +708,7 @@ Check whether all items in a shopping list are available in sufficient quantity 
 **Input**
 | param | type | default | required |
 |---|---|---|---|
-| `storeId` | string | — | yes |
+| `storeId` | string (2 to 5 digits) | — | yes |
 | `items` | array of `{ itemNo, quantity }` (1 to 20 items) | — | yes |
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
@@ -751,7 +747,7 @@ Find the best store to buy several items in one trip. Ranks stores by how many c
 | `items` | array of `{ itemNo, quantity }` (1 to 20 items) | — | yes |
 | `items[].itemNo` | string | — | yes |
 | `items[].quantity` | integer (1 to 99) | `1` | no |
-| `storeIds` | string[] | — | one of `storeIds`, `near`, `countryCode` |
+| `storeIds` | string[] (1 to 100) | — | one of `storeIds`, `near`, `countryCode` |
 | `countryCode` | a code under [Supported countries](#supported-countries) | — | one of `storeIds`, `near`, `countryCode` |
 | `near` | `{ latitude, longitude }` (numbers) | — | one of `storeIds`, `near`, `countryCode` |
 | `nearestStores` | integer (1 to 20) | `5` | no |
@@ -1127,5 +1123,6 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `itemNo` validation error | Input must resolve to 6–9 digits; see Item numbers above |
+| `must be a store ID in digits` error | The call passed a city or a store name as `storeId`. Pass the ID, such as `026`, that `list_stores` or `find_nearby_stores` gives |
 | The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query, which may find it |
 | `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |

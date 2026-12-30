@@ -21,7 +21,15 @@ and meaning do not change within a major version.
 - **The server runs on version 2 of the MCP TypeScript SDK, and on zod 4.** An install brings in 7 packages instead of
   91, but downloads 3.9 MB instead of 2.6 MB.
 - **The error for a wrong argument is worded differently.** It says `size: Too big: expected number to be <=50` instead of
-  `size: Number must be less than or equal to 50`. The server accepts and refuses the same arguments as before.
+  `size: Number must be less than or equal to 50`.
+- **Every tool lists the limits of its arguments**, such as 1 to 50 for `maxResults`, so a client can keep to them. Most
+  limits were only known from the error.
+- **A store ID that is not 2 to 5 digits is refused, and so is a country or language code that is not two letters.** The
+  error says what to pass. Such a value went into the address of the request to IKEA before.
+- **`find_best_store_for_item` and `find_best_store_for_cart` take 1 to 100 `storeIds`.** There was no limit, and an
+  empty list answered that no store was searched, even with a `countryCode`.
+- **`check_store_stock` no longer lists `countryCode`**, which never had an effect. A call that passes it is answered as
+  before.
 - **Over stdio, a request still running when the client closes stdin is not answered.** The SDK now takes a closed
   stdin as the client leaving. A script that pipes requests in must keep stdin open until it has read the answers.
 - **The SDK limits the size of a batch and of a stdio message.** HTTP refuses a batch of more than 100 messages with

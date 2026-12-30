@@ -1,17 +1,12 @@
-import { ListStoresInput } from "../schemas/index.js";
+import { ListStoresInput, advertisedSchema } from "../schemas/index.js";
 import { STORES, storeLabelFor } from "../data/stores.js";
-import { COUNTRY_CODES, COUNTRY_CODES_TEXT } from "../data/countries.js";
+import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const listStoresTool = {
   name: "list_stores",
   description:
     "List known IKEA store IDs and display names. Use countryCode (" + COUNTRY_CODES_TEXT + ") to filter by country, or omit to return all stores. Use the returned storeId values with the stock tools.",
-  inputSchema: {
-    type: "object" as const,
-    properties: {
-      countryCode: { type: "string", enum: [...COUNTRY_CODES] },
-    },
-  },
+  inputSchema: advertisedSchema(ListStoresInput),
   async handler(rawInput: unknown) {
     const input = ListStoresInput.parse(rawInput);
     const records = input.countryCode
