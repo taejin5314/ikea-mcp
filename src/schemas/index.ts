@@ -20,6 +20,8 @@ export function normalizeItemNo(raw: string): string {
 // Zod schema for a single IKEA item number.
 // Accepts dotted ("005.221.32"), hyphenated ("5-221-32"), and plain ("522132") inputs.
 // Rejects empty strings, <6-digit results, and >9-digit results.
+// The tool list says the limit in words, not in a pattern. A pattern has to allow anything between the digits, a quotation
+// mark too, and a client that turns it into a grammar (llama.cpp) then lets the model write past the end of the argument.
 const ItemNo = z
   .string()
   .transform(normalizeItemNo)
@@ -28,10 +30,10 @@ const ItemNo = z
       .string()
       .regex(
         /^\d{8,9}$/,
-        "itemNo must resolve to 8 or 9 digits after stripping non-digit characters"
+        "must be an item number of 6 to 9 digits, such as 20522046. search_products gives them"
       )
   )
-  .describe("Item number from search_products, such as 20522046 or 205.220.46.");
+  .describe("Item number from search_products: 6 to 9 digits, such as 20522046 or 205.220.46.");
 
 // The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
 // [0-9], not \d: llama.cpp before b10533 (20 August 2026) refuses a chat request that offers a tool with \d in a pattern.

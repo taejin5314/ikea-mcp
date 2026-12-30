@@ -1825,6 +1825,19 @@ test("tool schemas — the ranking tools say a place is required, and no tool ha
   }
 });
 
+test("every tool that takes an item number says how many digits it has, and the server takes those and no others", () => {
+  const descriptions: string[] = [];
+  JSON.parse(JSON.stringify(listTools().map((tool) => tool.inputSchema)), (key, value) => {
+    if (key === "itemNo") descriptions.push(value.description);
+    if (key === "itemNos") descriptions.push(value.items.description);
+    return value;
+  });
+  assert.ok(descriptions.length > 0);
+  for (const description of descriptions) assert.match(description, /6 to 9 digits/);
+  const taken = ["12345", "123456", "123.456.789", "1234567890"].map((itemNo) => CheckStoreStockInput.safeParse({ itemNo, storeId: "256" }).success);
+  assert.deepEqual(taken, [false, true, true, false]);
+});
+
 // llama.cpp turns the patterns of a chat request's tools into a grammar. Before b10533 (20 August 2026) it refused the request when one had \d.
 test("no listed pattern has a shorthand such as \\d", () => {
   const patterns: string[] = [];
@@ -1849,14 +1862,18 @@ test("a client that checks a country code against the listed schema takes and re
   }
 });
 
-test("a store ID, country or language that cannot exist is refused before IKEA is asked, and the error says what fits", async () => {
+test("an item number, store ID, country or language that cannot exist is refused before IKEA is asked, and the error says what fits", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   const itemNo = "20522046";
   const items = [{ itemNo }];
   const storeId = "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them";
+  const item = "must be an item number of 6 to 9 digits, such as 20522046. search_products gives them";
   const country = "countryCode: must be two letters, such as US";
   const language = "langCode: must be two letters, such as en";
   const calls: [string, object, string][] = [
+    ["check_store_stock", { itemNo: "12345", storeId: "256" }, `itemNo: ${item}`],
+    ["check_multi_item_stock", { itemNos: [itemNo, "BILLY"], storeId: "256" }, `itemNos.1: ${item}`],
+    ["find_best_store_for_cart", { items: [{ itemNo: "1234567890" }], storeIds: ["256"] }, `items.0.itemNo: ${item}`],
     ["check_store_stock", { itemNo, storeId: "256/x" }, `storeId: ${storeId}`],
     ["check_multi_item_stock", { itemNos: [itemNo], storeId: "6" }, `storeId: ${storeId}`],
     ["check_cart_availability", { items, storeId: "" }, `storeId: ${storeId}`],
