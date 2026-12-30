@@ -25,3 +25,28 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+
+  # The package as a user installs it, held to the official MCP conformance suite. The scenarios left out need tools,
+  # prompts or resources made for the suite.
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install the package in an empty folder
+        run: npm install --prefix "$RUNNER_TEMP/user" "$RUNNER_TEMP/$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+      - name: The ikea-mcp command answers over stdio
+        run: |
+          hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+          (echo "$hello"; sleep 3) | "$RUNNER_TEMP/user/node_modules/.bin/ikea-mcp" | grep '"name":"ikea-mcp"'
+      - name: The HTTP server passes the conformance suite
+        run: |
+          node "$RUNNER_TEMP/user/node_modules/ikea-mcp/dist/http.js" &
+          for scenario in server-initialize ping tools-list http-header-validation sep-2164-resource-not-found input-required-result-unsupported-methods dns-rebinding-protection; do
+            npx --yes @modelcontextprotocol/conformance@0.2.0 server --url http://localhost:3000/mcp --scenario "$scenario"
+          done

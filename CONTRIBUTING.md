@@ -13,7 +13,8 @@ npm run build
 npm run smoke     # the built server against the live IKEA API
 ```
 
-CI runs the first four on Node 20 and 22. The smoke test also runs once a day on `master`.
+CI runs the first four on Node 20 and 22. It also installs the package in an empty folder and runs the official MCP
+conformance suite against it. The smoke test runs once a day on `master`, not in CI.
 
 ## Adding or removing a store
 
