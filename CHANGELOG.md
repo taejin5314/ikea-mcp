@@ -3,7 +3,10 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
-## Unreleased
+## 2.3.0
+
+The first release since 2.1.0. Version 2.2.0 was prepared but never published; its changes, listed under 2.2.0 below,
+ship here.
 
 ### Added
 
@@ -19,6 +22,7 @@ and meaning do not change within a major version.
   it connects.
 - **Czechia.** `countryCode` takes `CZ` in every tool, and `near` finds its four stores: `178` (Zlicin, Praha), `278`
   (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
+  Thanks to [slenky](https://github.com/slenky) ([#43](https://github.com/taejin5314/ikea-mcp/pull/43)).
 - **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
   Pass `"langCode": "en"` for English product names.
 - **The HTTP server also takes its key as `Authorization: Bearer <key>`**, the only way that some clients can send one,
@@ -31,7 +35,7 @@ and meaning do not change within a major version.
 ### Changed
 
 - **The server runs on version 2 of the MCP TypeScript SDK, and on zod 4.** An install brings in 7 packages instead of
-  91, but downloads 3.9 MB instead of 2.6 MB.
+  98, but downloads 3.9 MB instead of 2.9 MB.
 - **The error for a wrong argument is worded differently.** It says `size: Too big: expected number to be <=50` instead of
   `size: Number must be less than or equal to 50`.
 - **The text of an answer is JSON without line breaks and indentation**, a third shorter for a model to read. Its keys and
@@ -53,7 +57,7 @@ and meaning do not change within a major version.
   instead of `-32700`, and a `Content-Type` that only contains `application/json` as part of another type answers status
   415.
 - **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404** instead of 401.
-- **A search in Czechia answers in Czech.** 2.2.0 took `CZ` in `search_products` and `get_product_details` and used
+- **A search in Czechia answers in Czech.** 2.1.0 took `CZ` in `search_products` and `get_product_details` and used
   `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
 
 ### Fixed
@@ -77,6 +81,8 @@ and meaning do not change within a major version.
   `Failed to open SSE stream: Not Found` on every connection.
 
 ## 2.2.0
+
+Prepared but never published; these changes ship in 2.3.0.
 
 ### Added
 
