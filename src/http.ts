@@ -1,11 +1,13 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
-import { toNodeHandler } from "@modelcontextprotocol/node";
-import { createMcpHandler } from "@modelcontextprotocol/server";
+import type { AddressInfo } from "node:net";
+import { originValidation, toNodeHandler } from "@modelcontextprotocol/node";
+import { createMcpHandler, localhostAllowedOrigins } from "@modelcontextprotocol/server";
 import { createServer } from "./server.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const BODY_LIMIT = 1024 * 1024; // 1 MB
 const API_KEY = process.env.API_KEY ?? "";
+const ALLOWED_ORIGIN_HOSTNAMES = (process.env.ALLOWED_ORIGIN_HOSTNAMES ?? "").split(",").map((host) => host.trim()).filter(Boolean);
 
 // The message can quote the client's request. Escape it, so that a line break in it cannot start a new log line.
 function logMcpError(err: Error) {
@@ -14,6 +16,10 @@ function logMcpError(err: Error) {
 
 // One stateless endpoint for both protocol eras: clients that open with `initialize` and 2026-07-28 clients.
 const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcpError }), { onerror: logMcpError });
+
+// Any web page can make its visitor's browser call a server on that machine or network (DNS rebinding). The browser then
+// names the page's host in Origin. Programs send no Origin, and pass. Answers 403 itself when it returns false.
+const passesOriginCheck = originValidation([...localhostAllowedOrigins(), ...ALLOWED_ORIGIN_HOSTNAMES]);
 
 function readBody(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -60,8 +66,9 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
       return;
     }
 
-    if (method === "POST" && url === "/mcp") {
-      await handleMcp(req, res, await readBody(req));
+    if (url === "/mcp") {
+      if (!passesOriginCheck(req, res)) return;
+      await handleMcp(req, res, method === "POST" ? await readBody(req) : undefined);
       return;
     }
 
@@ -76,7 +83,8 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
 });
 
 httpServer.listen(PORT, () => {
-  console.error(`ikea-mcp HTTP listening on http://localhost:${PORT}/mcp`);
-  console.error(`health: http://localhost:${PORT}/health`);
+  const { port } = httpServer.address() as AddressInfo; // PORT=0 takes a free port
+  console.error(`ikea-mcp HTTP listening on http://localhost:${port}/mcp`);
+  console.error(`health: http://localhost:${port}/health`);
   console.error(`auth: ${API_KEY ? "API_KEY required (x-api-key header)" : "open (set API_KEY to enable)"}`);
 });

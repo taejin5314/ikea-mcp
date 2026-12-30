@@ -297,7 +297,7 @@ instead of missing without a word.
 ## How it is built
 
 - **Two transports from one server.** stdio for local clients and stateless Streamable HTTP for remote ones, with
-  optional `x-api-key` auth on `/mcp` and an open `/health` endpoint.
+  optional `x-api-key` auth on `/mcp`, a check that keeps other sites' web pages out, and an open `/health` endpoint.
 - **Fan-out with limits.** A country-wide query asks every store in parallel, capped at 10 concurrent requests,
   with one retry on 5xx, 429 or network errors and `Retry-After` respected. A store that IKEA does not answer for is
   named in the answer, and the other stores are answered as usual.
@@ -964,7 +964,7 @@ PORT=8080 node dist/http.js
 npm run dev:http
 ```
 
-Requests must include `Accept: application/json, text/event-stream`. Stateless — no session management.
+Stateless — no session management. A request that you write yourself should send `Accept: application/json, text/event-stream`, as every MCP client does: the versions before `2026-07-28` need it.
 
 Both transports serve MCP clients of protocol version `2026-07-28` and of the older versions `2024-10-07` to `2025-11-25` from the same tools.
 
@@ -981,10 +981,16 @@ npm install && npm run build
 node dist/http.js
 ```
 
-The `Procfile` in the repo root declares `web: node dist/http.js`. `PORT` is read from the environment (default `3000`). No other env vars required.
+The `Procfile` in the repo root declares `web: node dist/http.js`. No environment variable is required:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `3000` | The port to listen on |
+| `API_KEY` | none | The key that `/mcp` then requires in the `x-api-key` header |
+| `ALLOWED_ORIGIN_HOSTNAMES` | none | Host names whose web pages may call `/mcp`, separated by commas, such as `app.example.com` |
 
 Endpoints after deploy:
-- `POST /mcp` — MCP Streamable HTTP (requires `Accept: application/json, text/event-stream`)
+- `POST /mcp` — MCP Streamable HTTP
 - `GET /health` — returns `{"status":"ok"}`
 
 > **Security note:** Set `API_KEY` to protect the `/mcp` endpoint. Requests without a matching `x-api-key` header return 401. `/health` is always open. The server is read-only — no cart, order, or account operations are possible.
@@ -992,6 +998,8 @@ Endpoints after deploy:
 > ```bash
 > API_KEY=your-secret node dist/http.js
 > ```
+>
+> A web page can make its visitor's browser call a server on the visitor's own machine or network. `/mcp` therefore answers 403 to a request from a web page (one with an `Origin` header) unless the page is on `localhost` or its host is in `ALLOWED_ORIGIN_HOSTNAMES`. MCP clients that are not web pages send no `Origin` and are not affected.
 
 ## Connecting a remote MCP client (HTTP)
 
