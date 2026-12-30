@@ -8,11 +8,11 @@ function shouldRetry(status: number): boolean {
   return status === 429 || status >= 500;
 }
 
-/** What came back from IKEA when it did not serve a request that may work the next time. Undefined for any other error. */
-export function unservedReason(err: unknown): string | undefined {
-  if (err instanceof TypeError || (err as Error).name === "TimeoutError") return "no response";
+/** What came of a request to IKEA that failed, in a few words. */
+export function failureReason(err: unknown): string {
   const { status } = err as { status?: number };
-  return status !== undefined && shouldRetry(status) ? `HTTP ${status}` : undefined;
+  if (status !== undefined) return `HTTP ${status}`;
+  return err instanceof TypeError || (err as Error).name === "TimeoutError" ? "no response" : "unreadable answer";
 }
 
 async function attempt<T>(url: string, headers: Record<string, string>, deadline: number): Promise<T> {

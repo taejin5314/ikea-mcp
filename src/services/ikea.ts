@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CALL_TIMEOUT_MS, fetchJson, pMap, unservedReason } from "../utils/http.js";
+import { CALL_TIMEOUT_MS, failureReason, fetchJson, pMap } from "../utils/http.js";
 import { NoItemError, NoSiteError, UpstreamShapeError } from "../utils/errors.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
@@ -239,7 +239,7 @@ function readSearchPage(json: unknown): SearchPage {
 const NO_ANSWER = 0;
 
 const ERROR_MEANINGS: Record<number, string> = {
-  [NO_ANSWER]: "IKEA did not answer for this store; try again",
+  [NO_ANSWER]: "no usable answer from IKEA for this store; try again",
   404: "item not stocked at this store",
   405: "store ID does not exist",
 };
@@ -379,29 +379,33 @@ const STORES_AT_ONCE = 10;
 
 /**
  * IKEA's stock answer for each store, in the order given.
- * A store that IKEA does not answer for gets a NO_ANSWER error in place of an answer, so that it does not cost the
- * caller the other stores. Throws when IKEA answers for none of the first ten.
+ * A store that IKEA gives no usable answer for gets a NO_ANSWER error in its place, so that it does not cost the
+ * caller the other stores. Throws when that goes for all of the first ten, and then asks for no others.
  */
 export async function getStockAtStores(
   itemNos: string[],
   storeIds: string[]
 ): Promise<{ storeId: string; response: StockResponse }[]> {
   const deadline = Date.now() + CALL_TIMEOUT_MS;
-  let answered = 0;
+  let answered = false;
   let failed = 0;
+  let onFirstAnswer!: () => void;
+  const firstAnswer = new Promise<void>((resolve) => (onFirstAnswer = resolve));
   return pMap(
     storeIds,
     async (storeId) => {
       try {
         const response = await getMultiItemStock(itemNos, storeId, deadline);
-        answered++;
+        answered = true;
+        onFirstAnswer();
         return { storeId, response };
       } catch (err) {
-        const message = unservedReason(err);
         failed++;
-        const ikeaIsDown = answered === 0 && failed === Math.min(STORES_AT_ONCE, storeIds.length);
-        if (message === undefined || ikeaIsDown) throw err;
-        return { storeId, response: { errors: [{ code: NO_ANSWER, message }], timestamp: new Date().toISOString() } };
+        if (!answered && failed === Math.min(STORES_AT_ONCE, storeIds.length)) throw err;
+        // IKEA may be down. Do not ask for one more store before some store has answered.
+        await firstAnswer;
+        const error = { code: NO_ANSWER, message: failureReason(err) };
+        return { storeId, response: { errors: [error], timestamp: new Date().toISOString() } };
       }
     },
     STORES_AT_ONCE

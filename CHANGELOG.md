@@ -34,7 +34,7 @@ and meaning do not change within a major version.
   `find_best_store_for_item` and `find_best_store_for_cart` answered an error when the request for one store failed or
   timed out, even with 60 other stores answered. The ranking tools now put that store in `leftOut` with the reason
   `store_error`, and `compare_store_stock` gives it a row with the new error code `0`. The call still fails when IKEA
-  answers for none of the first ten stores.
+  answers for none of the stores, or for none of the first ten.
 - **A tool call ends after 30 seconds.** Nothing limited the whole call before, and a `Retry-After` of two minutes from
   IKEA made it wait two minutes.
 

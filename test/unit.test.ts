@@ -271,7 +271,7 @@ function withRestocks(itemNo: string, quantity: number, restocks: object[]) {
 async function callStockTool(name: string, args: object, body: unknown) {
   const answer = (url: unknown) => (typeof body === "function" ? body(String(url).match(/\/sto\/(\d+)/)?.[1]) : body);
   const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => {
-    const answered = answer(url);
+    const answered = await answer(url);
     return answered instanceof Response ? answered : new Response(JSON.stringify(answered));
   });
   try {
@@ -1869,18 +1869,24 @@ const ONLY_256_ANSWERS: Record<string, () => unknown> = {
   "039": () => {
     throw new TypeError("fetch failed");
   },
+  "026": () => new Response("no", { status: 403, statusText: "Forbidden" }),
+  "399": () => new Response("<html>Please wait</html>"),
+  "921": () => ({ stock: [] }),
 };
+const STORES_256_AND_FAILING = ["149", "256", "216", "039", "026", "399", "921"];
 
-test("compare_store_stock answers the other stores when IKEA does not answer for some", async () => {
-  const storeIds = ["149", "256", "216", "039"];
-  const rows = await callStockTool("compare_store_stock", { itemNo: "20522046", storeIds }, (id: string) => ONLY_256_ANSWERS[id]());
-  assert.deepEqual(rows.map((r: { storeId: string; quantity: number | null }) => [r.storeId, r.quantity]), [["149", null], ["256", 42], ["216", null], ["039", null]]);
-  const meaning = "IKEA did not answer for this store; try again";
-  assert.deepEqual(rows.map((r: { errors: object[] }) => r.errors), [
-    [{ code: 0, message: "HTTP 503", meaning }],
-    [],
-    [{ code: 0, message: "no response", meaning }],
-    [{ code: 0, message: "no response", meaning }],
+test("compare_store_stock answers the other stores when IKEA gives no usable answer for some", async () => {
+  const rows = await callStockTool("compare_store_stock", { itemNo: "20522046", storeIds: STORES_256_AND_FAILING }, (id: string) => ONLY_256_ANSWERS[id]());
+  const meaning = "no usable answer from IKEA for this store; try again";
+  const failed = (storeId: string, message: string) => [storeId, null, [{ code: 0, message, meaning }]];
+  assert.deepEqual(rows.map((r: { storeId: string; quantity: number | null; errors: object[] }) => [r.storeId, r.quantity, r.errors]), [
+    failed("149", "HTTP 503"),
+    ["256", 42, []],
+    failed("216", "no response"),
+    failed("039", "no response"),
+    failed("026", "HTTP 403"),
+    failed("399", "unreadable answer"),
+    failed("921", "unreadable answer"),
   ]);
   for (const row of rows) assert.deepEqual(Object.keys(row), Object.keys(rows[1]), row.storeId);
 });
@@ -1889,20 +1895,20 @@ for (const [name, args] of [
   ["find_best_store_for_item", { itemNo: "20522046" }],
   ["find_best_store_for_cart", { items: [{ itemNo: "20522046" }, { itemNo: "40477340" }] }],
 ] as [string, object][]) {
-  test(`${name} ranks the other stores when IKEA does not answer for some`, async () => {
-    const storeIds = ["149", "256", "216", "039"];
+  test(`${name} ranks the other stores when IKEA gives no usable answer for some`, async () => {
+    const storeIds = STORES_256_AND_FAILING;
     const out = await callStockTool(name, { ...args, storeIds }, (id: string) => ONLY_256_ANSWERS[id]());
     assert.deepEqual(out.stores.map((r: { storeId: string }) => r.storeId), ["256"]);
-    assert.equal(out.searched, 4);
-    assert.deepEqual(out.leftOut, ["149", "216", "039"].map((storeId) => ({ storeId, storeLabel: storeLabel(storeId), reason: "store_error" })));
+    assert.equal(out.searched, storeIds.length);
+    assert.deepEqual(out.leftOut, storeIds.filter((id) => id !== "256").map((storeId) => ({ storeId, storeLabel: storeLabel(storeId), reason: "store_error" })));
   });
 }
 
-test("a call fails when IKEA answers for none of the stores, and when it refuses the request itself", async () => {
+test("a call fails and says why when IKEA gives no usable answer for any of the stores", async () => {
   const cases: [() => Response, RegExp][] = [
     [timesOut, /^compare_store_stock failed: the IKEA API did not answer in time/],
-    // 403 is not about one store: IKEA would refuse the next store too.
     [() => new Response("no", { status: 403, statusText: "Forbidden" }), /^compare_store_stock failed: HTTP 403 Forbidden/],
+    [() => new Response('{"stock":[]}'), /^compare_store_stock failed: IKEA stock response changed: /],
   ];
   for (const [answer, message] of cases) {
     const fetchMock = mock.method(globalThis, "fetch", async () => answer());
@@ -1916,17 +1922,27 @@ test("a call fails when IKEA answers for none of the stores, and when it refuses
   }
 });
 
-test("a country-wide search fails without asking every store when IKEA does not answer at all", async () => {
+test("a country-wide search fails after the first ten stores when IKEA answers for none of them", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => timesOut());
   try {
     const result = (await callTool("compare_store_stock", { itemNo: "20522046", countryCode: "US" })) as { isError?: boolean };
     assert.equal(result.isError, true);
     await new Promise((r) => setTimeout(r, 20)); // requests started after the answer would show up here
-    // Ten at a time: nine more can start before the tenth failure is in.
-    assert.ok(fetchMock.mock.callCount() < 20, `${fetchMock.mock.callCount()} requests for ${storeIdsByCountry("US").length} stores`);
+    assert.equal(fetchMock.mock.callCount(), 10);
   } finally {
     fetchMock.mock.restore();
   }
+});
+
+test("a country-wide search waits for the slowest of the first ten stores before it gives up", async () => {
+  const storeIds = storeIdsByCountry("US");
+  const slow = storeIds[9];
+  const refused = new Set(storeIds.slice(0, 9));
+  const rows = await callStockTool("compare_store_stock", { itemNo: "20522046", countryCode: "US" }, async (id: string) => {
+    if (id === slow) await new Promise((r) => setTimeout(r, 50));
+    return refused.has(id) ? new Response("no", { status: 403 }) : makeStockResponse();
+  });
+  assert.deepEqual(rows.filter((r: { quantity: number | null }) => r.quantity === null).map((r: { storeId: string }) => r.storeId), [...refused]);
 });
 
 test("a country-wide search stops asking IKEA after 30 seconds and answers what it has", async () => {

@@ -576,7 +576,7 @@ output.
 
 **Detecting partial failures:** rows with `errors` containing any code other than `404` indicate a store-level or API failure (e.g. `405` = invalid store ID). Rows with only `404` errors mean the item is simply not stocked at that store — this is expected, not a failure.
 
-Code `0` is this server's own. It means that IKEA did not answer for the store, so its stock is not known. `message` says what came back, such as `HTTP 503`, or `no response`. The call fails only when IKEA answers for none of the stores, or for none of the first ten.
+Code `0` is this server's own. It means that IKEA gave no usable answer for the store, so its stock is not known. `message` says what came back, such as `HTTP 503`, `no response` or `unreadable answer`. The call fails only when that goes for every store, or for all of the first ten.
 
 ---
 
@@ -696,7 +696,7 @@ Every call needs a place: `storeIds`, `near` or `countryCode`. `storeIds` takes 
 |---|---|
 | `unknown_store` | IKEA does not know the store ID (error 405). Use `list_stores` to find valid IDs |
 | `not_stocked` | The store does not stock the item (error 404) |
-| `store_error` | IKEA answered another error for this store, or did not answer. The store may have the item: call again |
+| `store_error` | IKEA answered another error for this store, or gave no usable answer. The store may have the item: call again |
 | `not_sold_here` | The item is not sold at this store (`inRange: false`) |
 | `no_quantity` | IKEA gave no cash-and-carry quantity, as when the store is out of stock |
 | `below_min_quantity` | The store has the item, but less than `minQuantity` |
@@ -1111,7 +1111,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 |---|---|
 | `405` in `errors` | Invalid `storeId` — use `list_stores` to find valid IDs |
 | `404` in `errors` | Item not stocked at that store |
-| `0` in `errors`, or `store_error` in `leftOut` | IKEA did not answer for that store. Call again, or ask for that store alone |
+| `0` in `errors`, or `store_error` in `leftOut` | IKEA gave no usable answer for that store. Call again, or ask for that store alone |
 | `inRange: false`, empty `errors` | Item not sold at that store or in that market — search with the matching `countryCode` |
 | `find_best_store_for_item` returns `"stores": []` | No store asked could be ranked. `leftOut` gives each store's reason, such as `not_sold_here` or `below_min_quantity`. With `"searched": 0`, no store is within `maxDistanceKm` |
 | `Say where to look` error from a ranking tool | The call had none of `near`, `countryCode` and `storeIds`. Pass one; the tools never search every store |
