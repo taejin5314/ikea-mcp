@@ -6,6 +6,7 @@ import { storeLabel } from "../data/stores.js";
 
 export const findNearbyStoresTool = defineTool({
   name: "find_nearby_stores",
+  title: "Find IKEA stores near a place",
   description:
     "Find the IKEA stores closest to a place. Pass the latitude and longitude of the user's city or address (an approximate city-centre coordinate is fine). Returns stores nearest first with the straight-line distance in km. Use the returned storeId values with the stock tools, or pass the same coordinates as `near` to find_best_store_for_item / find_best_store_for_cart.",
   input: FindNearbyStoresInput,

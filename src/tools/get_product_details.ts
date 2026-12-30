@@ -5,6 +5,7 @@ import { getProductDetails } from "../services/ikea.js";
 
 export const getProductDetailsTool = defineTool({
   name: "get_product_details",
+  title: "Get IKEA product details",
   description: "Get details for a single IKEA product by item number.",
   input: GetProductDetailsInput,
   output: ProductOutput,

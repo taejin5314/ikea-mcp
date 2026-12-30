@@ -6,6 +6,7 @@ import { storeLabel } from "../data/stores.js";
 
 export const checkCartAvailabilityTool = defineTool({
   name: "check_cart_availability",
+  title: "Check a shopping list at one store",
   description:
     "Check whether all items in a shopping list are available in sufficient quantity at a single IKEA store. inRange: false on an item means the item is not sold at that store or in that country's market; null means the upstream response carried no range information.",
   input: CheckCartAvailabilityInput,
