@@ -87,7 +87,10 @@ tests run it. The server version in `session.json` comes from `package.json`, so
 
 1. In a pull request, set the version in `package.json`, `package-lock.json` and in both places in `server.json`, and
    give the `Unreleased` section of `CHANGELOG.md` its number. A unit test fails when `server.json` has another version.
-2. After the merge, run `npm publish`, and make a GitHub release with the tag `v<version>`.
+   Compare the section with the last version on npm, installed from npm. Such an install can bring in a newer MCP SDK
+   than the `package-lock.json` of that version.
+2. After the merge, run `npm publish` in a clone. From a worktree, npm publishes without the commit. Then make a GitHub
+   release with the tag `v<version>`.
 3. Run `mcp-publisher login github` and `mcp-publisher publish`. They put `server.json` in the
    [MCP Registry](https://modelcontextprotocol.io/registry/quickstart), where clients look for servers. The registry
    accepts a version only when npm has it with the same `mcpName`.

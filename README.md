@@ -127,8 +127,9 @@ Each use case below names a situation, a prompt you could type, and the tools it
 
 ## What it answers
 
-These are real responses from the live IKEA API. The search sample comes from the 2.2.0 code, captured on 22 December
-2026. The other samples come from ikea-mcp 2.0.0 on npm, captured on 3 December 2026.
+These are real responses from the live IKEA API. The search sample comes from the 2.3.0 code, captured on 30 December
+2026. It leaves out `imageUrl`, the `variants` of the second item, and the third item. The other samples come from
+ikea-mcp 2.0.0 on npm, captured on 3 December 2026.
 
 `search_products` `{ "query": "BILLY bookcase", "countryCode": "CA", "size": 3 }`. `designText` and `measureText` tell
 the two white BILLY sizes apart. `variants` lists the other colors of the first one, each with its own `itemNo`, and
@@ -154,7 +155,7 @@ the two white BILLY sizes apart. `variants` lists the other colors of the first 
       ],
       "numberOfVariants": 3,
       "ratingValue": 4.5,
-      "ratingCount": 2177
+      "ratingCount": 2186
     },
     {
       "itemNo": "50522040",
@@ -166,7 +167,7 @@ the two white BILLY sizes apart. `variants` lists the other colors of the first 
       "measureText": "40x28x202 cm (15 3/4x11x79 1/2 \")",
       "numberOfVariants": 4,
       "ratingValue": 4.7,
-      "ratingCount": 1739
+      "ratingCount": 1743
     }
   ]
 }
