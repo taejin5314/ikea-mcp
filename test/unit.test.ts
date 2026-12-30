@@ -1825,6 +1825,17 @@ test("tool schemas — the ranking tools say a place is required, and no tool ha
   }
 });
 
+// llama.cpp turns the patterns of a chat request's tools into a grammar. Before b10533 (20 August 2026) it refused the request when one had \d.
+test("no listed pattern has a shorthand such as \\d", () => {
+  const patterns: string[] = [];
+  JSON.parse(JSON.stringify(listTools()), (key, value) => {
+    if (key === "pattern") patterns.push(value);
+    return value;
+  });
+  assert.ok(patterns.length > 0);
+  assert.deepEqual(patterns.filter((pattern) => /\\[a-z]/i.test(pattern)), []);
+});
+
 test("a client that checks a country code against the listed schema takes and refuses what the server does", () => {
   for (const [tool, input, args] of [
     [searchProductsTool, SearchProductsInput, { query: "billy" }],

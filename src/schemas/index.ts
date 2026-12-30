@@ -34,10 +34,11 @@ const ItemNo = z
   .describe("Item number from search_products, such as 20522046 or 205.220.46.");
 
 // The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
+// [0-9], not \d: llama.cpp before b10533 (20 August 2026) refuses a chat request that offers a tool with \d in a pattern.
 const StoreId = z
   .string()
   .trim()
-  .regex(/^\d{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them")
+  .regex(/^[0-9]{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them")
   .describe("Store ID from list_stores or find_nearby_stores, such as 026.");
 
 // ── countryCode helpers ───────────────────────────────────────────────────────
