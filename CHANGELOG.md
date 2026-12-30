@@ -10,7 +10,8 @@ and meaning do not change within a major version.
 - **Clients of MCP protocol version `2026-07-28` can connect**, over stdio and HTTP. Clients of the older versions
   connect as before and get the same tools and answers.
 - **Structured answers.** Every tool gives its answer as `structuredContent` too, and lists the shape as `outputSchema`,
-  so a program can use an answer without parsing text.
+  so a program can use an answer without parsing text. Clients of versions before `2026-07-28` get the two answers that
+  are lists as `{ "result": [...] }` there.
 - **Instructions for the model.** The server tells the client's model which tool answers which question, and which
   countries have stores. Every argument of every tool has a description.
 - **The server has a title**, and each tool lists its title where clients since `2025-06-18` look for it first.

@@ -297,7 +297,7 @@ instead of missing without a word.
 ## How it is built
 
 - **Two transports from one server.** stdio for local clients and stateless Streamable HTTP for remote ones, with
-  optional `x-api-key` auth on `/mcp`, a check that keeps other sites' web pages out, and an open `/health` endpoint.
+  an optional key on `/mcp`, a check that keeps other sites' web pages out, and an open `/health` endpoint.
 - **Fan-out with limits.** A country-wide query asks every store in parallel, capped at 10 concurrent requests,
   with one retry on 5xx, 429 or network errors and `Retry-After` respected. A store that IKEA does not answer for is
   named in the answer, and the other stores are answered as usual.
@@ -1026,7 +1026,7 @@ To share the server with everyone who works on a project, put it in the project'
 }
 ```
 
-**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, choose **API key** and enter it. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
+**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, choose **API key**, enter the key, and choose **Authorization: Bearer** under **Send as**. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
 
 **Claude API.** Pass the address as `url` and the key as `authorization_token` in [`mcp_servers`](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector).
 

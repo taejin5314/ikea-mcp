@@ -1,6 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
+import { networkInterfaces } from "node:os";
 
 const servers: ChildProcess[] = [];
 
@@ -129,4 +130,11 @@ test("LISTEN_HOST keeps the server to one address", async () => {
   const local = await startServer({ LISTEN_HOST: "127.0.0.1" });
   assert.equal((await fetch(`${local}/health`)).status, 200);
   await assert.rejects(fetch(`${local.replace("127.0.0.1", "[::1]")}/health`));
+});
+
+const hasIPv6 = Object.values(networkInterfaces()).flat().some((address) => address?.family === "IPv6");
+
+test("the log gives an address that works when LISTEN_HOST is an IPv6 address", { skip: !hasIPv6 && "this machine has no IPv6" }, async () => {
+  const local = await startServer({ LISTEN_HOST: "::1" });
+  assert.equal((await fetch(`${local}/health`)).status, 200);
 });
