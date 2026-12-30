@@ -47,11 +47,13 @@ const toUpper = (v: unknown): unknown =>
 
 // Free-form 2-letter ISO country code normalised to uppercase.
 // Used by search and product-detail tools that accept any country code.
-// A default() on a preprocessed field is missing from its JSON schema; a prefault() is there.
+// The tool list has the pattern, so it comes before the change to uppercase and takes "us" as the server does.
 const marketCode = (purpose: string) =>
   z
-    .preprocess(toUpper, z.string().regex(/^[A-Z]{2}$/, "must be two letters, such as US"))
-    .prefault("US")
+    .string()
+    .regex(/^[A-Za-z]{2}$/, "must be two letters, such as US")
+    .toUpperCase()
+    .default("US")
     .describe(`Two-letter country code of the IKEA market to ${purpose}, e.g. ${COUNTRY_CODES.join(", ")}.`);
 
 // Uppercase-normalised enum restricted to the countries in the store catalog.

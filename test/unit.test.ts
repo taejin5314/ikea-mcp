@@ -14,7 +14,7 @@ import { findBestStoreForCartTool } from "../src/tools/find_best_store_for_cart.
 import { searchProductsTool } from "../src/tools/search_products.js";
 import { getProductDetailsTool } from "../src/tools/get_product_details.js";
 import { checkCartAvailabilityTool } from "../src/tools/check_cart_availability.js";
-import { createMcpHandler } from "@modelcontextprotocol/server";
+import { createMcpHandler, type JsonSchemaType } from "@modelcontextprotocol/server";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/server/validators/ajv";
 import { callTool as callToolAsServed, createServer, listTools } from "../src/server.js";
 import { toToolError, UpstreamShapeError } from "../src/utils/errors.js";
@@ -1822,6 +1822,19 @@ test("tool schemas — the ranking tools say a place is required, and no tool ha
   for (const { name, inputSchema } of listTools()) {
     const schema = inputSchema as Record<string, unknown>;
     assert.equal(schema.anyOf ?? schema.oneOf ?? schema.allOf, undefined, name);
+  }
+});
+
+test("a client that checks a country code against the listed schema takes and refuses what the server does", () => {
+  for (const [tool, input, args] of [
+    [searchProductsTool, SearchProductsInput, { query: "billy" }],
+    [getProductDetailsTool, GetProductDetailsInput, { itemNo: "20522046" }],
+  ] as const) {
+    const fitsList = new AjvJsonSchemaValidator().getValidator(tool.inputSchema as JsonSchemaType);
+    for (const [countryCode, answer] of [["CZ", "CZ"], ["cz", "CZ"], ["CZE", undefined], ["C1", undefined]]) {
+      assert.equal(input.safeParse({ ...args, countryCode }).data?.countryCode, answer, `${tool.name} ${countryCode}`);
+      assert.equal(fitsList({ ...args, countryCode }).valid, answer !== undefined, `${tool.name} lists ${countryCode}`);
+    }
   }
 });
 
