@@ -150,6 +150,17 @@ test("a body over 1 MB answers 413", async () => {
   assert.equal(res.statusCode, 413);
 });
 
+test("a letter that is cut between two chunks of a body arrives whole", async () => {
+  const body = Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: "Bücherregal", method: "ping" }));
+  const insideTheUmlaut = body.indexOf("ü") + 1;
+  const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
+  const inTwoChunks = request(`${open}/mcp`, { method: "POST", headers });
+  inTwoChunks.write(body.subarray(0, insideTheUmlaut));
+  inTwoChunks.end(body.subarray(insideTheUmlaut));
+  const [res] = await once(inTwoChunks, "response");
+  assert.match((await res.setEncoding("utf8").toArray()).join(""), /"id":"Bücherregal"/);
+});
+
 test("LISTEN_HOST keeps the server to one address", async () => {
   const local = await startServer({ LISTEN_HOST: "127.0.0.1" });
   assert.equal((await fetch(`${local}/health`)).status, 200);
