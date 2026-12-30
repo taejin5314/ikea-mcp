@@ -9,6 +9,7 @@ import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForCartTool = defineTool({
   name: "find_best_store_for_cart",
+  title: "Find the best store for a shopping list",
   description:
     "Find the best store to buy multiple items in one trip. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
     "Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. " +

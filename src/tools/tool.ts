@@ -10,6 +10,7 @@ function jsonSchema(schema: z.ZodType) {
 /** A tool: the zod schemas of its arguments and its answer, and the code between them. */
 export function defineTool<Input extends z.ZodType, Output extends z.ZodType>(tool: {
   name: string;
+  title: string;
   description: string;
   input: Input;
   output: Output;
@@ -17,6 +18,7 @@ export function defineTool<Input extends z.ZodType, Output extends z.ZodType>(to
 }) {
   return {
     name: tool.name,
+    title: tool.title,
     description: tool.description,
     inputSchema: jsonSchema(tool.input) as Tool["inputSchema"],
     outputSchema: jsonSchema(tool.output),

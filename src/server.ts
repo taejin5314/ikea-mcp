@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { Server } from "@modelcontextprotocol/server";
+import { ProtocolError, ProtocolErrorCode, Server } from "@modelcontextprotocol/server";
 
 import { searchProductsTool } from "./tools/search_products.js";
 import { checkStoreStockTool } from "./tools/check_store_stock.js";
@@ -13,34 +13,26 @@ import { findBestStoreForCartTool } from "./tools/find_best_store_for_cart.js";
 import { findNearbyStoresTool } from "./tools/find_nearby_stores.js";
 import { toToolError } from "./utils/errors.js";
 
-// The version the server reports is the package version, read from package.json next to dist/ (or src/ in dev).
-const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+// The server reports the version and the home page of the package, read from package.json next to dist/ (or src/ in dev).
+const { version, homepage } = createRequire(import.meta.url)("../package.json") as { version: string; homepage: string };
+
+// The tools change only with the version of the server, and are the same for everyone.
+const CACHE_HINT = { ttlMs: 60 * 60 * 1000, cacheScope: "public" } as const;
 
 const tools = [listStoresTool, findNearbyStoresTool, searchProductsTool, checkStoreStockTool, compareStoreStockTool, findBestStoreForItemTool, getProductDetailsTool, checkMultiItemStockTool, checkCartAvailabilityTool, findBestStoreForCartTool];
 
 // Every tool only reads. All but the two catalog tools call the live IKEA API, so their answers can change between calls.
 const CATALOG_ONLY = new Set(["list_stores", "find_nearby_stores"]);
-const TITLES: Record<string, string> = {
-  list_stores: "List IKEA stores",
-  find_nearby_stores: "Find IKEA stores near a place",
-  search_products: "Search IKEA products",
-  get_product_details: "Get IKEA product details",
-  check_store_stock: "Check stock at one store",
-  check_multi_item_stock: "Check several items at one store",
-  compare_store_stock: "Compare stock across stores",
-  find_best_store_for_item: "Find the best store for an item",
-  check_cart_availability: "Check a shopping list at one store",
-  find_best_store_for_cart: "Find the best store for a shopping list",
-};
 
 export function listTools() {
-  return tools.map(({ name, description, inputSchema, outputSchema }) => ({
+  return tools.map(({ name, title, description, inputSchema, outputSchema }) => ({
     name,
+    title,
     description,
     inputSchema,
     outputSchema,
     annotations: {
-      title: TITLES[name],
+      title, // where clients of 2025-03-26 look for it
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
@@ -56,7 +48,7 @@ export function listTools() {
 export async function callTool(name: string, args: unknown) {
   const tool = tools.find((t) => t.name === name);
   if (!tool) {
-    throw new Error(`Unknown tool: ${name}`);
+    throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`);
   }
   try {
     const answer = await tool.handler(args);
@@ -68,8 +60,8 @@ export async function callTool(name: string, args: unknown) {
 
 export function createServer(): Server {
   const server = new Server(
-    { name: "ikea-mcp", version },
-    { capabilities: { tools: {} } }
+    { name: "ikea-mcp", title: "IKEA products and stock", version, websiteUrl: homepage },
+    { capabilities: { tools: {} }, cacheHints: { "tools/list": CACHE_HINT, "server/discover": CACHE_HINT } }
   );
 
   server.setRequestHandler("tools/list", async () => ({ tools: listTools() }));

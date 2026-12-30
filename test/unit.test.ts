@@ -1583,10 +1583,6 @@ test("callTool returns an upstream failure as a tool error, not a thrown excepti
   }
 });
 
-test("callTool rejects an unknown tool name as a protocol error", async () => {
-  await assert.rejects(() => callTool("no_such_tool", {}), /Unknown tool: no_such_tool/);
-});
-
 test("toToolError reports a timeout without leaking the request URL", () => {
   const timeout = Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
   const result = toToolError("check_store_stock", timeout);
@@ -1648,7 +1644,8 @@ test("every listed tool is annotated read-only with a title; only the catalog to
   const listed = listTools();
   assert.equal(listed.length, 10);
   for (const tool of listed) {
-    assert.ok(tool.annotations.title, `${tool.name} has a title`);
+    assert.ok(tool.title, `${tool.name} has a title`);
+    assert.equal(tool.annotations.title, tool.title);
     assert.equal(tool.annotations.readOnlyHint, true, tool.name);
     assert.equal(tool.annotations.destructiveHint, false, tool.name);
     assert.equal(tool.annotations.openWorldHint, !["list_stores", "find_nearby_stores"].includes(tool.name), tool.name);
@@ -2295,8 +2292,8 @@ test("docs — each README Output example has the keys its tool returns", async 
 
 // ── Protocol eras ─────────────────────────────────────────────────────────────
 
-/** Sends one request to the HTTP handler; a 2026-07-28 client names its protocol version in every request. */
-async function askOverHttp(method: string, params: object, protocolVersion?: "2026-07-28") {
+/** Sends one request to the HTTP handler, and gives the JSON-RPC answer. A 2026-07-28 client names its protocol version in every request. */
+async function rpcOverHttp(method: string, params: object, protocolVersion?: "2026-07-28") {
   const name = "name" in params ? String(params.name) : undefined;
   const _meta = protocolVersion && {
     "io.modelcontextprotocol/protocolVersion": protocolVersion,
@@ -2317,9 +2314,13 @@ async function askOverHttp(method: string, params: object, protocolVersion?: "20
   );
   const text = await res.text();
   assert.equal(res.status, 200, text);
-  const body = JSON.parse(text.match(/^data: (.*)$/m)?.[1] ?? text);
-  assert.equal(body.error, undefined, text);
-  return body.result;
+  return JSON.parse(text.match(/^data: (.*)$/m)?.[1] ?? text);
+}
+
+async function askOverHttp(...request: Parameters<typeof rpcOverHttp>) {
+  const { result, error } = await rpcOverHttp(...request);
+  assert.equal(error, undefined);
+  return result;
 }
 
 test("a client of a 2025 protocol version and a 2026-07-28 client get the same tools and answers", async () => {
@@ -2356,5 +2357,19 @@ test("an answer that is a list is { result: [...] } in structuredContent for a c
     }
   } finally {
     fetchMock.mock.restore();
+  }
+});
+
+test("an unknown tool name is a protocol error with the code for invalid parameters", async () => {
+  for (const version of [undefined, "2026-07-28"] as const) {
+    const { error } = await rpcOverHttp("tools/call", { name: "no_such_tool", arguments: {} }, version);
+    assert.deepEqual(error, { code: -32602, message: "Unknown tool: no_such_tool" });
+  }
+});
+
+test("a 2026-07-28 client may keep the list of tools and the server's description for an hour", async () => {
+  for (const method of ["tools/list", "server/discover"]) {
+    const { ttlMs, cacheScope } = await askOverHttp(method, {}, "2026-07-28");
+    assert.deepEqual({ ttlMs, cacheScope }, { ttlMs: 3_600_000, cacheScope: "public" }, method);
   }
 });

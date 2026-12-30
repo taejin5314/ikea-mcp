@@ -6,6 +6,7 @@ import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const listStoresTool = defineTool({
   name: "list_stores",
+  title: "List IKEA stores",
   description:
     "List known IKEA store IDs and display names. Use countryCode (" + COUNTRY_CODES_TEXT + ") to filter by country, or omit to return all stores. Use the returned storeId values with the stock tools.",
   input: ListStoresInput,
