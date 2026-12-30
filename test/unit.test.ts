@@ -14,7 +14,7 @@ import { findBestStoreForCartTool } from "../src/tools/find_best_store_for_cart.
 import { searchProductsTool } from "../src/tools/search_products.js";
 import { getProductDetailsTool } from "../src/tools/get_product_details.js";
 import { checkCartAvailabilityTool } from "../src/tools/check_cart_availability.js";
-import { createMcpHandler } from "@modelcontextprotocol/server";
+import { createMcpHandler, type JsonSchemaType } from "@modelcontextprotocol/server";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/server/validators/ajv";
 import { callTool as callToolAsServed, createServer, listTools } from "../src/server.js";
 import { toToolError, UpstreamShapeError } from "../src/utils/errors.js";
@@ -1825,14 +1825,56 @@ test("tool schemas — the ranking tools say a place is required, and no tool ha
   }
 });
 
-test("a store ID, country or language that cannot exist is refused before IKEA is asked, and the error says what fits", async () => {
+/** Every value under a key, at any depth, in the input schemas that the tools list. */
+function listedInputs(key: string) {
+  const values: any[] = [];
+  JSON.stringify(listTools().map((tool) => tool.inputSchema), (name, value) => {
+    if (name === key) values.push(value);
+    return value;
+  });
+  return values;
+}
+
+test("every tool that takes an item number says how many digits it has, and the server takes those and no others", () => {
+  const itemNos = [...listedInputs("itemNo"), ...listedInputs("itemNos").map((list) => list.items)];
+  assert.ok(itemNos.length > 0);
+  for (const { description } of itemNos) assert.match(description, /6 to 9 digits/);
+  const taken = ["12345", "123456", "123.456.789", "1234567890"].map((itemNo) => CheckStoreStockInput.safeParse({ itemNo, storeId: "256" }).success);
+  assert.deepEqual(taken, [false, true, true, false]);
+});
+
+// llama.cpp makes a grammar from the patterns of the tools that a chat request offers. Before build b10533 (August 2026) it could not read \d.
+test("no listed pattern has a shorthand such as \\d", () => {
+  const patterns = listedInputs("pattern");
+  assert.ok(patterns.length > 0);
+  assert.deepEqual(patterns.filter((pattern) => /\\[a-z]/i.test(pattern)), []);
+});
+
+test("a client that checks a country code against the listed schema takes and refuses what the server does", () => {
+  for (const [tool, input, args] of [
+    [searchProductsTool, SearchProductsInput, { query: "billy" }],
+    [getProductDetailsTool, GetProductDetailsInput, { itemNo: "20522046" }],
+  ] as const) {
+    const fitsList = new AjvJsonSchemaValidator().getValidator(tool.inputSchema as JsonSchemaType);
+    for (const [countryCode, answer] of [["CZ", "CZ"], ["cz", "CZ"], ["CZE", undefined], ["C1", undefined]]) {
+      assert.equal(input.safeParse({ ...args, countryCode }).data?.countryCode, answer, `${tool.name} ${countryCode}`);
+      assert.equal(fitsList({ ...args, countryCode }).valid, answer !== undefined, `${tool.name} lists ${countryCode}`);
+    }
+  }
+});
+
+test("an item number, store ID, country or language that cannot exist is refused before IKEA is asked, and the error says what fits", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(makeStockResponse())));
   const itemNo = "20522046";
   const items = [{ itemNo }];
   const storeId = "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them";
+  const item = "must be an item number of 6 to 9 digits, such as 20522046. search_products gives them";
   const country = "countryCode: must be two letters, such as US";
   const language = "langCode: must be two letters, such as en";
   const calls: [string, object, string][] = [
+    ["check_store_stock", { itemNo: "12345", storeId: "256" }, `itemNo: ${item}`],
+    ["check_multi_item_stock", { itemNos: [itemNo, "BILLY"], storeId: "256" }, `itemNos.1: ${item}`],
+    ["find_best_store_for_cart", { items: [{ itemNo: "1234567890" }], storeIds: ["256"] }, `items.0.itemNo: ${item}`],
     ["check_store_stock", { itemNo, storeId: "256/x" }, `storeId: ${storeId}`],
     ["check_multi_item_stock", { itemNos: [itemNo], storeId: "6" }, `storeId: ${storeId}`],
     ["check_cart_availability", { items, storeId: "" }, `storeId: ${storeId}`],

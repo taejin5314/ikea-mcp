@@ -21,7 +21,7 @@ function logMcpError(err: Error) {
 }
 
 // One stateless endpoint for both protocol eras: clients that open with `initialize` and 2026-07-28 clients.
-const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcpError }), { onerror: logMcpError });
+const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcpError }), { onerror: logMcpError, maxRequestBodySize: BODY_LIMIT });
 
 // Any web page can make its visitor's browser call a server on that machine or network (DNS rebinding). The browser then
 // names the page's host in Origin. Programs send no Origin, and pass. Answers 403 itself when it returns false.
@@ -46,30 +46,6 @@ const sha256 = (text: string) => createHash("sha256").update(text).digest();
 function hasKey({ headers }: IncomingMessage): boolean {
   const keys = [headers["x-api-key"], headers.authorization?.match(/^Bearer +(.+)$/i)?.[1]];
   return keys.some((key) => typeof key === "string" && timingSafeEqual(sha256(key), sha256(API_KEY)));
-}
-
-function readBody(req: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    let raw = "";
-    let size = 0;
-    req.on("data", (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > BODY_LIMIT) {
-        reject(new Error("request body too large"));
-        req.destroy();
-        return;
-      }
-      raw += chunk.toString();
-    });
-    req.on("end", () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : undefined);
-      } catch {
-        reject(new Error("invalid JSON body"));
-      }
-    });
-    req.on("error", reject);
-  });
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown) {
@@ -102,7 +78,7 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
       return;
     }
 
-    await handleMcp(req, res, method === "POST" ? await readBody(req) : undefined);
+    await handleMcp(req, res);
   } catch (err) {
     const message = err instanceof Error ? err.message : "internal error";
     console.error(`ERROR ${method} ${url}:`, message);

@@ -20,6 +20,8 @@ export function normalizeItemNo(raw: string): string {
 // Zod schema for a single IKEA item number.
 // Accepts dotted ("005.221.32"), hyphenated ("5-221-32"), and plain ("522132") inputs.
 // Rejects empty strings, <6-digit results, and >9-digit results.
+// The tool list says the limit in words, not in a pattern. A pattern has to allow anything between the digits, a quotation
+// mark too, and a client that turns it into a grammar (llama.cpp) then lets the model write past the end of the argument.
 const ItemNo = z
   .string()
   .transform(normalizeItemNo)
@@ -28,16 +30,17 @@ const ItemNo = z
       .string()
       .regex(
         /^\d{8,9}$/,
-        "itemNo must resolve to 8 or 9 digits after stripping non-digit characters"
+        "must be an item number of 6 to 9 digits, such as 20522046. search_products gives them"
       )
   )
-  .describe("Item number from search_products, such as 20522046 or 205.220.46.");
+  .describe("Item number from search_products: 6 to 9 digits, such as 20522046 or 205.220.46.");
 
 // The IDs that list_stores gives, as strings. IKEA's stock API refuses anything but 2 to 5 characters.
+// [0-9], not \d: llama.cpp before build b10533 (August 2026) cannot read \d in a pattern, and can refuse the whole chat request.
 const StoreId = z
   .string()
   .trim()
-  .regex(/^\d{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them")
+  .regex(/^[0-9]{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them")
   .describe("Store ID from list_stores or find_nearby_stores, such as 026.");
 
 // ── countryCode helpers ───────────────────────────────────────────────────────
@@ -47,11 +50,13 @@ const toUpper = (v: unknown): unknown =>
 
 // Free-form 2-letter ISO country code normalised to uppercase.
 // Used by search and product-detail tools that accept any country code.
-// A default() on a preprocessed field is missing from its JSON schema; a prefault() is there.
+// The tool list shows the pattern, so it must also fit "us": the change to uppercase comes after it.
 const marketCode = (purpose: string) =>
   z
-    .preprocess(toUpper, z.string().regex(/^[A-Z]{2}$/, "must be two letters, such as US"))
-    .prefault("US")
+    .string()
+    .regex(/^[A-Za-z]{2}$/, "must be two letters, such as US")
+    .toUpperCase()
+    .default("US")
     .describe(`Two-letter country code of the IKEA market to ${purpose}, e.g. ${COUNTRY_CODES.join(", ")}.`);
 
 // Uppercase-normalised enum restricted to the countries in the store catalog.

@@ -3,6 +3,25 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## Unreleased
+
+### Fixed
+
+- **The tools that take a store ID work with llama.cpp from before build b10533 (August 2026) again.** 2.3.0 listed the
+  form of a store ID as `\d{2,5}`, and those builds cannot read `\d`. What happened then depended on the chat template of
+  the model. With that of Qwen3, build b10532 refused every chat request that offered one of these six tools: "failed to
+  parse grammar". The form is now listed as `[0-9]{2,5}`.
+- **The tool list says that an item number has 6 to 9 digits.** It gave no limit before, and the error said 8 or 9. The
+  error now says 6 to 9 too, and that `search_products` gives the numbers.
+- **`search_products` and `get_product_details` list `countryCode` in capital or small letters.** The server takes `us`,
+  but the list in 2.3.0 allowed only capital letters, so a client that checks arguments against it could refuse `us`.
+- **Over HTTP, broken JSON in an otherwise valid request answers 400** with the JSON-RPC code `-32700`. It answered 500
+  before.
+- **Over HTTP, a body over 1 MB answers 413.** The server cut the connection without an answer before. A client that is
+  still sending can still see only the cut connection.
+- **Over HTTP, a letter outside ASCII, such as `ü`, arrives whole when its bytes come in two chunks.** It arrived broken
+  before.
+
 ## 2.3.0
 
 The first release since 2.1.0. Version 2.2.0 was prepared but never published; its changes, listed under 2.2.0 below,

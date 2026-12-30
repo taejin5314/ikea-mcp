@@ -1,6 +1,8 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
+import { request } from "node:http";
 import { networkInterfaces } from "node:os";
 
 const servers: ChildProcess[] = [];
@@ -23,13 +25,16 @@ async function startServer(env: Record<string, string> = {}): Promise<string> {
   });
 }
 
+const MCP_HEADERS = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
+
+function post(server: string, body: BodyInit, headers: Record<string, string> = {}): Promise<Response> {
+  return fetch(`${server}/mcp`, { method: "POST", headers: { ...MCP_HEADERS, ...headers }, body });
+}
+
 /** Calls a tool that needs no answer from IKEA. */
 function callListStores(server: string, headers: Record<string, string> = {}): Promise<Response> {
-  return fetch(`${server}/mcp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_stores", arguments: { countryCode: "CZ" } } }),
-  });
+  const params = { name: "list_stores", arguments: { countryCode: "CZ" } };
+  return post(server, JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params }), headers);
 }
 
 let open: string;
@@ -124,6 +129,33 @@ test("GET and DELETE on /mcp answer 405: there is no stream to open and no sessi
     assert.equal(res.status, 405, method);
   }
   assert.equal((await fetch(`${open}/other`)).status, 404);
+});
+
+test("a body that is not JSON answers 400 with the JSON-RPC code for a parse error", async () => {
+  const res = await post(open, "{");
+  assert.deepEqual([res.status, (await res.json()).error?.code], [400, -32700]);
+});
+
+test("a body over 1 MB answers 413", async () => {
+  const ping = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" });
+  assert.equal((await post(open, ping.padEnd(1024 * 1024))).status, 200);
+  // Announces the length and sends nothing: a client that is still sending when the server closes the connection can miss the answer.
+  const headers = { ...MCP_HEADERS, "Content-Length": 1024 * 1024 + 1 };
+  const tooLong = request(`${open}/mcp`, { method: "POST", headers, signal: AbortSignal.timeout(5000) });
+  tooLong.flushHeaders();
+  const [res] = await once(tooLong, "response");
+  tooLong.destroy();
+  assert.equal(res.statusCode, 413);
+});
+
+test("a letter that is cut between two chunks of a body arrives whole", async () => {
+  const body = Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: "Bücherregal", method: "ping" }));
+  const insideTheUmlaut = body.indexOf("ü") + 1;
+  const inTwoChunks = request(`${open}/mcp`, { method: "POST", headers: MCP_HEADERS });
+  inTwoChunks.write(body.subarray(0, insideTheUmlaut));
+  inTwoChunks.end(body.subarray(insideTheUmlaut));
+  const [res] = await once(inTwoChunks, "response");
+  assert.match((await res.setEncoding("utf8").toArray()).join(""), /"id":"Bücherregal"/);
 });
 
 test("LISTEN_HOST keeps the server to one address", async () => {
