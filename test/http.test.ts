@@ -23,13 +23,18 @@ async function startServer(env: Record<string, string> = {}): Promise<string> {
   });
 }
 
-/** Calls a tool that needs no answer from IKEA. */
-function callListStores(server: string, headers: Record<string, string> = {}): Promise<Response> {
+function post(server: string, body: BodyInit, headers: Record<string, string> = {}): Promise<Response> {
   return fetch(`${server}/mcp`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_stores", arguments: { countryCode: "CZ" } } }),
+    body,
   });
+}
+
+/** Calls a tool that needs no answer from IKEA. */
+function callListStores(server: string, headers: Record<string, string> = {}): Promise<Response> {
+  const params = { name: "list_stores", arguments: { countryCode: "CZ" } };
+  return post(server, JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params }), headers);
 }
 
 let open: string;
@@ -124,6 +129,11 @@ test("GET and DELETE on /mcp answer 405: there is no stream to open and no sessi
     assert.equal(res.status, 405, method);
   }
   assert.equal((await fetch(`${open}/other`)).status, 404);
+});
+
+test("a body that is not JSON answers 400 with the JSON-RPC code for a parse error", async () => {
+  const res = await post(open, "{");
+  assert.deepEqual([res.status, (await res.json()).error?.code], [400, -32700]);
 });
 
 test("LISTEN_HOST keeps the server to one address", async () => {

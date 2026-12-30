@@ -48,30 +48,6 @@ function hasKey({ headers }: IncomingMessage): boolean {
   return keys.some((key) => typeof key === "string" && timingSafeEqual(sha256(key), sha256(API_KEY)));
 }
 
-function readBody(req: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    let raw = "";
-    let size = 0;
-    req.on("data", (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > BODY_LIMIT) {
-        reject(new Error("request body too large"));
-        req.destroy();
-        return;
-      }
-      raw += chunk.toString();
-    });
-    req.on("end", () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : undefined);
-      } catch {
-        reject(new Error("invalid JSON body"));
-      }
-    });
-    req.on("error", reject);
-  });
-}
-
 function sendJson(res: ServerResponse, status: number, body: unknown) {
   const payload = JSON.stringify(body);
   res.writeHead(status, { "Content-Type": "application/json" }).end(payload);
@@ -102,7 +78,7 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
       return;
     }
 
-    await handleMcp(req, res, method === "POST" ? await readBody(req) : undefined);
+    await handleMcp(req, res);
   } catch (err) {
     const message = err instanceof Error ? err.message : "internal error";
     console.error(`ERROR ${method} ${url}:`, message);
