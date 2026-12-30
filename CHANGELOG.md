@@ -3,7 +3,10 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
-## Unreleased
+## 2.3.0
+
+The first release since 2.1.0. Version 2.2.0 was prepared but never published; its changes, listed under 2.2.0 below,
+ship here.
 
 ### Added
 
@@ -19,6 +22,9 @@ and meaning do not change within a major version.
   it connects.
 - **Czechia.** `countryCode` takes `CZ` in every tool, and `near` finds its four stores: `178` (Zlicin, Praha), `278`
   (Brno), `309` (Ostrava) and `408` (Cerny Most, Praha). The catalog has 346 stores in 18 countries.
+  For a place near the Czech border, the closest stores can now be Czech. The five closest to Dresden include two in
+  Praha, and no longer two in Berlin. Pass `countryCode` to stay in one country.
+  Thanks to [slenky](https://github.com/slenky) ([#43](https://github.com/taejin5314/ikea-mcp/pull/43)).
 - **Search in Czech.** `search_products` and `get_product_details` answer Czechia in Czech (`cs`) with prices in CZK.
   Pass `"langCode": "en"` for English product names.
 - **The HTTP server also takes its key as `Authorization: Bearer <key>`**, the only way that some clients can send one,
@@ -31,29 +37,28 @@ and meaning do not change within a major version.
 ### Changed
 
 - **The server runs on version 2 of the MCP TypeScript SDK, and on zod 4.** An install brings in 7 packages instead of
-  91, but downloads 3.9 MB instead of 2.6 MB.
+  98, but downloads 3.9 MB instead of 2.9 MB.
 - **The error for a wrong argument is worded differently.** It says `size: Too big: expected number to be <=50` instead of
   `size: Number must be less than or equal to 50`.
 - **The text of an answer is JSON without line breaks and indentation**, a third shorter for a model to read. Its keys and
   values are as before.
-- **Every tool lists the limits of its arguments**, such as 1 to 50 for `maxResults`, so a client can keep to them. Most
-  limits were only known from the error.
-- **A store ID that is not 2 to 5 digits is refused, and so is a country or language code that is not two letters.** The
-  error says what to pass. Such a value went into the address of the request to IKEA before.
+- **Every tool lists the limits of its arguments**, such as 1 to 50 for the `maxResults` of `find_best_store_for_item`, so
+  a client can keep to them. Most limits were only known from the error.
+- **A store ID that is not 2 to 5 digits is refused, and so is a two-character country or language code that is not two
+  letters**, such as `U1` in `search_products`. The error says what to pass. Such a value went into the address of the
+  request to IKEA before.
 - **`find_best_store_for_item` and `find_best_store_for_cart` take 1 to 100 `storeIds`.** There was no limit, and an
   empty list answered that no store was searched, even with a `countryCode`.
-- **`check_store_stock` no longer lists `countryCode`**, which never had an effect. A call that passes it is answered as
-  before.
+- **`check_store_stock` no longer lists `countryCode`**, which never had an effect. A call may still pass it, with any
+  value.
 - **Over stdio, a request still running when the client closes stdin is not answered.** The SDK now takes a closed
   stdin as the client leaving. A script that pipes requests in must keep stdin open until it has read the answers.
-- **The SDK limits the size of a batch and of a stdio message.** HTTP refuses a batch of more than 100 messages with
-  code `-32600`. Over stdio, a message over 10 MB ends the server.
 - **Some malformed requests get another error.** A `tools/call` with no tool name, or with the name of a tool that does
-  not exist, answers `-32602` instead of `-32603`. Over HTTP, a body that is not a JSON-RPC message answers code `-32600`
-  instead of `-32700`, and a `Content-Type` that only contains `application/json` as part of another type answers status
-  415.
-- **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404** instead of 401.
-- **A search in Czechia answers in Czech.** 2.2.0 took `CZ` in `search_products` and `get_product_details` and used
+  not exist, answers `-32602` instead of `-32603`. Over HTTP, a JSON object that is not a JSON-RPC message answers code
+  `-32600` instead of `-32700`.
+- **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404 without the key too.** It
+  answered 401 before.
+- **A search in Czechia answers in Czech.** 2.1.0 took `CZ` in `search_products` and `get_product_details` and used
   `en`, as for every country outside the catalog. Pass `"langCode": "en"` to get the English answer.
 
 ### Fixed
@@ -64,9 +69,10 @@ and meaning do not change within a major version.
   `store_error`, and `compare_store_stock` gives it a row with the new error code `0`. The call still fails when IKEA
   answers for none of the stores, or for none of the first ten.
 - **`check_cart_availability` and `check_multi_item_stock` no longer say that no item is stocked when IKEA answers an
-  error for the store.** Every item now carries IKEA's own error. Only that of an unknown store (405) was passed on before.
-- **A cancelled call stops asking IKEA.** A tool that asks many stores went on to the last one, up to 100 requests, after
-  the client had cancelled the call. A client of a version before `2026-07-28` can cancel over stdio only.
+  error for the store.** Every item now carries IKEA's own error. Only that of an unknown store (405) was passed on
+  before, and `check_cart_availability` left out its `details`.
+- **A cancelled call stops asking IKEA.** A tool that asks many stores went on to the last one after the client
+  had cancelled the call. A client of a version before `2026-07-28` can cancel over stdio only.
 - **A tool call ends after 30 seconds.** Nothing limited the whole call before, and a `Retry-After` of two minutes from
   IKEA made it wait two minutes.
 - **Another site's web page can no longer call the HTTP server through a visitor's browser.** The MCP specification
@@ -74,9 +80,11 @@ and meaning do not change within a major version.
   unless the page is on `localhost` or its host is in `ALLOWED_ORIGIN_HOSTNAMES`. Other MCP clients send no `Origin` and
   connect as before.
 - **`GET` and `DELETE` on `/mcp` answer 405 instead of 404**, as the MCP specification asks. The official client reported
-  `Failed to open SSE stream: Not Found` on every connection.
+  `Failed to open SSE stream: Not Found` on every connection. `PUT`, `PATCH` and `HEAD` answer 405 too.
 
 ## 2.2.0
+
+Prepared but never published; these changes ship in 2.3.0.
 
 ### Added
 
