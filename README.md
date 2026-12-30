@@ -128,8 +128,7 @@ Each use case below names a situation, a prompt you could type, and the tools it
 ## What it answers
 
 These are real responses from the live IKEA API. The search sample comes from the 2.3.0 code, captured on 30 December
-2026. It leaves out `imageUrl`, the `variants` of the second item, and the third item. The other samples come from
-ikea-mcp 2.0.0 on npm, captured on 3 December 2026.
+2026. The other samples come from ikea-mcp 2.0.0 on npm, captured on 3 December 2026.
 
 `search_products` `{ "query": "BILLY bookcase", "countryCode": "CA", "size": 3 }`. `designText` and `measureText` tell
 the two white BILLY sizes apart. `variants` lists the other colors of the first one, each with its own `itemNo`, and

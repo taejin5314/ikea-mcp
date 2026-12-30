@@ -44,8 +44,8 @@ ship here.
   values are as before.
 - **Every tool lists the limits of its arguments**, such as 1 to 50 for `maxResults`, so a client can keep to them. Most
   limits were only known from the error.
-- **A store ID that is not 2 to 5 digits is refused, and so is a country or language code that is not two letters.** The
-  error says what to pass. Such a value went into the address of the request to IKEA before.
+- **A store ID that is not 2 to 5 digits is refused, and so is a country or language code with a character that is not a
+  letter**, such as `U1`. The error says what to pass. Such a value went into the address of the request to IKEA before.
 - **`find_best_store_for_item` and `find_best_store_for_cart` take 1 to 100 `storeIds`.** There was no limit, and an
   empty list answered that no store was searched, even with a `countryCode`.
 - **`check_store_stock` no longer lists `countryCode`**, which never had an effect. A call may still pass it, with any
@@ -78,7 +78,7 @@ ship here.
   unless the page is on `localhost` or its host is in `ALLOWED_ORIGIN_HOSTNAMES`. Other MCP clients send no `Origin` and
   connect as before.
 - **`GET` and `DELETE` on `/mcp` answer 405 instead of 404**, as the MCP specification asks. The official client reported
-  `Failed to open SSE stream: Not Found` on every connection. Other methods that `/mcp` does not take answer 405 too.
+  `Failed to open SSE stream: Not Found` on every connection. `PUT`, `PATCH` and `HEAD` answer 405 too.
 
 ## 2.2.0
 
