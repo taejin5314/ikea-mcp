@@ -5,6 +5,13 @@ import { dirname, join } from "path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = 3099;
 
+let failed = false;
+const log = console.log.bind(console);
+console.log = (...args) => {
+  if (/FAIL|MISMATCH|UNEXPECTED/.test(args.join(" "))) failed = true;
+  log(...args);
+};
+
 const server = spawn("node", [join(__dirname, "dist/http.js")], {
   env: { ...process.env, PORT: String(PORT) },
   stdio: ["ignore", "ignore", "pipe"],
@@ -58,8 +65,9 @@ try {
   if (best.json.error) {
     console.log("HTTP find_best_store_for_item FAIL:", JSON.stringify(best.json.error));
   } else {
-    const d = JSON.parse(best.json.result.content[0].text);
-    console.log(`HTTP find_best_store_for_item OK — ${d.length} result(s), top: ${d[0]?.storeId} qty: ${d[0]?.quantity}`);
+    const { stores, searched, leftOut } = JSON.parse(best.json.result.content[0].text);
+    const ok = searched === 3 && stores.length <= 2 && stores.length + leftOut.length <= searched && stores.every((s) => typeof s.quantity === "number");
+    console.log(`HTTP find_best_store_for_item ${ok ? "OK" : "MISMATCH"} — ${stores.length} result(s), top: ${stores[0]?.storeId} qty: ${stores[0]?.quantity}, searched: ${searched}, left out: ${leftOut.length}`);
   }
 
   // missing Accept header → expect error
@@ -93,8 +101,9 @@ try {
   authServer.kill();
 
 } catch (e) {
+  failed = true;
   console.error("ERROR:", e.message);
 } finally {
   server.kill();
-  process.exit(0);
+  process.exit(failed ? 1 : 0);
 }

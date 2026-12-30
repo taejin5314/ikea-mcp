@@ -47,7 +47,7 @@
     "start:http": "node dist/http.js",
     "smoke": "node smoke.mjs",
     "smoke:http": "node smoke-http.mjs",
-    "test": "node --import tsx/esm --test test/unit.test.ts test/http.test.ts",
+    "test": "node --import tsx/esm --test test/unit.test.ts test/http.test.ts test/stdio.test.ts",
     "typecheck": "tsc -p tsconfig.test.json",
     "prepublishOnly": "npm run build && npm test"
   },
