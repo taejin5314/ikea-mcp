@@ -71,9 +71,9 @@ try {
   }
 
   // missing Accept header → expect error
-  const noAccept = await fetch(`http://localhost:${PORT}/mcp`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-  const noAcceptBody = await noAccept.json();
-  console.log("HTTP missing Accept:", noAcceptBody.error ? `error code ${noAcceptBody.error.code} OK` : "UNEXPECTED " + JSON.stringify(noAcceptBody).slice(0, 80));
+  const noAccept = await fetch(`http://localhost:${PORT}/mcp`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 5, method: "tools/list", params: {} }) });
+  const noAcceptBody = await noAccept.text();
+  console.log("HTTP missing Accept:", noAccept.status === 406 && noAcceptBody.includes("-32000") ? "406, error code -32000 OK" : `UNEXPECTED ${noAccept.status} ${noAcceptBody.slice(0, 80)}`);
 
   // invalid path → 404
   const inv = await fetch(`http://localhost:${PORT}/foo`);

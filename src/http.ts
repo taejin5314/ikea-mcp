@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
+import { isIPv6, type AddressInfo } from "node:net";
 import { originValidation, toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, localhostAllowedOrigins } from "@modelcontextprotocol/server";
 import { createServer } from "./server.js";
@@ -114,7 +114,8 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
 
 httpServer.listen(PORT, LISTEN_HOST, () => {
   const { port } = httpServer.address() as AddressInfo; // PORT=0 takes a free port
-  const address = `http://${LISTEN_HOST ?? "localhost"}:${port}`;
+  const host = LISTEN_HOST ?? "localhost";
+  const address = `http://${isIPv6(host) ? `[${host}]` : host}:${port}`;
   console.error(`ikea-mcp HTTP listening on ${address}/mcp`);
   console.error(`health: ${address}/health`);
   console.error(`auth: ${API_KEY ? "API_KEY required (x-api-key or Authorization: Bearer header)" : "open (set API_KEY to enable)"}`);

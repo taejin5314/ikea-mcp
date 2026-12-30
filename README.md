@@ -297,9 +297,9 @@ instead of missing without a word.
 ## How it is built
 
 - **Two transports from one server.** stdio for local clients and stateless Streamable HTTP for remote ones, with
-  optional `x-api-key` auth on `/mcp`, a check that keeps other sites' web pages out, and an open `/health` endpoint.
+  an optional key on `/mcp`, a check that keeps other sites' web pages out, and an open `/health` endpoint.
 - **Fan-out with limits.** A country-wide query asks every store in parallel, capped at 10 concurrent requests,
-  with one retry on 5xx, 429 or network errors and `Retry-After` respected. A store that IKEA does not answer for is
+  with one retry on 5xx, 429 or network errors. A store that IKEA does not answer for is
   named in the answer, and the other stores are answered as usual.
 - **Errors that mean something.** A 404 is "not stocked here", a 405 is "not a valid store" and `inRange: false`
   is "not sold in this market"; each comes back as data on the row instead of failing the whole call, so an
@@ -945,7 +945,7 @@ npm test             # unit tests
 node smoke.mjs       # end-to-end stdio smoke test
 ```
 
-`smoke.mjs` (`npm run smoke`) drives the built server over stdio against the live IKEA API, including the same five steps for each country outside North America from one table of countries, and prints pass/fail lines to stdout; `smoke-http.mjs` does the same over HTTP.
+`smoke.mjs` (`npm run smoke`) drives the built server over stdio against the live IKEA API, including the same five steps for each country outside North America from one table of countries, and prints pass/fail lines to stdout. `smoke-http.mjs` (`npm run smoke:http`) makes two tool calls to the HTTP server, and checks its answers to a wrong path, a missing `Accept` header and a missing key.
 
 ## Transports
 
@@ -1026,7 +1026,7 @@ To share the server with everyone who works on a project, put it in the project'
 }
 ```
 
-**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, choose **API key** and enter it. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
+**Claude Desktop and claude.ai.** [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted) with the address. For a server with a key, choose **API key**, enter the key, and choose **Authorization: Bearer** under **Send as**. If the dialog has no **API key** choice, enter `Authorization` under **Request headers**, with the value `Bearer <key>`. Claude connects from Anthropic's servers, so yours has to be reachable from the internet. `claude_desktop_config.json` does not take an address: it is for servers that Claude Desktop starts itself, as in [Get started](#get-started).
 
 **Claude API.** Pass the address as `url` and the key as `authorization_token` in [`mcp_servers`](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector).
 
@@ -1110,7 +1110,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 
 - Fan-out requests (country-wide `compare_store_stock` / `find_best_store_for_item`) are capped at **10 concurrent** outbound requests.
 - `fetchJson` retries **once** after 500 ms on 5xx, 429, or network errors. 404 and 405 are not retried (they are semantic responses, not transient failures).
-- `Retry-After` header is respected for 5xx and 429 responses. When it asks for a longer wait than the call has left, there is no retry.
+- A `Retry-After` header in seconds is respected for 5xx and 429 responses. When it asks for a longer wait than the call has left, there is no retry.
 - A tool call gives IKEA **30 seconds** in all. A tool that asks many stores then answers with the stores it has, and names the others. When the client cancels the call, the tool asks IKEA about no more stores. A client of a protocol version before `2026-07-28` can cancel over stdio only.
 - Do not use in high-frequency loops — the upstream IKEA API has no published rate limit but will block repeated bursts.
 
