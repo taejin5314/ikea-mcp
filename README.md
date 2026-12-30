@@ -1111,7 +1111,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 - Fan-out requests (country-wide `compare_store_stock` / `find_best_store_for_item`) are capped at **10 concurrent** outbound requests.
 - `fetchJson` retries **once** after 500 ms on 5xx, 429, or network errors. 404 and 405 are not retried (they are semantic responses, not transient failures).
 - `Retry-After` header is respected for 5xx and 429 responses. When it asks for a longer wait than the call has left, there is no retry.
-- A tool call gives IKEA **30 seconds** in all. A tool that asks many stores then answers with the stores it has, and names the others.
+- A tool call gives IKEA **30 seconds** in all. A tool that asks many stores then answers with the stores it has, and names the others. When the client cancels the call, the tool asks IKEA about no more stores.
 - Do not use in high-frequency loops — the upstream IKEA API has no published rate limit but will block repeated bursts.
 
 ## Troubleshooting

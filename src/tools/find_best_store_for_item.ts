@@ -17,10 +17,10 @@ export const findBestStoreForItemTool = defineTool({
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   input: FindBestStoreInput,
   output: FindBestStoreOutput,
-  async answer(input) {
+  async answer(input, cancelled) {
     const { storeIds: targetIds, distances } = resolveTargets(input);
 
-    const results = (await getStockAtStores([input.itemNo], targetIds)).map(({ storeId, response }) => {
+    const results = (await getStockAtStores([input.itemNo], targetIds, cancelled)).map(({ storeId, response }) => {
       const stock = projectStock(response);
       return { storeId, stock, verdict: stockVerdict(stock, input.minQuantity) };
     });

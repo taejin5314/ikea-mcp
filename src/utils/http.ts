@@ -15,12 +15,18 @@ export function failureReason(err: unknown): string {
   return err instanceof TypeError || (err as Error).name === "TimeoutError" ? "no response" : "unreadable answer";
 }
 
-async function attempt<T>(url: string, headers: Record<string, string>, deadline: number): Promise<T> {
-  const timeLeft = deadline - Date.now();
-  if (timeLeft <= 0) throw new DOMException("The tool call ran out of time", "TimeoutError");
+/** Starts the time of one tool call. The function tells how many milliseconds are left: none once the client has cancelled the call. */
+export function startCallTime(cancelled?: AbortSignal): () => number {
+  const end = Date.now() + CALL_TIMEOUT_MS;
+  return () => (cancelled?.aborted ? 0 : end - Date.now());
+}
+
+async function attempt<T>(url: string, headers: Record<string, string>, timeLeft: () => number): Promise<T> {
+  const left = timeLeft();
+  if (left <= 0) throw new DOMException("The tool call ran out of time", "TimeoutError");
   const res = await fetch(url, {
     headers: { Accept: "application/json", ...headers },
-    signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, timeLeft)),
+    signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left)),
   });
   if (!res.ok) {
     const err = Object.assign(new Error(`HTTP ${res.status} ${res.statusText}: ${url}`), { status: res.status });
@@ -31,22 +37,21 @@ async function attempt<T>(url: string, headers: Record<string, string>, deadline
   return res.json() as Promise<T>;
 }
 
-/** `deadline` is the time, as Date.now() gives it, at which the tool call has to be done with IKEA. */
 export async function fetchJson<T>(
   url: string,
   headers: Record<string, string> = {},
-  deadline = Date.now() + CALL_TIMEOUT_MS
+  timeLeft = startCallTime()
 ): Promise<T> {
   try {
-    return await attempt<T>(url, headers, deadline);
+    return await attempt<T>(url, headers, timeLeft);
   } catch (err) {
     const { retryable, delay = RETRY_DELAY_MS } = err as { retryable?: boolean; delay?: number };
     // Network-level failures (TypeError from fetch) also get one retry.
     if (!retryable && !(err instanceof TypeError)) throw err;
     // Retry-After can ask for a longer wait than the call has left.
-    if (Date.now() + delay >= deadline) throw err;
+    if (delay >= timeLeft()) throw err;
     await new Promise((r) => setTimeout(r, delay));
-    return attempt<T>(url, headers, deadline);
+    return attempt<T>(url, headers, timeLeft);
   }
 }
 

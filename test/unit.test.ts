@@ -1681,9 +1681,9 @@ test("fetchJson cuts a request off when the time of the call runs out", async ()
       })
   );
   try {
-    const start = performance.now();
-    await assert.rejects(() => fetchJson("https://example.invalid/x", {}, Date.now() + 50), { name: "TimeoutError" });
-    assert.ok(performance.now() - start < 1_000);
+    const start = Date.now();
+    await assert.rejects(() => fetchJson("https://example.invalid/x", {}, () => start + 50 - Date.now()), { name: "TimeoutError" });
+    assert.ok(Date.now() - start < 1_000);
   } finally {
     fetchMock.mock.restore();
   }
@@ -2292,15 +2292,15 @@ test("docs — each README Output example has the keys its tool returns", async 
 
 // ── Protocol eras ─────────────────────────────────────────────────────────────
 
-/** Sends one request to the HTTP handler, and gives the JSON-RPC answer. A 2026-07-28 client names its protocol version in every request. */
-async function rpcOverHttp(method: string, params: object, protocolVersion?: "2026-07-28") {
+/** Sends one request to the HTTP handler. A 2026-07-28 client names its protocol version in every request. */
+function postOverHttp(method: string, params: object, protocolVersion?: "2026-07-28", signal?: AbortSignal): Promise<Response> {
   const name = "name" in params ? String(params.name) : undefined;
   const _meta = protocolVersion && {
     "io.modelcontextprotocol/protocolVersion": protocolVersion,
     "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
     "io.modelcontextprotocol/clientCapabilities": {},
   };
-  const res = await createMcpHandler(createServer).fetch(
+  return createMcpHandler(createServer).fetch(
     new Request("http://localhost/mcp", {
       method: "POST",
       headers: {
@@ -2310,8 +2310,14 @@ async function rpcOverHttp(method: string, params: object, protocolVersion?: "20
         ...(protocolVersion && name && { "Mcp-Name": name }),
       },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: _meta ? { ...params, _meta } : params }),
+      signal,
     })
   );
+}
+
+/** Gives the JSON-RPC answer to one request. */
+async function rpcOverHttp(method: string, params: object, protocolVersion?: "2026-07-28") {
+  const res = await postOverHttp(method, params, protocolVersion);
   const text = await res.text();
   assert.equal(res.status, 200, text);
   return JSON.parse(text.match(/^data: (.*)$/m)?.[1] ?? text);
@@ -2371,5 +2377,21 @@ test("a 2026-07-28 client may keep the list of tools and the server's descriptio
   for (const method of ["tools/list", "server/discover"]) {
     const { ttlMs, cacheScope } = await askOverHttp(method, {}, "2026-07-28");
     assert.deepEqual({ ttlMs, cacheScope }, { ttlMs: 3_600_000, cacheScope: "public" }, method);
+  }
+});
+
+test("a call that its client has cancelled asks IKEA about no more stores", async () => {
+  const client = new AbortController();
+  const fetchMock = mock.method(globalThis, "fetch", async () => {
+    client.abort();
+    return new Response(JSON.stringify(makeStockResponse()));
+  });
+  try {
+    const call = { name: "compare_store_stock", arguments: { itemNo: "20522046", countryCode: "US" } };
+    await postOverHttp("tools/call", call, "2026-07-28", client.signal);
+    await new Promise((resolve) => setTimeout(resolve, 100)); // enough to ask about every store
+    assert.equal(fetchMock.mock.callCount(), 1);
+  } finally {
+    fetchMock.mock.restore();
   }
 });

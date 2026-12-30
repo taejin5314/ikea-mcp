@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CALL_TIMEOUT_MS, failureReason, fetchJson, pMap } from "../utils/http.js";
+import { failureReason, fetchJson, pMap, startCallTime } from "../utils/http.js";
 import { NoItemError, NoSiteError, UpstreamShapeError } from "../utils/errors.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
@@ -367,12 +367,12 @@ export async function getProductDetails(
 export async function getMultiItemStock(
   itemNos: string[],
   storeId: string,
-  deadline?: number
+  timeLeft?: () => number
 ): Promise<StockResponse> {
   const url =
     `${STOCK_BASE}/sto/${storeId}` +
     `?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks,SalesLocations`;
-  return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, deadline));
+  return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, timeLeft));
 }
 
 const STORES_AT_ONCE = 10;
@@ -384,9 +384,10 @@ const STORES_AT_ONCE = 10;
  */
 export async function getStockAtStores(
   itemNos: string[],
-  storeIds: string[]
+  storeIds: string[],
+  cancelled?: AbortSignal
 ): Promise<{ storeId: string; response: StockResponse }[]> {
-  const deadline = Date.now() + CALL_TIMEOUT_MS;
+  const timeLeft = startCallTime(cancelled);
   let answered = false;
   let failed = 0;
   let onFirstAnswer!: () => void;
@@ -395,7 +396,7 @@ export async function getStockAtStores(
     storeIds,
     async (storeId) => {
       try {
-        const response = await getMultiItemStock(itemNos, storeId, deadline);
+        const response = await getMultiItemStock(itemNos, storeId, timeLeft);
         answered = true;
         onFirstAnswer();
         return { storeId, response };
