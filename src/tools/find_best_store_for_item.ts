@@ -14,7 +14,7 @@ export const findBestStoreForItemTool = {
     "and every asked store it did not rank, with the reason (unknown_store, not_stocked, store_error, not_sold_here, no_quantity, below_min_quantity). " +
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       itemNo: { type: "string" },
       storeIds: { type: "array", items: { type: "string" }, description: "Search exactly these stores. One of near, countryCode or storeIds is required." },
@@ -67,6 +67,6 @@ export const findBestStoreForItemTool = {
       }));
 
     const answer: Ranking<(typeof stores)[number]> = { stores, searched: targetIds.length, leftOut };
-    return { content: [{ type: "text", text: JSON.stringify(answer, null, 2) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify(answer, null, 2) }] };
   },
 };

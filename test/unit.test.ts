@@ -13,7 +13,8 @@ import { findBestStoreForCartTool } from "../src/tools/find_best_store_for_cart.
 import { searchProductsTool } from "../src/tools/search_products.js";
 import { getProductDetailsTool } from "../src/tools/get_product_details.js";
 import { checkCartAvailabilityTool } from "../src/tools/check_cart_availability.js";
-import { callTool, listTools } from "../src/server.js";
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { callTool, createServer, listTools } from "../src/server.js";
 import { toToolError, UpstreamShapeError } from "../src/utils/errors.js";
 import { fetchJson, REQUEST_TIMEOUT_MS } from "../src/utils/http.js";
 import { ZodError } from "zod";
@@ -2048,4 +2049,43 @@ test("docs — each README Output example has the keys its tool returns", async 
     }
   }
   assert.deepEqual(differences, []);
+});
+
+// ── Protocol eras ─────────────────────────────────────────────────────────────
+
+/** Sends one request to the HTTP handler; a 2026-07-28 client names its protocol version in every request. */
+async function askOverHttp(method: string, params: object, protocolVersion?: "2026-07-28") {
+  const name = "name" in params ? String(params.name) : undefined;
+  const _meta = protocolVersion && {
+    "io.modelcontextprotocol/protocolVersion": protocolVersion,
+    "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
+    "io.modelcontextprotocol/clientCapabilities": {},
+  };
+  const res = await createMcpHandler(createServer).fetch(
+    new Request("http://localhost/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        ...(protocolVersion && { "MCP-Protocol-Version": protocolVersion, "Mcp-Method": method }),
+        ...(protocolVersion && name && { "Mcp-Name": name }),
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: _meta ? { ...params, _meta } : params }),
+    })
+  );
+  const text = await res.text();
+  assert.equal(res.status, 200, text);
+  const body = JSON.parse(text.match(/^data: (.*)$/m)?.[1] ?? text);
+  assert.equal(body.error, undefined, text);
+  return body.result;
+}
+
+test("a client of a 2025 protocol version and a 2026-07-28 client get the same tools and answers", async () => {
+  const expectedTools = JSON.parse(JSON.stringify(listTools()));
+  const call = { name: "list_stores", arguments: { countryCode: "KR" } };
+  const expectedContent = (await callTool(call.name, call.arguments)).content;
+  for (const version of [undefined, "2026-07-28"] as const) {
+    assert.deepEqual((await askOverHttp("tools/list", {}, version)).tools, expectedTools);
+    assert.deepEqual((await askOverHttp("tools/call", call, version)).content, expectedContent);
+  }
 });

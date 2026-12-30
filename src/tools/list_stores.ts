@@ -7,7 +7,7 @@ export const listStoresTool = {
   description:
     "List known IKEA store IDs and display names. Use countryCode (" + COUNTRY_CODES_TEXT + ") to filter by country, or omit to return all stores. Use the returned storeId values with the stock tools.",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       countryCode: { type: "string", enum: [...COUNTRY_CODES] },
     },
@@ -22,6 +22,6 @@ export const listStoresTool = {
       storeLabel: storeLabelFor(s),
       countryCode: s.countryCode,
     }));
-    return { content: [{ type: "text", text: JSON.stringify({ stores }, null, 2) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify({ stores }, null, 2) }] };
   },
 };

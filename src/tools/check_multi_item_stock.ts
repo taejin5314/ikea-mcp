@@ -7,7 +7,7 @@ export const checkMultiItemStockTool = {
   description:
     "Check cash-and-carry stock for multiple items at a single IKEA store. inRange: false on a row means the item is not sold at that store or in that country's market; null means the upstream response carried no range information. restocks says when IKEA expects more at the store, and salesLocations says where in the store to pick the item up (aisle and bin, or department).",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       storeId: { type: "string" },
       itemNos: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 20 },
@@ -30,6 +30,6 @@ export const checkMultiItemStockTool = {
       salesLocations: row.salesLocations,
       errors: row.errors,
     }));
-    return { content: [{ type: "text", text: JSON.stringify(rows, null, 2) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify(rows, null, 2) }] };
   },
 };

@@ -318,7 +318,7 @@ instead of missing without a word.
   something. A weekly job compares the store catalog with IKEA's own store lists and opens an issue when a store
   opens or closes.
 - **Forgiving input.** Item numbers are accepted as `20522046`, `005.221.32` or `5-221-32` and normalised.
-- **Small surface.** Two runtime dependencies (the MCP SDK and zod), inputs validated with zod schemas, unit tests
+- **Small surface.** Three runtime dependencies (the MCP SDK's server and Node packages, and zod), inputs validated with zod schemas, unit tests
   on the logic and smoke tests over both transports against the live API.
 
 ## Limitations
@@ -962,6 +962,8 @@ npm run dev:http
 ```
 
 Requests must include `Accept: application/json, text/event-stream`. Stateless — no session management.
+
+Both transports serve MCP clients of the 2025 protocol versions and of `2026-07-28` from the same tools.
 
 ## Deploy (HTTP transport)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createServer } from "./server.js";
 
-const transport = new StdioServerTransport();
-await createServer().connect(transport);
+// The client's first message picks the protocol era: `initialize` for older clients, 2026-07-28 for newer ones.
+serveStdio(createServer);
