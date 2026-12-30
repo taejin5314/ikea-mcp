@@ -14,7 +14,7 @@ export const findBestStoreForCartTool = {
     "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store). " +
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       items: {
         type: "array",
@@ -101,6 +101,6 @@ export const findBestStoreForCartTool = {
     }));
 
     const answer: Ranking<(typeof stores)[number]> = { stores, searched: targetIds.length, leftOut };
-    return { content: [{ type: "text", text: JSON.stringify(answer, null, 2) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify(answer, null, 2) }] };
   },
 };

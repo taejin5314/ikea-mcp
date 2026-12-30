@@ -6,7 +6,7 @@ export const checkStoreStockTool = {
   name: "check_store_stock",
   description: "Check cash-and-carry stock availability for an item at a specific IKEA store. inRange: false means the item is not sold at that store or in that country's market; null means the upstream response carried no range information. restocks says when IKEA expects more at the store, and salesLocations says where in the store to pick the item up (aisle and bin, or department).",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       itemNo: { type: "string" },
       storeId: { type: "string" },
@@ -22,6 +22,6 @@ export const checkStoreStockTool = {
       storeLabel: storeLabel(input.storeId) ?? input.storeId,
       ...projectStock(result),
     };
-    return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify(output, null, 2) }] };
   },
 };

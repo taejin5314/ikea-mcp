@@ -318,7 +318,7 @@ instead of missing without a word.
   something. A weekly job compares the store catalog with IKEA's own store lists and opens an issue when a store
   opens or closes.
 - **Forgiving input.** Item numbers are accepted as `20522046`, `005.221.32` or `5-221-32` and normalised.
-- **Small surface.** Two runtime dependencies (the MCP SDK and zod), inputs validated with zod schemas, unit tests
+- **Small surface.** Three runtime dependencies (the MCP SDK's server and Node packages, and zod), inputs validated with zod schemas, unit tests
   on the logic and smoke tests over both transports against the live API.
 
 ## Limitations
@@ -963,6 +963,8 @@ npm run dev:http
 
 Requests must include `Accept: application/json, text/event-stream`. Stateless — no session management.
 
+Both transports serve MCP clients of protocol version `2026-07-28` and of the older versions `2024-10-07` to `2025-11-25` from the same tools.
+
 ## Deploy (HTTP transport)
 
 Tested target: **Railway** (also works on Render, Heroku, or any Procfile-aware host).
@@ -1024,7 +1026,7 @@ curl -X POST https://<your-host>/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-The `Accept: application/json, text/event-stream` header is required by the MCP SDK — requests without it will be rejected with a `-32000` error.
+Keep the `Accept: application/json, text/event-stream` header. Without it, the MCP SDK rejects a request of a protocol version before `2026-07-28`, such as the one above, with a `-32000` error. A `2026-07-28` request works without it.
 
 ## Store IDs
 

@@ -7,7 +7,7 @@ export const checkCartAvailabilityTool = {
   description:
     "Check whether all items in a shopping list are available in sufficient quantity at a single IKEA store. inRange: false on an item means the item is not sold at that store or in that country's market; null means the upstream response carried no range information.",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       storeId: { type: "string" },
       items: {
@@ -89,7 +89,7 @@ export const checkCartAvailabilityTool = {
 
     return {
       content: [{
-        type: "text",
+        type: "text" as const,
         text: JSON.stringify({
           storeId: input.storeId,
           storeLabel: storeLabel(input.storeId) ?? input.storeId,

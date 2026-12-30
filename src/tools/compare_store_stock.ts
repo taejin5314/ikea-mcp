@@ -9,7 +9,7 @@ export const compareStoreStockTool = {
   description:
     "Compare cash-and-carry stock for an item across multiple IKEA stores. Provide explicit storeIds, or use countryCode (" + COUNTRY_CODES_TEXT + ") to compare all catalog stores for that country. inRange: false on a row means the item is not sold at that store or in that country's market; null means the upstream response carried no range information. restocks says when IKEA expects more at the store, and salesLocations says where in the store to pick the item up (aisle and bin, or department).",
   inputSchema: {
-    type: "object",
+    type: "object" as const,
     properties: {
       itemNo: { type: "string" },
       storeIds: { type: "array", items: { type: "string" }, minItems: 2 },
@@ -41,6 +41,6 @@ export const compareStoreStockTool = {
     } else if (input.sortBy === "storeId") {
       results.sort((a, b) => a.storeId.localeCompare(b.storeId));
     }
-    return { content: [{ type: "text", text: JSON.stringify(results, null, 2) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify(results, null, 2) }] };
   },
 };

@@ -1,9 +1,5 @@
 import { createRequire } from "node:module";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import { Server } from "@modelcontextprotocol/server";
 
 import { searchProductsTool } from "./tools/search_products.js";
 import { checkStoreStockTool } from "./tools/check_store_stock.js";
@@ -74,9 +70,9 @@ export function createServer(): Server {
     { capabilities: { tools: {} } }
   );
 
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: listTools() }));
+  server.setRequestHandler("tools/list", async () => ({ tools: listTools() }));
 
-  server.setRequestHandler(CallToolRequestSchema, async (req) => callTool(req.params.name, req.params.arguments));
+  server.setRequestHandler("tools/call", async (req) => callTool(req.params.name, req.params.arguments));
 
   return server;
 }

@@ -1,10 +1,19 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { toNodeHandler } from "@modelcontextprotocol/node";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 import { createServer } from "./server.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const BODY_LIMIT = 1024 * 1024; // 1 MB
 const API_KEY = process.env.API_KEY ?? "";
+
+// The message can quote the client's request. Escape it, so that a line break in it cannot start a new log line.
+function logMcpError(err: Error) {
+  console.error("ERROR POST /mcp:", JSON.stringify(err.message));
+}
+
+// One stateless endpoint for both protocol eras: clients that open with `initialize` and 2026-07-28 clients.
+const handleMcp = toNodeHandler(createMcpHandler(createServer, { onerror: logMcpError }), { onerror: logMcpError });
 
 function readBody(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -52,10 +61,7 @@ const httpServer = createHttpServer(async (req: IncomingMessage, res: ServerResp
     }
 
     if (method === "POST" && url === "/mcp") {
-      const body = await readBody(req);
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-      await createServer().connect(transport);
-      await transport.handleRequest(req, res, body);
+      await handleMcp(req, res, await readBody(req));
       return;
     }
 
