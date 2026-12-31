@@ -3,7 +3,7 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
-## Unreleased
+## 2.3.1
 
 ### Fixed
 
@@ -74,7 +74,7 @@ ship here.
   stdin as the client leaving. A script that pipes requests in must keep stdin open until it has read the answers.
 - **Some malformed requests get another error.** A `tools/call` with no tool name, or with the name of a tool that does
   not exist, answers `-32602` instead of `-32603`. Over HTTP, a JSON object that is not a JSON-RPC message answers code
-  `-32600` instead of `-32700`.
+  `-32600` instead of `-32700`, and an empty list (`[]`) answers status 400 instead of 202.
 - **With an `API_KEY` set, an address that does not exist on the HTTP server answers 404 without the key too.** It
   answered 401 before.
 - **A search in Czechia answers in Czech.** 2.1.0 took `CZ` in `search_products` and `get_product_details` and used
