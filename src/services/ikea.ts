@@ -428,9 +428,9 @@ export async function getProductDetails(
   return projectProduct(match);
 }
 
-/** `place` is "sto/399" for one store, or "ru/us" for a country and all its stores. */
+/** `place` is "sto/399" for one store, or "ru/us" for a country and all its stores. IKEA refuses a request that names an item twice. */
 function fetchStock(place: string, itemNos: string[], timeLeft?: () => number, expand = "&expand=StoresList,Restocks,SalesLocations"): Promise<unknown> {
-  const url = `${STOCK_BASE}/${place}?itemNos=${itemNos.map(encodeURIComponent).join(",")}${expand}`;
+  const url = `${STOCK_BASE}/${place}?itemNos=${[...new Set(itemNos)].map(encodeURIComponent).join(",")}${expand}`;
   return fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, timeLeft);
 }
 

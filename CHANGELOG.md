@@ -26,6 +26,9 @@ and meaning do not change within a major version.
 
 ### Fixed
 
+- **A list that names an item twice gets an answer.** IKEA refuses such a request, and `check_multi_item_stock`,
+  `check_cart_availability` and `find_best_store_for_cart` failed with "The IKEA API may be unavailable". The two shopping list
+  tools now add the quantities up and answer one row for the item.
 - **A price that only IKEA Family members pay says so.** `search_products` and `get_product_details` gave it as if everyone
   paid it: 80,000 won for the white BILLY in South Korea, where a shopper without the free membership pays 89,900. Its
   `salesPrice` now also has `membersOnly: true`, `regularAmount` and `validTo`. `amount` is the same number as before.
