@@ -8,7 +8,14 @@
 import { FEEDS, catalogRecord, fetchFeed, readCatalog, recordLine } from "./feeds.mjs";
 
 /** Listed by IKEA as selling cash-and-carry, but left out on purpose. storeId → reason. */
-const EXCLUDED = {};
+const EXCLUDED = {
+  1182: "Wenzhou, CN, opened 2026-12-31: the stock API has none of the items asked for (probed 2027-01-01)",
+  1183: "Beijing Wukesong, CN, opened 2026-12-31: quantity 0 or none for each of 100 items (probed 2027-01-01)",
+  761: "Tabuk, SA: no quantity for any item asked for (probed 2027-01-01)",
+  765: "Al Hafuf, SA: no quantity for any item asked for (probed 2027-01-01)",
+  781: "Phuket, TH: the stock API has none of the items asked for (probed 2027-01-01)",
+  782: "Al Khobar, SA: no quantity for any item asked for (probed 2027-01-01)",
+};
 
 /** Searched in each country to find items to probe with: a bookcase, and two small items a small-format store sells. */
 const PROBE_QUERIES = ["BILLY", "FRAKTA", "POKAL"];

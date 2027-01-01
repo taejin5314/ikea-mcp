@@ -5,7 +5,6 @@ import { getStockAtStores, projectStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
 import { leftOutStore, restocksWhenShort, stockVerdict } from "./ranking.js";
-import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForItemTool = defineTool({
   name: "find_best_store_for_item",
@@ -14,7 +13,7 @@ export const findBestStoreForItemTool = defineTool({
     "Find the stores that have an item in stock. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
     "Returns { stores, searched, leftOut }: up to maxResults stores sorted by quantity descending, or nearest first when `near` is given; how many stores it asked; " +
     "and every asked store it did not rank, with the reason (unknown_store, not_stocked, store_error, not_sold_here, no_quantity, below_min_quantity), and with restocks when IKEA expects more there: say when. " +
-    "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
+    "Explicit storeIds take precedence over near and countryCode.",
   input: FindBestStoreInput,
   output: FindBestStoreOutput,
   async answer(input, cancelled) {

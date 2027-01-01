@@ -5,7 +5,6 @@ import { getStockAtStores, projectMultiItemStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
 import { leftOutStore, restocksWhenShort, stockVerdict } from "./ranking.js";
-import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForCartTool = defineTool({
   name: "find_best_store_for_cart",
@@ -14,7 +13,7 @@ export const findBestStoreForCartTool = defineTool({
     "Find the best store to buy multiple items in one trip. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
     "Ranks stores by how many cart items are available in sufficient quantity, then by distance when `near` is given, then by total in-stock sum. " +
     "Returns { stores, searched, leftOut }: up to maxResults ranked stores, how many stores it asked, and every asked store it did not rank, with the reason (unknown_store or store_error). An item that a store has too few of has restocks when IKEA expects more there. " +
-    "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
+    "Explicit storeIds take precedence over near and countryCode.",
   input: FindBestStoreForCartInput,
   output: FindBestStoreForCartOutput,
   async answer(input, cancelled) {

@@ -42,6 +42,8 @@ The [South Korea pull request](https://github.com/taejin5314/ikea-mcp/pull/22) i
 2. `scripts/feeds.mjs`: add the locale path of that country's ikea.com site to `FEEDS`, for example `KR: "kr/ko"`. The
    store list at that path gives the labels, so pick a site whose store names use the Latin alphabet: Japan's
    `jp/ja` list names stores in Japanese, so `FEEDS` has `JP: "jp/en"` while the default search language stays `ja`.
+   Some lists have no such names at any path: China's are in Chinese, and a franchise can list its stores under the name
+   of its company. Take those labels from the store's page or its address.
 3. `npm run build`, then `node scripts/audit-catalog.mjs --probe`. It prints a record for each store, with the label
    taken from IKEA's store name ("IKEA Seoul - Goyang" is name `Goyang`, city `Seoul`), and what the stock API
    answered there. Read each record before you paste it: the rule cannot tell a hyphenated city from a city and a

@@ -15,6 +15,8 @@ console.log = (...args) => {
 };
 
 let lines = [];
+/** Who waits for the answer to a request of call(), by its id. */
+const waitingCalls = new Map();
 let _buf = "";
 server.stdout.on("data", (d) => {
   _buf += d.toString();
@@ -22,7 +24,10 @@ server.stdout.on("data", (d) => {
   while ((idx = _buf.indexOf("\n")) !== -1) {
     const line = _buf.slice(0, idx);
     _buf = _buf.slice(idx + 1);
-    if (line.trim()) lines.push(line);
+    if (!line.trim()) continue;
+    const waiting = waitingCalls.get(JSON.parse(line).id);
+    if (waiting) waiting(JSON.parse(line));
+    else lines.push(line);
   }
 });
 server.stderr.on("data", (d) => process.stderr.write(d));
@@ -255,15 +260,56 @@ try {
     { code: "FI", locale: "fi/fi", query: "billy", itemNo: "00263850", storeId: "202", currency: "EUR", stores: 6, foreign: { inRange: false, errors: "" } },
     { code: "JP", locale: "jp/ja", query: "billy", itemNo: "00522047", storeId: "447", currency: "JPY", stores: 12, foreign: { inRange: null, errors: "404" } },
     { code: "CZ", locale: "cz/cs", query: "billy", itemNo: "00263850", storeId: "178", currency: "CZK", stores: 4, foreign: { inRange: false, errors: "" } },
+    { code: "AT", locale: "at/de", query: "billy", itemNo: "00263850", storeId: "090", currency: "EUR", stores: 8, foreign: { inRange: false, errors: "" } },
+    { code: "BE", locale: "be/nl", query: "billy", itemNo: "50508652", storeId: "375", currency: "EUR", stores: 8, foreign: { inRange: false, errors: "" } },
+    { code: "CH", locale: "ch/de", query: "billy", itemNo: "00263850", storeId: "079", currency: "CHF", stores: 10, foreign: { inRange: false, errors: "" } },
+    { code: "PT", locale: "pt/pt", query: "billy", itemNo: "20522046", storeId: "001", currency: "EUR", stores: 6, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "HU", locale: "hu/hu", query: "billy", itemNo: "50263838", storeId: "507", currency: "HUF", stores: 3, foreign: { inRange: false, errors: "" } },
+    { code: "SK", locale: "sk/sk", query: "billy", itemNo: "50263838", storeId: "489", currency: "EUR", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "SI", locale: "si/sl", query: "billy", itemNo: "50263838", storeId: "528", currency: "EUR", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "HR", locale: "hr/hr", query: "billy", itemNo: "00263850", storeId: "021", currency: "EUR", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "RS", locale: "rs/sr", query: "billy", itemNo: "50263838", storeId: "050", currency: "RSD", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "RO", locale: "ro/ro", query: "billy", itemNo: "00263850", storeId: "500", currency: "RON", stores: 4, foreign: { inRange: false, errors: "" } },
+    { code: "EE", locale: "ee/et", query: "billy", itemNo: "29487840", storeId: "648", currency: "EUR", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "LV", locale: "lv/lv", query: "billy", itemNo: "29487840", storeId: "516", currency: "EUR", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "LT", locale: "lt/lt", query: "billy", itemNo: "29487840", storeId: "235", currency: "EUR", stores: 1, foreign: { inRange: false, errors: "" } },
+    { code: "IN", locale: "in/en", query: "billy", itemNo: "00522047", storeId: "501", currency: "INR", stores: 8, foreign: { inRange: null, errors: "404" } },
+    { code: "CN", locale: "cn/zh", query: "billy", itemNo: "59545297", storeId: "885", currency: "CNY", stores: 34, foreign: { inRange: null, errors: "404" } },
+    { code: "SG", locale: "sg/en", query: "billy", itemNo: "00522047", storeId: "022", currency: "SGD", stores: 3, foreign: { inRange: null, errors: "404" } },
+    { code: "MY", locale: "my/en", query: "billy", itemNo: "30508653", storeId: "362", currency: "MYR", stores: 5, foreign: { inRange: null, errors: "404" } },
+    { code: "TH", locale: "th/th", query: "billy", itemNo: "00522047", storeId: "057", currency: "THB", stores: 3, foreign: { inRange: null, errors: "404" } },
+    { code: "PH", locale: "ph/en", query: "billy", itemNo: "00522047", storeId: "590", currency: "PHP", stores: 2, foreign: { inRange: null, errors: "404" } },
+    { code: "NZ", locale: "nz/en", query: "billy", itemNo: "10616564", storeId: "614", currency: "NZD", stores: 1, foreign: { inRange: null, errors: "404" } },
+    { code: "MX", locale: "mx/es", query: "billy", itemNo: "20522046", storeId: "683", currency: "MXN", stores: 3, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "CL", locale: "cl/es", query: "billy", itemNo: "50263838", storeId: "594", currency: "CLP", stores: 2, foreign: { inRange: false, errors: "" } },
+    { code: "CO", locale: "co/es", query: "billy", itemNo: "50522040", storeId: "692", currency: "COP", stores: 3, foreignItem: "00263850", foreign: { inRange: null, errors: "404" } },
+    { code: "AE", locale: "ae/en", query: "billy", itemNo: "20522046", storeId: "055", currency: "AED", stores: 4, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "SA", locale: "sa/en", query: "billy", itemNo: "40477340", storeId: "065", currency: "SAR", stores: 5, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "KW", locale: "kw/en", query: "billy", itemNo: "20522046", storeId: "219", currency: "KWD", stores: 2, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "QA", locale: "qa/en", query: "billy", itemNo: "20522046", storeId: "244", currency: "QAR", stores: 1, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "BH", locale: "bh/en", query: "billy", itemNo: "20522046", storeId: "491", currency: "BHD", stores: 1, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "OM", locale: "om/en", query: "billy", itemNo: "20522046", storeId: "597", currency: "OMR", stores: 1, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "JO", locale: "jo/en", query: "billy", itemNo: "10495864", storeId: "237", currency: "JOD", stores: 1, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "EG", locale: "eg/en", query: "billy", itemNo: "10508625", storeId: "258", currency: "EGP", stores: 2, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "MA", locale: "ma/fr", query: "billy", itemNo: "20522046", storeId: "269", currency: "MAD", stores: 2, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
+    { code: "IL", locale: "il/he", query: "billy", itemNo: "20522046", storeId: "531", currency: "ILS", stores: 5, foreignItem: "00263850", foreign: { inRange: false, errors: "" } },
   ];
   const products = [];
   const stockRows = [];
   let rpcId = 100;
-  async function call(name, args, timeout = 10000) {
-    send({ jsonrpc: "2.0", id: rpcId++, method: "tools/call", params: { name, arguments: args } });
-    return readNext(timeout);
+  function call(name, args, timeout = 10000) {
+    const id = rpcId++;
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error(`timeout: ${name} ${JSON.stringify(args)}`)), timeout);
+      waitingCalls.set(id, (answer) => {
+        clearTimeout(t);
+        waitingCalls.delete(id);
+        resolve(answer);
+      });
+      send({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
+    });
   }
-  for (const c of COUNTRIES) {
+  async function checkCountry(c) {
     const ofCountry = (r) => String(r.storeLabel).endsWith(`${c.code})`);
 
     const sp = await call("search_products", { query: c.query, countryCode: c.code }, 15000);
@@ -324,6 +370,14 @@ try {
       console.log(`get_store_hours[${c.code}] ${ok ? "OK" : "MISMATCH"} — ${s.storeLabel}, ${s.localTime}: ${s.days.slice(0, 3).map((d) => `${d.day} ${d.open ? `${d.open}-${d.close}` : "closed"}${d.reason ? ` (${d.reason})` : ""}`).join(", ")}`);
     }
   }
+
+  // A few countries at a time.
+  const countriesLeft = [...COUNTRIES];
+  await Promise.all(
+    Array.from({ length: 5 }, async () => {
+      for (let c; (c = countriesLeft.shift()); ) await checkCountry(c);
+    })
+  );
 
   // An answer may have null or [] in these fields, with no error. One that is empty in every row is one that IKEA renamed
   // or moved. restocks is not watched: IKEA rarely sends one (1 of 275 rows at five stores, 2026-12-22).

@@ -354,4 +354,138 @@ export const STORE_COORDINATES: Readonly<Record<string, Coordinates>> = {
   "278": { lat: 49.1555, lon: 16.6274 }, // IKEA Brno
   "309": { lat: 49.7991, lon: 18.2277 }, // IKEA Ostrava
   "408": { lat: 50.1043, lon: 14.5873 }, // IKEA Praha - Cerny Most
+  "085": { lat: 48.1065, lon: 16.3184 }, // IKEA Wien - Vösendorf
+  "090": { lat: 48.2545, lon: 16.4723 }, // IKEA Wien Nord
+  "155": { lat: 46.6394, lon: 14.3694 }, // IKEA Klagenfurt
+  "273": { lat: 47.2619, lon: 11.4309 }, // IKEA Innsbruck
+  "386": { lat: 47.8168, lon: 13.0068 }, // IKEA Salzburg
+  "387": { lat: 47.0336, lon: 15.4226 }, // IKEA Graz
+  "388": { lat: 48.1976, lon: 14.2503 }, // IKEA Linz - Haid
+  "587": { lat: 48.1956, lon: 16.3381 }, // IKEA Wien Westbahnhof
+  "169": { lat: 51.0222, lon: 3.6880 }, // IKEA Gent
+  "179": { lat: 51.1576, lon: 4.3835 }, // IKEA Antwerpen - Wilrijk
+  "375": { lat: 50.6788, lon: 5.4647 }, // IKEA Liège
+  "376": { lat: 50.8723, lon: 4.4912 }, // IKEA Brussel - Zaventem
+  "423": { lat: 50.4560, lon: 3.9304 }, // IKEA Bergen
+  "452": { lat: 50.9190, lon: 5.3151 }, // IKEA Hasselt
+  "482": { lat: 50.8103, lon: 4.2916 }, // IKEA Brussel - Anderlecht
+  "483": { lat: 49.6371, lon: 5.8905 }, // IKEA Aarlen
+  "078": { lat: 46.4765, lon: 6.3973 }, // IKEA Lausanne - Aubonne
+  "079": { lat: 47.4208, lon: 8.3756 }, // IKEA Zürich - Spreitenbach
+  "101": { lat: 45.9733, lon: 8.9270 }, // IKEA Lugano - Grancia
+  "275": { lat: 47.0981, lon: 8.2437 }, // IKEA Luzern - Rothenburg
+  "290": { lat: 47.0740, lon: 7.5684 }, // IKEA Bern - Lyssach
+  "291": { lat: 47.4147, lon: 8.6236 }, // IKEA Zürich - Dietlikon
+  "292": { lat: 47.5278, lon: 7.6893 }, // IKEA Basel - Pratteln
+  "688": { lat: 46.1660, lon: 7.2120 }, // IKEA Sion - Riddes
+  "917": { lat: 47.4084, lon: 9.3069 }, // IKEA St. Gallen
+  "918": { lat: 46.2193, lon: 6.0924 }, // IKEA Geneva
+  "001": { lat: 38.8176, lon: -9.1480 }, // IKEA Lisbon - Loures
+  "009": { lat: 41.2095, lon: -8.6884 }, // IKEA Porto - Matosinhos
+  "367": { lat: 38.7291, lon: -9.2162 }, // IKEA Lisboa - Amadora
+  "453": { lat: 37.0973, lon: -7.9960 }, // IKEA Loulé
+  "499": { lat: 41.5783, lon: -8.4304 }, // IKEA Braga
+  "1325": { lat: 40.1912, lon: -8.5115 }, // IKEA Coimbra - Mondego RP
+  "180": { lat: 47.5056, lon: 19.1386 }, // IKEA Budapest - Örs vezér tere
+  "182": { lat: 47.4541, lon: 18.9398 }, // IKEA Budapest - Budaörs
+  "507": { lat: 47.4114, lon: 19.1600 }, // IKEA Budapest - Soroksár
+  "489": { lat: 48.1683, lon: 17.1830 }, // IKEA Bratislava
+  "528": { lat: 46.0652, lon: 14.5386 }, // IKEA Ljubljana
+  "021": { lat: 45.7925, lon: 16.1556 }, // IKEA Zagreb
+  "050": { lat: 44.7104, lon: 20.5631 }, // IKEA Belgrade East
+  "059": { lat: 44.5062, lon: 26.0850 }, // IKEA Bucharest - Baneasa
+  "500": { lat: 44.4078, lon: 26.2064 }, // IKEA Bucharest - Pallady
+  "664": { lat: 45.7928, lon: 21.2126 }, // IKEA Timisoara
+  "1364": { lat: 44.4151, lon: 26.0801 }, // IKEA Bucharest - Rahova
+  "648": { lat: 59.3384, lon: 24.8295 }, // IKEA Tallinn
+  "516": { lat: 56.9548, lon: 24.2550 }, // Paul Mason Properties SIA
+  "235": { lat: 54.6500, lon: 25.2810 }, // Felit UAB
+  "501": { lat: 17.4381, lon: 78.3747 }, // IKEA Hyderabad - Hitech City
+  "545": { lat: 19.0814, lon: 73.0174 }, // IKEA Mumbai
+  "578": { lat: 13.0492, lon: 77.4991 }, // IKEA Bangalore - Nagasandra
+  "629": { lat: 19.0090, lon: 72.8278 }, // IKEA Worli
+  "1133": { lat: 28.6419, lon: 77.1066 }, // IKEA Delhi - Pacific Mall
+  "1140": { lat: 12.8873, lon: 77.5597 }, // IKEA Bangalore - Konanakunte
+  "1227": { lat: 18.5624, lon: 73.9168 }, // IKEA Pune - Phoenix Marketcity
+  "1239": { lat: 28.5281, lon: 77.2168 }, // IKEA Delhi - DLF Avenue Mall Saket
+  "058": { lat: 39.1055, lon: 117.3669 }, // 宜家中国天津东丽商场
+  "214": { lat: 39.7951, lon: 116.3321 }, // 宜家中国北京西红门商场
+  "279": { lat: 29.8491, lon: 121.6090 }, // 宜家中国宁波商场
+  "330": { lat: 29.6444, lon: 106.5660 }, // 宜家中国重庆商场
+  "340": { lat: 30.6235, lon: 114.1743 }, // 宜家中国武汉商场
+  "401": { lat: 30.3520, lon: 120.2857 }, // 宜家中国杭州商场
+  "418": { lat: 30.7215, lon: 104.1064 }, // 宜家中国成都成华商场
+  "424": { lat: 34.2897, lon: 108.8332 }, // 宜家中国西安沣东商场
+  "459": { lat: 23.0584, lon: 113.1553 }, // 宜家中国佛山商场
+  "466": { lat: 30.6053, lon: 104.0687 }, // 宜家中国成都高新商场
+  "481": { lat: 32.0008, lon: 118.8043 }, // 宜家中国南京商场
+  "484": { lat: 31.3726, lon: 120.5398 }, // 宜家中国苏州商场
+  "495": { lat: 38.9149, lon: 121.6132 }, // 宜家中国大连商场
+  "521": { lat: 36.6640, lon: 116.9337 }, // 宜家中国济南商场
+  "572": { lat: 34.8305, lon: 113.6319 }, // 宜家中国郑州商场
+  "581": { lat: 28.1246, lon: 112.9457 }, // 宜家中国长沙商场
+  "584": { lat: 23.1246, lon: 113.3619 }, // 宜家中国广州天河商场
+  "601": { lat: 36.1195, lon: 120.4442 }, // 宜家中国青岛商场
+  "621": { lat: 25.0937, lon: 102.6720 }, // 宜家中国昆明商场
+  "624": { lat: 26.0712, lon: 119.3731 }, // 宜家中国福州商场
+  "630": { lat: 22.7613, lon: 108.3848 }, // 宜家中国南宁商场
+  "667": { lat: 34.2225, lon: 108.9487 }, // 宜家中国西安雁塔商场
+  "672": { lat: 31.2271, lon: 121.3624 }, // 宜家中国上海临空商场
+  "673": { lat: 31.8875, lon: 117.2774 }, // 宜家中国合肥商场
+  "802": { lat: 39.9959, lon: 116.4675 }, // 宜家中国北京四元桥商场
+  "833": { lat: 22.5539, lon: 113.9768 }, // 宜家中国深圳商场
+  "856": { lat: 31.1685, lon: 121.4301 }, // 宜家中国上海徐汇商场
+  "885": { lat: 31.1805, lon: 121.5630 }, // 宜家中国上海北蔡商场
+  "886": { lat: 41.8041, lon: 123.3782 }, // 宜家中国沈阳商场
+  "1134": { lat: 22.5539, lon: 113.9768 }, // 宜家中国深圳宝安商场
+  "1278": { lat: 31.5759, lon: 120.2933 }, // 宜家中国无锡商场
+  "1279": { lat: 23.0117, lon: 113.7586 }, // 宜家中国广州东莞商场
+  "1295": { lat: 39.8538, lon: 116.6864 }, // 宜家中国北京通州商场
+  "1299": { lat: 39.9240, lon: 116.5965 }, // IKEA Beijing - Chaoyang Longfor
+  "022": { lat: 1.3745, lon: 103.9324 }, // IKANO Pte. Ltd.
+  "045": { lat: 1.2884, lon: 103.8056 }, // IKANO Pte. Ltd.
+  "650": { lat: 1.3339, lon: 103.7439 }, // IKANO Pte. Ltd.
+  "362": { lat: 3.1352, lon: 101.7211 }, // IKANO Handel Sdn. Bhd.
+  "438": { lat: 3.1570, lon: 101.6132 }, // IKANO Handel Sdn. Bhd.
+  "477": { lat: 1.5514, lon: 103.7992 }, // IKANO Handel Sdn. Bhd.
+  "566": { lat: 5.2338, lon: 100.4401 }, // IKANO Handel Sdn. Bhd.
+  "779": { lat: 1.5131, lon: 110.3155 }, // IKEA Kuching
+  "057": { lat: 13.6436, lon: 100.6800 }, // IKANO (Thailand) Limited
+  "479": { lat: 13.8786, lon: 100.4110 }, // IKANO (Thailand) Limited
+  "694": { lat: 13.7310, lon: 100.5666 }, // IKANO (Thailand) Limited
+  "590": { lat: 14.5321, lon: 120.9826 }, // Ikano (Philippines) Inc.
+  "774": { lat: 10.3170, lon: 123.9258 }, // IKEA Cebu-Mandaue
+  "614": { lat: -36.9177, lon: 174.8460 }, // IKEA Auckland
+  "612": { lat: 19.4403, lon: -99.0934 }, // Mexico City - Oceania
+  "652": { lat: 19.0270, lon: -98.2377 }, // IKEA Puebla
+  "683": { lat: 20.6563, lon: -103.3992 }, // IKEA Guadalajara - Expo
+  "594": { lat: -33.4008, lon: -70.5755 }, // IKSO SpA
+  "636": { lat: -33.5175, lon: -70.7145 }, // IKSO SpA
+  "661": { lat: 4.6187, lon: -74.0866 }, // IKSO S.A.S.
+  "692": { lat: 3.4372, lon: -76.5225 }, // IKSO S.A.S.
+  "693": { lat: 6.1759, lon: -75.5917 }, // IKSO S.A.S.
+  "055": { lat: 24.4894, lon: 54.6132 }, // Al-Futtaim Trading CO. LLC (IKEA)
+  "218": { lat: 25.2236, lon: 55.3555 }, // Al-Futtaim Trading CO. LLC (IKEA)
+  "554": { lat: 25.0286, lon: 55.1063 }, // Al-Futtaim Trading CO. LLC (IKEA)
+  "700": { lat: 24.2451, lon: 55.7257 }, // Al-Futtaim Trading CO. LLC (IKEA)
+  "065": { lat: 26.3097, lon: 50.1675 }, // Ghassan A. Al Sulaiman Furniture Trading Co., Ltd
+  "110": { lat: 21.5577, lon: 39.1829 }, // Ghassan A. Al-Sulaiman Furniture Trading Co. Ltd
+  "197": { lat: 24.6594, lon: 46.7873 }, // Ghassan A. Al-Sulaiman Furniture Trading Co. Ltd
+  "608": { lat: 24.8503, lon: 46.7749 }, // IKEA Riyadh Thumamma
+  "703": { lat: 24.4522, lon: 39.6985 }, // IKEA Medina
+  "219": { lat: 29.3018, lon: 47.9272 }, // Al Homaizi Ltd. Gt & C Co W.L.L.
+  "677": { lat: 29.0857, lon: 48.1053 }, // Al Homaizi Ltd. Gt & C Co W.L.L.
+  "244": { lat: 25.3856, lon: 51.4432 }, // Hamad and Mohamed Al Futtaim WLL
+  "491": { lat: 26.1798, lon: 50.5045 }, // Ghassan Ahmad Al Sulaiman Furniture Trading Company SPC.
+  "597": { lat: 23.5899, lon: 58.4091 }, // Al Futtaim Al Jadida LLC
+  "237": { lat: 31.8262, lon: 35.9016 }, // SYH Jordan LLC
+  "258": { lat: 30.0320, lon: 31.4085 }, // Al Futtaim Misr for Retail SAE
+  "631": { lat: 30.0068, lon: 30.9758 }, // Al Futtaim Misr for Retail SAE
+  "269": { lat: 33.6303, lon: -7.4600 }, // Syh Morocco Sarl AU
+  "654": { lat: 35.6514, lon: -5.3098 }, // Syh Morocco Sarl AU
+  "206": { lat: 32.2733, lon: 34.8605 }, // Northern Birch Ltd.
+  "217": { lat: 31.9526, lon: 34.7655 }, // Northern Birch Ltd.
+  "318": { lat: 32.8087, lon: 35.0755 }, // Northern Birch Ltd.
+  "531": { lat: 31.2246, lon: 34.8224 }, // Northern Birch Ltd.
+  "613": { lat: 31.7745, lon: 35.0014 }, // Northern Birch Ltd.
 };
