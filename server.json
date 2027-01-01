@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.taejin5314/ikea-mcp",
   "title": "IKEA products and stock",
-  "description": "Unofficial. Search IKEA products and check live stock in IKEA stores of 18 countries. Read-only.",
+  "description": "Unofficial. Search IKEA products and check live stock in IKEA stores of 51 countries. Read-only.",
   "websiteUrl": "https://github.com/taejin5314/ikea-mcp#readme",
   "repository": {
     "url": "https://github.com/taejin5314/ikea-mcp",

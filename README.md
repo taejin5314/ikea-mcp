@@ -333,8 +333,9 @@ instead of missing without a word.
 ## Limitations
 
 - Uses unofficial public IKEA APIs: no SLA, and it may break without notice.
-- Only the countries under [Supported countries](#supported-countries), with 346 stores in all: every store and
-  small-format store IKEA lists as selling cash-and-carry in those countries.
+- Only the countries under [Supported countries](#supported-countries), with 480 stores in all: every store and
+  small-format store IKEA lists as selling cash-and-carry in those countries and that has stock. Ukraine is not one of
+  them: IKEA's search there has almost no products.
   Plan-and-order points are excluded because they carry no stock.
 - The ranking tools search one place per call: `near`, `countryCode` or `storeIds`. Item numbers differ by country,
   so there is no search of every store.
@@ -475,7 +476,7 @@ List the stores in the catalog, with their IDs and labels.
 |---|---|---|---|
 | `countryCode` | a code under [Supported countries](#supported-countries) | — | no |
 
-Without `countryCode`, the tool lists all 346 stores.
+Without `countryCode`, the tool lists all 480 stores.
 
 **Output** for `{ "countryCode": "NO" }`, shortened to two of the eight stores
 ```json
@@ -519,7 +520,7 @@ to IKEA. See [Finding stores by place](#finding-stores-by-place).
 ### `get_store_hours`
 
 Get when stores are open, day by day from today, and their addresses. The stock tools also answer for a store that is
-closed today: on 1 January 2027, 219 of the 346 stores were. The tool sends IKEA one request per country of the stores.
+closed today: on 1 January 2027, 264 of the 480 stores were. The tool sends IKEA one request per country of the stores.
 
 **Input**
 | param | type | default | required |
@@ -911,7 +912,7 @@ Check whether IKEA delivers items to homes in a country, and whether a customer 
 }
 ```
 
-This is IKEA's answer for the country as a whole. It does not say whether IKEA delivers to an address, when, or for how much: the product's page does, at the `pipUrl` that `search_products` gives. `sold: false` means that IKEA does not sell the item in the country; item numbers differ by country. Any of the three is `null` when IKEA does not say. `clickCollect` is `null` in a country without click-and-collect.
+This is IKEA's answer for the country as a whole. For Israel `homeDelivery` is `null`: IKEA says there that it delivers no item at all. It does not say whether IKEA delivers to an address, when, or for how much: the product's page does, at the `pipUrl` that `search_products` gives. `sold: false` means that IKEA does not sell the item in the country; item numbers differ by country. Any of the three is `null` when IKEA does not say. `clickCollect` is `null` in a country without click-and-collect.
 
 ---
 
@@ -1071,7 +1072,7 @@ npm test             # unit tests
 node smoke.mjs       # end-to-end stdio smoke test
 ```
 
-`smoke.mjs` (`npm run smoke`) drives the built server over stdio against the live IKEA API, including the same five steps for each country outside North America from one table of countries, and prints pass/fail lines to stdout. `smoke-http.mjs` (`npm run smoke:http`) makes two tool calls to the HTTP server, and checks its answers to a wrong path, a missing `Accept` header and a missing key.
+`smoke.mjs` (`npm run smoke`) drives the built server over stdio against the live IKEA API, including the same steps for each country outside North America from one table of countries, and prints pass/fail lines to stdout. `smoke-http.mjs` (`npm run smoke:http`) makes two tool calls to the HTTP server, and checks its answers to a wrong path, a missing `Accept` header and a missing key.
 
 ## Transports
 
@@ -1177,7 +1178,7 @@ Confirmed compatible `storeId` formats:
 
 Norwegian IDs use the same 3-digit formats, e.g. `"095"` (Furuset, Oslo, NO) and the leading-zero `"007"` (Sørlandet, Kristiansand, NO).
 
-Outside the US and Canada, a label follows IKEA's own store name: "IKEA Seoul - Goyang" is `"522"` (Goyang, Seoul, KR), the small store "IKEA Daejeon - Hyundai Premium" is `"1358"` (Hyundai Premium, Daejeon, KR), and "IKEA Belfast", a name with no " - ", is `"113"` (Belfast, GB). Japan's labels come from IKEA's English store list, so "IKEA Tokyo - Bay" is `"447"` (Bay, Tokyo, JP).
+Outside the US and Canada, a label follows IKEA's own store name: "IKEA Seoul - Goyang" is `"522"` (Goyang, Seoul, KR), the small store "IKEA Daejeon - Hyundai Premium" is `"1358"` (Hyundai Premium, Daejeon, KR), and "IKEA Belfast", a name with no " - ", is `"113"` (Belfast, GB). Japan's labels come from IKEA's English store list, so "IKEA Tokyo - Bay" is `"447"` (Bay, Tokyo, JP). Where IKEA's list has the name of a company, as in the Gulf and Southeast Asia, or a name in Chinese, the label has the name of the place in Latin letters: `"218"` (Festival City, Dubai, AE) and `"802"` (Siyuanqiao, Beijing, CN).
 
 A `storeId` that is not 2 to 5 digits is refused before IKEA is asked. For one that IKEA does not know, the stock tools give a 405 error in the `errors` array, and the ranking tools the reason `unknown_store`.
 
@@ -1194,12 +1195,12 @@ A `storeId` that is not 2 to 5 digits is refused before IKEA is asked. For one t
 
 6- and 7-digit inputs are left-padded to 8 digits. 8- and 9-digit inputs are kept as-is. Values outside 6–9 digits after stripping are rejected.
 
-Item numbers are per market, so search with the country you intend to shop in. Some numbers are shared: the white BILLY `20522046` is sold in the US, France, Italy and Spain.
+Item numbers are per market, so search with the country you intend to shop in. Some numbers are shared: the white BILLY `20522046` is sold in the US, France, Italy, Spain, Portugal, Mexico, Colombia, the Middle East and Morocco.
 
-When a store's market does not sell an item, the stock tools answer in one of two ways (measured on 3 December 2026):
+When a store's market does not sell an item, the stock tools answer in one of two ways (measured on 3 December 2026 and 1 January 2027):
 
-- `inRange: false`, in the European countries, for an item from the US or from another European market.
-- A 404 "item not stocked at this store" error: in South Korea and Australia for a US item, in Japan for every foreign item tried (US, European, Korean and Australian), and in the European countries for a Korean, Japanese or Australian item.
+- `inRange: false`, in Europe, Mexico, Chile, the Middle East and Morocco, for an item from the US or from another of these markets.
+- A 404 "item not stocked at this store" error: in South Korea, Australia, New Zealand, China, India and Southeast Asia for a US or a European item, in Colombia for a European one, in Japan for every foreign item tried (US, European, Korean and Australian), and in the European countries for a Korean, Japanese or Australian item.
 
 ## Supported countries
 
@@ -1223,12 +1224,47 @@ When a store's market does not sell an item, the stock tools answer in one of tw
 | Finland | `FI` | 6 | Finnish (`fi`) |
 | Japan | `JP` | 12 | Japanese (`ja`) |
 | Czechia | `CZ` | 4 | Czech (`cs`) |
-| **All** | | **346** | |
+| Austria | `AT` | 8 | German (`de`) |
+| Belgium | `BE` | 8 | Dutch (`nl`) |
+| Switzerland | `CH` | 10 | German (`de`) |
+| Portugal | `PT` | 6 | Portuguese (`pt`) |
+| Hungary | `HU` | 3 | Hungarian (`hu`) |
+| Slovakia | `SK` | 1 | Slovak (`sk`) |
+| Slovenia | `SI` | 1 | Slovenian (`sl`) |
+| Croatia | `HR` | 1 | Croatian (`hr`) |
+| Serbia | `RS` | 1 | Serbian (`sr`) |
+| Romania | `RO` | 4 | Romanian (`ro`) |
+| Estonia | `EE` | 1 | Estonian (`et`) |
+| Latvia | `LV` | 1 | Latvian (`lv`) |
+| Lithuania | `LT` | 1 | Lithuanian (`lt`) |
+| India | `IN` | 8 | English (`en`) |
+| China | `CN` | 34 | Chinese (`zh`) |
+| Singapore | `SG` | 3 | English (`en`) |
+| Malaysia | `MY` | 5 | English (`en`) |
+| Thailand | `TH` | 3 | Thai (`th`) |
+| Philippines | `PH` | 2 | English (`en`) |
+| New Zealand | `NZ` | 1 | English (`en`) |
+| Mexico | `MX` | 3 | Spanish (`es`) |
+| Chile | `CL` | 2 | Spanish (`es`) |
+| Colombia | `CO` | 3 | Spanish (`es`) |
+| United Arab Emirates | `AE` | 4 | English (`en`) |
+| Saudi Arabia | `SA` | 5 | English (`en`) |
+| Kuwait | `KW` | 2 | English (`en`) |
+| Qatar | `QA` | 1 | English (`en`) |
+| Bahrain | `BH` | 1 | English (`en`) |
+| Oman | `OM` | 1 | English (`en`) |
+| Jordan | `JO` | 1 | English (`en`) |
+| Egypt | `EG` | 2 | English (`en`) |
+| Morocco | `MA` | 2 | French (`fr`) |
+| Israel | `IL` | 5 | Hebrew (`he`) |
+| **All** | | **480** | |
 
 A search uses the country's default language unless you pass `langCode`. Pass `"langCode": "en"` for English product
 names where the country's IKEA site has an English version; the prices and item numbers stay the same. On 3 December 2026
 Norway, South Korea, Japan, Germany and Sweden answered in English, and France and Italy answered that they have no English site.
-Czechia answered in English on 29 December 2026.
+Czechia answered in English on 29 December 2026. On 1 January 2027 so did Austria, Belgium, Switzerland, Portugal, Estonia,
+Latvia, Lithuania, China, Thailand, Mexico and Morocco. Hungary, Slovakia, Slovenia, Croatia, Serbia, Romania, Chile,
+Colombia and Israel have no English site.
 
 Use `list_stores` to get the current catalog. Every store in it answered the stock API when it was added, and a weekly job checks the catalog against IKEA's store lists. To add a store or a country, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -149,7 +149,7 @@ const placeFields = {
     `Search every store in this country, or with near, only its stores. ${ONE_PLACE}`
   ),
   near: Near.optional().describe(
-    `Search only the stores closest to this point (the user's city or address). Use this instead of countryCode when you know where the user is. ${ONE_PLACE}`
+    `Search only the stores closest to this point (the user's city or address). Use this instead of countryCode when you know where the user is. Near a border, pass countryCode too: item numbers differ by country. ${ONE_PLACE}`
   ),
   nearestStores: z.number().int().min(1).max(20).default(5).describe("With near: how many of the closest stores to search."),
   maxDistanceKm: MaxDistanceKm,

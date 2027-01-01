@@ -37,7 +37,11 @@ import type { CountryCode } from "./countries.js";
 // CZ stores added 2026-12-29 from IKEA's Czech store list with `node scripts/audit-catalog.mjs --probe`, one stock
 //   request per store for 00263850 (BILLY), 20611108 (FRAKTA) and 10270478 (POKAL): all four answered a quantity
 //   for each item.
-// TODO: 448, 612, 634, 652, 661, 663, 692, 693 — valid API IDs, city/country unknown.
+// The 134 stores from Austria to Israel added 2027-01-01 from IKEA's store lists, one stock request per store for the
+//   first BILLY, FRAKTA and POKAL result in each country: every one answered a quantity for at least one. Where IKEA's
+//   list has the name of a company, or a name in Chinese, the label has the name on the store's page or in its address.
+//   Six more are in EXCLUDED in scripts/audit-catalog.mjs: no stock.
+// TODO: 634, 663 — valid API IDs, city/country unknown.
 
 export interface StoreRecord {
   storeId: string;
@@ -418,6 +422,174 @@ export const STORES: readonly StoreRecord[] = [
   { storeId: "278", city: "Brno", countryCode: "CZ" },
   { storeId: "309", city: "Ostrava", countryCode: "CZ" },
   { storeId: "408", name: "Cerny Most", city: "Praha", countryCode: "CZ" },
+  // ── Austria ──────────────────────────────────────────────────────────────────
+  { storeId: "085", name: "Vösendorf", city: "Wien", countryCode: "AT" },
+  { storeId: "090", name: "Nord", city: "Wien", countryCode: "AT" },
+  { storeId: "155", city: "Klagenfurt", countryCode: "AT" },
+  { storeId: "273", city: "Innsbruck", countryCode: "AT" },
+  { storeId: "386", city: "Salzburg", countryCode: "AT" },
+  { storeId: "387", city: "Graz", countryCode: "AT" },
+  { storeId: "388", name: "Haid", city: "Linz", countryCode: "AT" },
+  { storeId: "587", name: "Westbahnhof", city: "Wien", countryCode: "AT" },
+  // ── Belgium ──────────────────────────────────────────────────────────────────
+  // IKEA's Dutch list calls Arlon "Aarlen" and Mons "Bergen".
+  { storeId: "169", city: "Gent", countryCode: "BE" },
+  { storeId: "179", name: "Wilrijk", city: "Antwerpen", countryCode: "BE" },
+  { storeId: "375", city: "Liège", countryCode: "BE" },
+  { storeId: "376", name: "Zaventem", city: "Brussel", countryCode: "BE" },
+  { storeId: "423", city: "Mons", countryCode: "BE" },
+  { storeId: "452", city: "Hasselt", countryCode: "BE" },
+  { storeId: "482", name: "Anderlecht", city: "Brussel", countryCode: "BE" },
+  { storeId: "483", city: "Arlon", countryCode: "BE" },
+  // ── Switzerland ──────────────────────────────────────────────────────────────
+  { storeId: "078", name: "Aubonne", city: "Lausanne", countryCode: "CH" },
+  { storeId: "079", name: "Spreitenbach", city: "Zürich", countryCode: "CH" },
+  { storeId: "101", name: "Grancia", city: "Lugano", countryCode: "CH" },
+  { storeId: "275", name: "Rothenburg", city: "Luzern", countryCode: "CH" },
+  { storeId: "290", name: "Lyssach", city: "Bern", countryCode: "CH" },
+  { storeId: "291", name: "Dietlikon", city: "Zürich", countryCode: "CH" },
+  { storeId: "292", name: "Pratteln", city: "Basel", countryCode: "CH" },
+  { storeId: "688", name: "Riddes", city: "Sion", countryCode: "CH" },
+  { storeId: "917", city: "St. Gallen", countryCode: "CH" },
+  { storeId: "918", name: "Vernier", city: "Geneva", countryCode: "CH" },
+  // ── Portugal ─────────────────────────────────────────────────────────────────
+  { storeId: "001", name: "Loures", city: "Lisboa", countryCode: "PT" },
+  { storeId: "009", name: "Matosinhos", city: "Porto", countryCode: "PT" },
+  { storeId: "367", name: "Amadora", city: "Lisboa", countryCode: "PT" },
+  { storeId: "453", city: "Loulé", countryCode: "PT" },
+  { storeId: "499", city: "Braga", countryCode: "PT" },
+  { storeId: "1325", name: "Mondego Retail Park", city: "Coimbra", countryCode: "PT" },
+  // ── Hungary ──────────────────────────────────────────────────────────────────
+  { storeId: "180", name: "Örs vezér tere", city: "Budapest", countryCode: "HU" },
+  { storeId: "182", name: "Budaörs", city: "Budapest", countryCode: "HU" },
+  { storeId: "507", name: "Soroksár", city: "Budapest", countryCode: "HU" },
+  // ── Slovakia ─────────────────────────────────────────────────────────────────
+  { storeId: "489", city: "Bratislava", countryCode: "SK" },
+  // ── Slovenia ─────────────────────────────────────────────────────────────────
+  { storeId: "528", city: "Ljubljana", countryCode: "SI" },
+  // ── Croatia ──────────────────────────────────────────────────────────────────
+  { storeId: "021", city: "Zagreb", countryCode: "HR" },
+  // ── Serbia ───────────────────────────────────────────────────────────────────
+  { storeId: "050", city: "Belgrade", countryCode: "RS" },
+  // ── Romania ──────────────────────────────────────────────────────────────────
+  { storeId: "059", name: "Baneasa", city: "Bucharest", countryCode: "RO" },
+  { storeId: "500", name: "Pallady", city: "Bucharest", countryCode: "RO" },
+  { storeId: "664", city: "Timisoara", countryCode: "RO" },
+  { storeId: "1364", name: "Rahova", city: "Bucharest", countryCode: "RO" },
+  // ── Estonia ──────────────────────────────────────────────────────────────────
+  { storeId: "648", city: "Tallinn", countryCode: "EE" },
+  // ── Latvia ───────────────────────────────────────────────────────────────────
+  { storeId: "516", city: "Riga", countryCode: "LV" },
+  // ── Lithuania ────────────────────────────────────────────────────────────────
+  { storeId: "235", city: "Vilnius", countryCode: "LT" },
+  // ── India ────────────────────────────────────────────────────────────────────
+  { storeId: "501", name: "Hitech City", city: "Hyderabad", countryCode: "IN" },
+  { storeId: "545", name: "Navi Mumbai", city: "Mumbai", countryCode: "IN" },
+  { storeId: "578", name: "Nagasandra", city: "Bangalore", countryCode: "IN" },
+  { storeId: "629", name: "Worli", city: "Mumbai", countryCode: "IN" },
+  { storeId: "1133", name: "Pacific Mall", city: "Delhi", countryCode: "IN" },
+  { storeId: "1140", name: "Konanakunte", city: "Bangalore", countryCode: "IN" },
+  { storeId: "1227", name: "Phoenix Marketcity", city: "Pune", countryCode: "IN" },
+  { storeId: "1239", name: "DLF Avenue Mall Saket", city: "Delhi", countryCode: "IN" },
+  // ── China ────────────────────────────────────────────────────────────────────
+  { storeId: "058", name: "Dongli", city: "Tianjin", countryCode: "CN" },
+  { storeId: "214", name: "Xihongmen", city: "Beijing", countryCode: "CN" },
+  { storeId: "279", city: "Ningbo", countryCode: "CN" },
+  { storeId: "330", city: "Chongqing", countryCode: "CN" },
+  { storeId: "340", city: "Wuhan", countryCode: "CN" },
+  { storeId: "401", city: "Hangzhou", countryCode: "CN" },
+  { storeId: "418", name: "Chenghua", city: "Chengdu", countryCode: "CN" },
+  { storeId: "424", name: "Fengdong", city: "Xi'an", countryCode: "CN" },
+  { storeId: "459", city: "Foshan", countryCode: "CN" },
+  { storeId: "466", name: "Gaoxin", city: "Chengdu", countryCode: "CN" },
+  { storeId: "481", city: "Nanjing", countryCode: "CN" },
+  { storeId: "484", city: "Suzhou", countryCode: "CN" },
+  { storeId: "495", city: "Dalian", countryCode: "CN" },
+  { storeId: "521", city: "Jinan", countryCode: "CN" },
+  { storeId: "572", city: "Zhengzhou", countryCode: "CN" },
+  { storeId: "581", city: "Changsha", countryCode: "CN" },
+  { storeId: "584", name: "Tianhe", city: "Guangzhou", countryCode: "CN" },
+  { storeId: "601", city: "Qingdao", countryCode: "CN" },
+  { storeId: "621", city: "Kunming", countryCode: "CN" },
+  { storeId: "624", city: "Fuzhou", countryCode: "CN" },
+  { storeId: "630", city: "Nanning", countryCode: "CN" },
+  { storeId: "667", name: "Yanta", city: "Xi'an", countryCode: "CN" },
+  { storeId: "672", name: "Linkong", city: "Shanghai", countryCode: "CN" },
+  { storeId: "673", city: "Hefei", countryCode: "CN" },
+  { storeId: "802", name: "Siyuanqiao", city: "Beijing", countryCode: "CN" },
+  { storeId: "833", city: "Shenzhen", countryCode: "CN" },
+  { storeId: "856", name: "Xuhui", city: "Shanghai", countryCode: "CN" },
+  { storeId: "885", name: "Beicai", city: "Shanghai", countryCode: "CN" },
+  { storeId: "886", city: "Shenyang", countryCode: "CN" },
+  { storeId: "1134", name: "Baoan", city: "Shenzhen", countryCode: "CN" },
+  { storeId: "1278", city: "Wuxi", countryCode: "CN" },
+  { storeId: "1279", city: "Dongguan", countryCode: "CN" },
+  { storeId: "1295", name: "Tongzhou", city: "Beijing", countryCode: "CN" },
+  { storeId: "1299", name: "Chaoyang Longfor", city: "Beijing", countryCode: "CN" },
+  // ── Singapore ────────────────────────────────────────────────────────────────
+  { storeId: "022", name: "Tampines", city: "Singapore", countryCode: "SG" },
+  { storeId: "045", name: "Alexandra", city: "Singapore", countryCode: "SG" },
+  { storeId: "650", name: "Jurong", city: "Singapore", countryCode: "SG" },
+  // ── Malaysia ─────────────────────────────────────────────────────────────────
+  { storeId: "362", name: "Cheras", city: "Kuala Lumpur", countryCode: "MY" },
+  { storeId: "438", name: "Damansara", city: "Petaling Jaya", countryCode: "MY" },
+  { storeId: "477", name: "Tebrau", city: "Johor Bahru", countryCode: "MY" },
+  { storeId: "566", name: "Batu Kawan", city: "Penang", countryCode: "MY" },
+  { storeId: "779", city: "Kuching", countryCode: "MY" },
+  // ── Thailand ─────────────────────────────────────────────────────────────────
+  { storeId: "057", name: "Bangna", city: "Bangkok", countryCode: "TH" },
+  { storeId: "479", name: "Bang Yai", city: "Nonthaburi", countryCode: "TH" },
+  { storeId: "694", name: "Sukhumvit", city: "Bangkok", countryCode: "TH" },
+  // ── Philippines ──────────────────────────────────────────────────────────────
+  { storeId: "590", name: "Pasay", city: "Manila", countryCode: "PH" },
+  { storeId: "774", name: "Mandaue", city: "Cebu", countryCode: "PH" },
+  // ── New Zealand ──────────────────────────────────────────────────────────────
+  { storeId: "614", name: "Sylvia Park", city: "Auckland", countryCode: "NZ" },
+  // ── Mexico ───────────────────────────────────────────────────────────────────
+  { storeId: "612", name: "Oceania", city: "Mexico City", countryCode: "MX" },
+  { storeId: "652", city: "Puebla", countryCode: "MX" },
+  { storeId: "683", name: "Expo", city: "Guadalajara", countryCode: "MX" },
+  // ── Chile ────────────────────────────────────────────────────────────────────
+  { storeId: "594", name: "Open Kennedy", city: "Santiago", countryCode: "CL" },
+  { storeId: "636", name: "Plaza Oeste", city: "Santiago", countryCode: "CL" },
+  // ── Colombia ─────────────────────────────────────────────────────────────────
+  { storeId: "661", name: "NQS", city: "Bogotá", countryCode: "CO" },
+  { storeId: "692", city: "Cali", countryCode: "CO" },
+  { storeId: "693", city: "Medellín", countryCode: "CO" },
+  // ── United Arab Emirates ─────────────────────────────────────────────────────
+  { storeId: "055", name: "Yas Island", city: "Abu Dhabi", countryCode: "AE" },
+  { storeId: "218", name: "Festival City", city: "Dubai", countryCode: "AE" },
+  { storeId: "554", name: "Jebel Ali", city: "Dubai", countryCode: "AE" },
+  { storeId: "700", name: "Jimi Mall", city: "Al Ain", countryCode: "AE" },
+  // ── Saudi Arabia ─────────────────────────────────────────────────────────────
+  { storeId: "065", city: "Dhahran", countryCode: "SA" },
+  { storeId: "110", city: "Jeddah", countryCode: "SA" },
+  { storeId: "197", name: "Eastern Ring Road", city: "Riyadh", countryCode: "SA" },
+  { storeId: "608", name: "Thumamah", city: "Riyadh", countryCode: "SA" },
+  { storeId: "703", city: "Medina", countryCode: "SA" },
+  // ── Kuwait ───────────────────────────────────────────────────────────────────
+  { storeId: "219", name: "The Avenues", city: "Kuwait City", countryCode: "KW" },
+  { storeId: "677", name: "The Warehouse", city: "Kuwait City", countryCode: "KW" },
+  // ── Qatar ────────────────────────────────────────────────────────────────────
+  { storeId: "244", city: "Doha", countryCode: "QA" },
+  // ── Bahrain ──────────────────────────────────────────────────────────────────
+  { storeId: "491", city: "Manama", countryCode: "BH" },
+  // ── Oman ─────────────────────────────────────────────────────────────────────
+  { storeId: "597", city: "Muscat", countryCode: "OM" },
+  // ── Jordan ───────────────────────────────────────────────────────────────────
+  { storeId: "237", city: "Amman", countryCode: "JO" },
+  // ── Egypt ────────────────────────────────────────────────────────────────────
+  { storeId: "258", name: "Festival City", city: "Cairo", countryCode: "EG" },
+  { storeId: "631", name: "Mall of Arabia", city: "Giza", countryCode: "EG" },
+  // ── Morocco ──────────────────────────────────────────────────────────────────
+  { storeId: "269", name: "Zenata", city: "Casablanca", countryCode: "MA" },
+  { storeId: "654", city: "Tetouan", countryCode: "MA" },
+  // ── Israel ───────────────────────────────────────────────────────────────────
+  { storeId: "206", city: "Netanya", countryCode: "IL" },
+  { storeId: "217", city: "Rishon LeZion", countryCode: "IL" },
+  { storeId: "318", city: "Kiryat Ata", countryCode: "IL" },
+  { storeId: "531", city: "Beersheba", countryCode: "IL" },
+  { storeId: "613", city: "Eshtaol", countryCode: "IL" },
 ];
 
 /**

@@ -7,11 +7,15 @@ and meaning do not change within a major version.
 
 ### Added
 
+- **33 more countries, with 134 stores: 51 countries and 480 stores in all.** Austria, Belgium, Switzerland, Portugal, Hungary,
+  Slovakia, Slovenia, Croatia, Serbia, Romania, Estonia, Latvia, Lithuania, India, China, Singapore, Malaysia, Thailand, the
+  Philippines, New Zealand, Mexico, Chile, Colombia, the United Arab Emirates, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman,
+  Jordan, Egypt, Morocco and Israel. Each store answered the stock API.
 - **`search_products` can search one store and one price range.** `storeId` leaves only products that the store has in stock,
   `minPrice` and `maxPrice` are in the currency of the country, and `sortBy` puts the lowest or the highest price, the newest
   or the most popular product first.
 - **`get_store_hours` says when a store is open**, day by day from today, with its holidays and special hours, and gives its
-  address. The stock tools also answer for a closed store: on 1 January 2027, 219 of the 346 stores were closed.
+  address. The stock tools also answer for a closed store: on 1 January 2027, 264 of the 480 stores were closed.
 - **`check_delivery` says whether IKEA delivers items to homes in a country**, and whether a customer can order them online
   and collect them. It is a yes or no for the country, not for an address.
 - **The ranking and shopping list tools say when IKEA expects more.** A store that `find_best_store_for_item` leaves out for
@@ -33,8 +37,11 @@ and meaning do not change within a major version.
 ### Changed
 
 - **A search of a whole country sends IKEA one request**, not one for each store: one in place of 61 for the US. The answers
-  are the same. On 1 January 2027 all 1,497 rows, for up to five items at each of the 346 stores, were equal to what the
+  are the same. On 1 January 2027 all 2,087 rows, for up to five items at each of the 480 stores, were equal to what the
   stores answer one by one.
+- **A search near a border can find stores of a country that is new here**, such as Salzburg in Austria for a place near
+  Munich. Item numbers differ by country, so pass `countryCode` with `near` to stay in one country.
+- **The descriptions of four tools no longer list the countries.** The `countryCode` argument of each lists them already.
 
 ## 2.3.1
 

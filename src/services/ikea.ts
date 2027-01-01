@@ -513,6 +513,9 @@ const DeliverySchema = z
   })
   .refine((r) => r.availabilities != null || r.errors !== undefined, { message: "neither availabilities nor errors is present" });
 
+/** Here IKEA answers that no item at all is delivered (live, 2027-01-01), which says nothing about the item. */
+const NO_DELIVERY_ANSWER: readonly CountryCode[] = ["IL"];
+
 /** How a customer in the country can get each item without going round a store. null means that IKEA did not say. */
 export async function getDelivery(itemNos: string[], countryCode: CountryCode) {
   const parsed = DeliverySchema.safeParse(await fetchStock(`ru/${countryCode.toLowerCase()}`, itemNos, undefined, ""));
@@ -524,7 +527,7 @@ export async function getDelivery(itemNos: string[], countryCode: CountryCode) {
     return {
       itemNo,
       sold: row ? true : notFound ? false : null,
-      homeDelivery: row?.availableForHomeDelivery ?? (notFound ? false : null),
+      homeDelivery: (NO_DELIVERY_ANSWER.includes(countryCode) ? null : row?.availableForHomeDelivery) ?? (notFound ? false : null),
       clickCollect: row?.availableForClickCollect ?? (notFound ? false : null),
     };
   });

@@ -6,7 +6,12 @@ import { fileURLToPath } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Country code → the locale path of that country's ikea.com site. Add a line here when adding a country. */
-export const FEEDS = { US: "us/en", CA: "ca/en", NO: "no/no", KR: "kr/ko", GB: "gb/en", IE: "ie/en", AU: "au/en", DE: "de/de", FR: "fr/fr", IT: "it/it", SE: "se/sv", ES: "es/es", NL: "nl/nl", PL: "pl/pl", DK: "dk/da", FI: "fi/fi", JP: "jp/en", CZ: "cz/cs" };
+export const FEEDS = { US: "us/en", CA: "ca/en", NO: "no/no", KR: "kr/ko", GB: "gb/en", IE: "ie/en", AU: "au/en", DE: "de/de", FR: "fr/fr", IT: "it/it", SE: "se/sv", ES: "es/es", NL: "nl/nl", PL: "pl/pl", DK: "dk/da", FI: "fi/fi", JP: "jp/en", CZ: "cz/cs",
+  AT: "at/de", BE: "be/nl", CH: "ch/de", PT: "pt/pt", HU: "hu/hu", SK: "sk/sk", SI: "si/sl", HR: "hr/hr", RS: "rs/sr",
+  RO: "ro/ro", EE: "ee/et", LV: "lv/lv", LT: "lt/lt", IN: "in/en", CN: "cn/zh", SG: "sg/en", MY: "my/en", TH: "th/th",
+  PH: "ph/en", NZ: "nz/en", MX: "mx/es", CL: "cl/es", CO: "co/es", AE: "ae/en", SA: "sa/en", KW: "kw/en", QA: "qa/en",
+  BH: "bh/en", OM: "om/en", JO: "jo/en", EG: "eg/en", MA: "ma/fr", IL: "il/he",
+};
 
 /** The store records in src/data/stores.ts, as { storeId, countryCode }. */
 export function readCatalog() {

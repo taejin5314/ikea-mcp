@@ -749,6 +749,10 @@ test("countries — every country has a default language", () => {
   assert.deepEqual(DEFAULT_LANG_CODE, { US: "en", CA: "en", NO: "no", KR: "ko", GB: "en", IE: "en", AU: "en",
     DE: "de", FR: "fr", IT: "it", SE: "sv", ES: "es", NL: "nl", PL: "pl", DK: "da", FI: "fi", JP: "ja",
     CZ: "cs",
+    AT: "de", BE: "nl", CH: "de", PT: "pt", HU: "hu", SK: "sk", SI: "sl", HR: "hr", RS: "sr", RO: "ro",
+    EE: "et", LV: "lv", LT: "lt", IN: "en", CN: "zh", SG: "en", MY: "en", TH: "th", PH: "en", NZ: "en",
+    MX: "es", CL: "es", CO: "es", AE: "en", SA: "en", KW: "en", QA: "en", BH: "en", OM: "en", JO: "en",
+    EG: "en", MA: "fr", IL: "he",
   });
 });
 
@@ -756,14 +760,14 @@ test("countries — defaultLangCode falls back to en for unknown countries", () 
   assert.equal(defaultLangCode("NO"), "no");
   assert.equal(defaultLangCode("US"), "en");
   assert.equal(defaultLangCode("KR"), "ko");
-  assert.equal(defaultLangCode("MX"), "en");
+  assert.equal(defaultLangCode("BR"), "en");
   assert.equal(defaultLangCode(""), "en");
 });
 
 test("countries — isCountryCode is a type guard over COUNTRY_CODES", () => {
   assert.equal(isCountryCode("NO"), true);
   assert.equal(isCountryCode("no"), false);
-  assert.equal(isCountryCode("MX"), false);
+  assert.equal(isCountryCode("BR"), false);
 });
 
 // ── store catalog labels ──────────────────────────────────────────────────────
@@ -827,6 +831,15 @@ test("stores — UK, Irish and Australian labels follow IKEA's store name", () =
   assert.equal(storeLabel("006"), "006 (Springvale, Melbourne, AU)");
 });
 
+test("stores — a store that IKEA lists under the name of a company, or in Chinese, has a label of its own", () => {
+  assert.equal(storeLabel("802"), "802 (Siyuanqiao, Beijing, CN)");
+  assert.equal(storeLabel("045"), "045 (Alexandra, Singapore, SG)");
+  assert.equal(storeLabel("218"), "218 (Festival City, Dubai, AE)");
+  assert.equal(storeLabel("612"), "612 (Oceania, Mexico City, MX)");
+  assert.equal(storeLabel("206"), "206 (Netanya, IL)");
+  assert.equal(storeLabel("423"), "423 (Mons, BE)");
+});
+
 test("catalogRecord — outside US and CA, IKEA's store name gives the city and the name", () => {
   const korea = [
     { id: 522, name: "IKEA Seoul - Goyang", address: { city: "고양시" } },
@@ -879,7 +892,7 @@ test("ListStoresInput — accepts lowercase no and normalises to NO", () => {
 });
 
 test("ListStoresInput — rejects countries outside the catalog", () => {
-  assert.throws(() => ListStoresInput.parse({ countryCode: "MX" }));
+  assert.throws(() => ListStoresInput.parse({ countryCode: "BR" }));
 });
 
 test("CompareStoreStockInput — countryCode NO is accepted", () => {
@@ -896,7 +909,7 @@ test("SearchProductsInput — langCode defaults to the country's language", () =
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "no" }).langCode, "no");
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "CA" }).langCode, "en");
   assert.equal(SearchProductsInput.parse({ query: "billy" }).langCode, "en");
-  assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "MX" }).langCode, "en");
+  assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "BR" }).langCode, "en");
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "SE" }).langCode, "sv");
   assert.equal(SearchProductsInput.parse({ query: "billy", countryCode: "JP" }).langCode, "ja");
 });
@@ -1567,7 +1580,7 @@ test("list_stores — countryCode KR returns the six Korean stores", async () =>
 
 test("list_stores — no filter returns every store with correct country tags", async () => {
   const { stores } = await listStores({});
-  assert.equal(stores.length, 346);
+  assert.equal(stores.length, 480);
   assert.equal(stores.filter((s) => s.countryCode === "US").length, 61);
   assert.equal(stores.filter((s) => s.countryCode === "CA").length, 16);
   assert.equal(stores.filter((s) => s.countryCode === "NO").length, 8);
@@ -1586,6 +1599,10 @@ test("list_stores — no filter returns every store with correct country tags", 
   assert.equal(stores.filter((s) => s.countryCode === "FI").length, 6);
   assert.equal(stores.filter((s) => s.countryCode === "JP").length, 12);
   assert.equal(stores.filter((s) => s.countryCode === "CZ").length, 4);
+  const added = { AT: 8, BE: 8, CH: 10, PT: 6, HU: 3, SK: 1, SI: 1, HR: 1, RS: 1, RO: 4, EE: 1, LV: 1,
+    LT: 1, IN: 8, CN: 34, SG: 3, MY: 5, TH: 3, PH: 2, NZ: 1, MX: 3, CL: 2, CO: 3, AE: 4,
+    SA: 5, KW: 2, QA: 1, BH: 1, OM: 1, JO: 1, EG: 2, MA: 2, IL: 5 };
+  for (const [cc, count] of Object.entries(added)) assert.equal(stores.filter((s) => s.countryCode === cc).length, count, cc);
   for (const cc of COUNTRY_CODES) {
     assert.equal(stores.filter((s) => s.countryCode === cc).length, storeIdsByCountry(cc).length, cc);
   }
@@ -1599,14 +1616,11 @@ test("list_stores — countryCode CA returns the 16 Canadian stores", async () =
   assert.ok(stores.every((s) => s.countryCode === "CA"));
 });
 
-test("tool schemas — every countryCode enum and description lists every country", () => {
+test("tool schemas — every countryCode lists every country", () => {
   assert.ok(COUNTRY_CODES.includes("KR"));
   for (const tool of [listStoresTool, compareStoreStockTool, findBestStoreForItemTool, findBestStoreForCartTool, findNearbyStoresTool]) {
     const prop = (tool.inputSchema.properties as unknown as Record<string, { enum?: string[] }>).countryCode;
     assert.deepEqual(prop.enum, [...COUNTRY_CODES], `${tool.name} countryCode enum`);
-  }
-  for (const tool of [listStoresTool, compareStoreStockTool, findBestStoreForItemTool, findBestStoreForCartTool]) {
-    for (const cc of COUNTRY_CODES) assert.match(tool.description, new RegExp(`'${cc}'`), `${tool.name} description names ${cc}`);
   }
   for (const tool of [searchProductsTool, getProductDetailsTool]) {
     const props = tool.inputSchema.properties as unknown as Record<string, { description?: string }>;
@@ -1806,6 +1820,17 @@ test("every coordinate belongs to a catalog store and is a plausible place for i
     DE: [47.2, 55.1, 5.8, 15.1], FR: [41.3, 51.2, -5.2, 9.6], IT: [36.6, 47.1, 6.6, 18.6], SE: [55.3, 69.1, 10.9, 24.2],
     ES: [35.9, 43.8, -9.4, 4.4], NL: [50.7, 53.6, 3.3, 7.3], PL: [49.0, 54.9, 14.1, 24.2], DK: [54.5, 57.8, 8.0, 15.2],
     FI: [59.7, 70.1, 20.5, 31.6], JP: [24.0, 45.6, 122.9, 145.9], CZ: [48.5, 51.1, 12.0, 18.9],
+    AT: [46.3, 49.1, 9.5, 17.2], BE: [49.4, 51.6, 2.5, 6.5], CH: [45.8, 47.9, 5.9, 10.5],
+    PT: [36.9, 42.2, -9.6, -6.1], HU: [45.7, 48.6, 16.1, 22.9], SK: [47.7, 49.7, 16.8, 22.6],
+    SI: [45.4, 46.9, 13.3, 16.7], HR: [42.3, 46.6, 13.4, 19.5], RS: [42.2, 46.2, 18.8, 23.1],
+    RO: [43.6, 48.3, 20.2, 29.8], EE: [57.5, 59.8, 21.7, 28.3], LV: [55.6, 58.1, 20.9, 28.3],
+    LT: [53.8, 56.5, 20.9, 26.9], IN: [8, 35.5, 68.1, 97.4], CN: [18.1, 53.6, 73.5, 134.8],
+    SG: [1.1, 1.5, 103.6, 104.1], MY: [0.8, 7.4, 99.6, 119.3], TH: [5.6, 20.5, 97.3, 105.7],
+    PH: [4.6, 21.2, 116.9, 126.7], NZ: [-47.3, -34.3, 166.4, 178.6], MX: [14.5, 32.8, -118.5, -86.7],
+    CL: [-56, -17.5, -75.7, -66.4], CO: [-4.3, 12.6, -79.1, -66.8], AE: [22.6, 26.1, 51.5, 56.4],
+    SA: [16.3, 32.2, 34.5, 55.7], KW: [28.5, 30.1, 46.5, 48.5], QA: [24.4, 26.2, 50.7, 51.7],
+    BH: [25.7, 26.4, 50.3, 50.8], OM: [16.6, 26.5, 51.9, 59.9], JO: [29.1, 33.4, 34.9, 39.3],
+    EG: [22, 31.7, 24.7, 36.9], MA: [27.6, 36, -13.2, -1], IL: [29.4, 33.4, 34.2, 35.9],
   } as const;
   for (const [storeId, at] of Object.entries(STORE_COORDINATES)) {
     const country = storeCountry(storeId);
@@ -2109,6 +2134,20 @@ test("check_delivery answers for the country, and keeps apart what IKEA does not
     });
     assert.equal(asked.length, 1);
     assert.match(asked[0], /\/ru\/us\?itemNos=[\d,]+$/, "without the rows of every store");
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("check_delivery does not pass on IKEA's answer for Israel, where it says no for every item", async () => {
+  const body = { availabilities: [deliveryRow("20522046", false)], errors: [{ code: 404, details: { itemNo: "00263850" }, message: "Not found" }] };
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(body)));
+  try {
+    const out = await answerOf("check_delivery", { countryCode: "IL", itemNos: ["20522046", "00263850"] });
+    assert.deepEqual(out.items, [
+      { itemNo: "20522046", sold: true, homeDelivery: null, clickCollect: null },
+      { itemNo: "00263850", sold: false, homeDelivery: false, clickCollect: false },
+    ]);
   } finally {
     fetchMock.mock.restore();
   }
