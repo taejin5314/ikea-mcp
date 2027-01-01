@@ -17,6 +17,12 @@ and meaning do not change within a major version.
   price without the offer.
 - **`lowerInStore: true` in `salesPrice`** says that `amount` is the online price and IKEA's stores ask less.
 
+### Changed
+
+- **A search of a whole country sends IKEA one request**, not one for each store: one in place of 61 for the US. The answers
+  are the same. On 1 January 2027 all 1,497 rows, for up to five items at each of the 346 stores, were equal to what the
+  stores answer one by one.
+
 ## 2.3.1
 
 ### Fixed

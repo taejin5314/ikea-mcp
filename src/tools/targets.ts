@@ -1,5 +1,6 @@
 import { nearestStores } from "../data/geo.js";
 import { storeIdsByCountry } from "../data/stores.js";
+import type { CountryCode } from "../data/countries.js";
 import type { Place } from "../schemas/index.js";
 
 export type TargetInput = Place & {
@@ -11,6 +12,8 @@ export interface Targets {
   storeIds: string[];
   /** storeId → straight-line km from `near`; empty when `near` was not used. */
   distances: Map<string, number>;
+  /** Set when storeIds are all the stores of this country. */
+  wholeCountry?: CountryCode;
 }
 
 /**
@@ -27,5 +30,5 @@ export function resolveTargets(input: TargetInput): Targets {
     );
     return { storeIds: nearest.map((s) => s.storeId), distances: new Map(nearest.map((s) => [s.storeId, s.distanceKm])) };
   }
-  return { storeIds: storeIdsByCountry(input.countryCode), distances: new Map() };
+  return { storeIds: storeIdsByCountry(input.countryCode), distances: new Map(), wholeCountry: input.countryCode };
 }

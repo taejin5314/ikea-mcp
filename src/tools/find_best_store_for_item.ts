@@ -18,9 +18,9 @@ export const findBestStoreForItemTool = defineTool({
   input: FindBestStoreInput,
   output: FindBestStoreOutput,
   async answer(input, cancelled) {
-    const { storeIds: targetIds, distances } = resolveTargets(input);
+    const { storeIds: targetIds, distances, wholeCountry } = resolveTargets(input);
 
-    const results = (await getStockAtStores([input.itemNo], targetIds, cancelled)).map(({ storeId, response }) => {
+    const results = (await getStockAtStores([input.itemNo], targetIds, cancelled, wholeCountry)).map(({ storeId, response }) => {
       const stock = projectStock(response);
       return { storeId, stock, verdict: stockVerdict(stock, input.minQuantity) };
     });

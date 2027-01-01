@@ -13,9 +13,9 @@ export const compareStoreStockTool = defineTool({
   input: CompareStoreStockInput,
   output: CompareStoreStockOutput,
   async answer(input, cancelled) {
-    const targetIds = input.storeIds
-      ?? storeIdsByCountry(input.countryCode as CountryCode);
-    const results = (await getStockAtStores([input.itemNo], targetIds, cancelled)).map(({ storeId, response }) => ({
+    const wholeCountry = input.storeIds ? undefined : (input.countryCode as CountryCode);
+    const targetIds = input.storeIds ?? storeIdsByCountry(input.countryCode as CountryCode);
+    const results = (await getStockAtStores([input.itemNo], targetIds, cancelled, wholeCountry)).map(({ storeId, response }) => ({
       storeId,
       storeLabel: storeLabel(storeId) ?? storeId,
       ...projectStock(response),

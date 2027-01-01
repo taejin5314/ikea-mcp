@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { failureReason, fetchJson, pMap, startCallTime } from "../utils/http.js";
 import { NoItemError, NoSiteError, UpstreamShapeError } from "../utils/errors.js";
+import type { CountryCode } from "../data/countries.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
 const STOCK_BASE = "https://api.ingka.ikea.com/cia/availabilities";
@@ -399,37 +400,105 @@ export async function getProductDetails(
   return projectProduct(match);
 }
 
+/** `place` is "sto/399" for one store, or "ru/us" for a country and all its stores. */
+function fetchStock(place: string, itemNos: string[], timeLeft?: () => number): Promise<unknown> {
+  const url = `${STOCK_BASE}/${place}?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks,SalesLocations`;
+  return fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, timeLeft);
+}
+
 export async function getMultiItemStock(
   itemNos: string[],
   storeId: string,
   timeLeft?: () => number
 ): Promise<StockResponse> {
-  const url =
-    `${STOCK_BASE}/sto/${storeId}` +
-    `?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks,SalesLocations`;
-  return checkStockResponse(await fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, timeLeft));
+  return checkStockResponse(await fetchStock(`sto/${storeId}`, itemNos, timeLeft));
+}
+
+const ClassUnitRowSchema = z.looseObject({ classUnitKey: z.object({ classUnitCode: z.string(), classUnitType: z.string() }) });
+type ClassUnitRow = z.infer<typeof ClassUnitRowSchema>;
+
+// Only what it takes to give each store its part of the answer. checkStockResponse then checks that part.
+const CountryStockSchema = z.object({
+  availabilities: z.array(ClassUnitRowSchema).nullish(),
+  errors: z.array(StockErrorSchema).optional(),
+  salesLocations: z.array(ClassUnitRowSchema).optional(),
+  timestamp: z.string(),
+});
+
+/** The rows about stores, by store ID. The others are about the country as a whole. */
+function byStore(rows: ClassUnitRow[] | null | undefined): Map<string, ClassUnitRow[]> {
+  const stores = new Map<string, ClassUnitRow[]>();
+  for (const row of rows ?? []) {
+    const { classUnitCode, classUnitType } = row.classUnitKey;
+    if (classUnitType === "STO") stores.set(classUnitCode, [...(stores.get(classUnitCode) ?? []), row]);
+  }
+  return stores;
+}
+
+/**
+ * Asks about all the stores of a country in one request, and gives for each store what the store itself would answer.
+ * Leaves out a store that the country's answer does not say everything about.
+ */
+async function getStockInCountry(
+  itemNos: string[],
+  storeIds: string[],
+  countryCode: CountryCode,
+  timeLeft: () => number
+): Promise<Map<string, StockResponse>> {
+  const country = CountryStockSchema.parse(await fetchStock(`ru/${countryCode.toLowerCase()}`, itemNos, timeLeft));
+  const rows = byStore(country.availabilities);
+  const places = byStore(country.salesLocations);
+  // An item that the whole country does not have gets one error, for the country. Each store would answer the same one.
+  const notInCountry = itemNos.filter((itemNo) => country.errors?.some((e) => e.code === 404 && e.details?.itemNo === itemNo));
+
+  const answers = new Map<string, StockResponse>();
+  for (const storeId of storeIds) {
+    try {
+      const response = checkStockResponse({
+        availabilities: rows.get(storeId) ?? [],
+        errors: notInCountry.map((itemNo) => ({ code: 404, details: { classUnitCode: storeId, classUnitType: "STO", itemNo }, message: "Not found" })),
+        salesLocations: places.get(storeId) ?? [],
+        timestamp: country.timestamp,
+      });
+      const answered = new Set([...notInCountry, ...response.availabilities!.map((a) => a.itemKey.itemNo)]);
+      if (itemNos.every((itemNo) => answered.has(itemNo))) answers.set(storeId, response);
+    } catch {
+      // The store is asked itself, and its answer says what is wrong.
+    }
+  }
+  return answers;
 }
 
 const STORES_AT_ONCE = 10;
 
 /**
- * IKEA's stock answer for each store, in the order given.
+ * IKEA's stock answer for each store, in the order given. `wholeCountry` says that the stores are all those of one
+ * country: one request then answers for most or all of them, and only the others are asked one by one.
  * A store that IKEA gives no usable answer for gets a NO_ANSWER error in its place, so that it does not cost the
  * caller the other stores. Throws when that goes for all of the first ten, and then asks for no others.
  */
 export async function getStockAtStores(
   itemNos: string[],
   storeIds: string[],
-  cancelled?: AbortSignal
+  cancelled?: AbortSignal,
+  wholeCountry?: CountryCode
 ): Promise<{ storeId: string; response: StockResponse }[]> {
   const timeLeft = startCallTime(cancelled);
-  let answered = false;
+  const inCountry =
+    wholeCountry &&
+    (await getStockInCountry(itemNos, storeIds, wholeCountry, timeLeft).catch((err: unknown) => {
+      // IKEA wants fewer requests, not one for each store.
+      if ((err as { status?: number }).status === 429) throw err;
+    }));
+  let answered = inCountry !== undefined && inCountry.size > 0;
   let failed = 0;
   let onFirstAnswer!: () => void;
   const firstAnswer = new Promise<void>((resolve) => (onFirstAnswer = resolve));
   return pMap(
     storeIds,
     async (storeId) => {
+      const known = inCountry?.get(storeId);
+      if (known) return { storeId, response: known };
       try {
         const response = await getMultiItemStock(itemNos, storeId, timeLeft);
         answered = true;
@@ -439,7 +508,7 @@ export async function getStockAtStores(
         failed++;
         if (!answered && failed === Math.min(STORES_AT_ONCE, storeIds.length)) throw err;
         // IKEA may be down. Do not ask for one more store before some store has answered.
-        await firstAnswer;
+        if (!answered) await firstAnswer;
         const error = { code: NO_ANSWER, message: failureReason(err) };
         return { storeId, response: { errors: [error], timestamp: new Date().toISOString() } };
       }
