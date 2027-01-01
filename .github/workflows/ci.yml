@@ -46,6 +46,13 @@ jobs:
         run: |
           hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
           (echo "$hello"; sleep 3) | "$RUNNER_TEMP/user/node_modules/.bin/ikea-mcp" | jq -es 'length == 1 and .[0].result.serverInfo.name == "ikea-mcp"'
+      - name: The bundle for Claude Desktop packs, and answers over stdio
+        run: |
+          node scripts/mcpb-manifest.mjs "$RUNNER_TEMP/user"
+          npx --yes @anthropic-ai/mcpb@2.1.2 pack "$RUNNER_TEMP/user" "$RUNNER_TEMP/ikea-mcp.mcpb"
+          unzip -q "$RUNNER_TEMP/ikea-mcp.mcpb" -d "$RUNNER_TEMP/bundle"
+          hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+          (echo "$hello"; sleep 3) | node "$RUNNER_TEMP/bundle/$(jq -r .server.entry_point "$RUNNER_TEMP/bundle/manifest.json")" | jq -es 'length == 1 and .[0].result.serverInfo.name == "ikea-mcp"'
       - name: The HTTP server passes the conformance suite
         run: |
           node "$RUNNER_TEMP/user/node_modules/ikea-mcp/dist/http.js" &
