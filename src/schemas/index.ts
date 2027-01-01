@@ -79,15 +79,32 @@ const LangCode = z
   .regex(/^[A-Za-z]{2}$/, "must be two letters, such as en")
   .describe("Two-letter language code. Defaults to the country's language: " + DEFAULT_LANG_TEXT + ".");
 
+/** The orders a search can have, besides the best matches first. */
+export const SEARCH_ORDERS = ["lowestPrice", "highestPrice", "newest", "popular"] as const;
+
 // ── Input schemas ─────────────────────────────────────────────────────────────
 
 export const SearchProductsInput = z
   .object({
-    query: z.string().min(1).describe("Words that name the product, such as BILLY bookcase white. Leave out a price: it does not filter, and hides products that fit."),
+    query: z.string().min(1).describe("Words that name the product, such as BILLY bookcase white. Leave out a price and a store: they hide products that fit. There are arguments for them."),
     countryCode: marketCode("search"),
     langCode: LangCode.optional(),
     size: z.number().int().min(1).max(50).default(10).describe("How many products to return. To compare prices, ask for more."),
+    storeId: CatalogStoreId.optional().describe("Only products that this store has in stock. It has to be a store of countryCode."),
+    minPrice: z.number().min(0).optional().describe("Leave out cheaper products. In the currency of the country."),
+    maxPrice: z.number().positive().optional().describe("Leave out more expensive products. In the currency of the country."),
+    sortBy: z
+      .enum(SEARCH_ORDERS)
+      .optional()
+      .describe("Without it, the best matches come first. lowestPrice starts with parts and accessories, such as the legs of a desk: set minPrice too."),
   })
+  .superRefine((d, ctx) => {
+    const country = d.storeId && storeCountry(d.storeId);
+    if (country && country !== d.countryCode) {
+      ctx.addIssue({ code: "custom", path: ["storeId"], message: `store ${d.storeId} is in ${country}: pass that as countryCode` });
+    }
+  })
+  .refine((d) => d.minPrice === undefined || d.maxPrice === undefined || d.minPrice <= d.maxPrice, { message: "is less than minPrice", path: ["maxPrice"] })
   .transform((d) => ({ ...d, langCode: d.langCode ?? defaultLangCode(d.countryCode) }));
 
 export const GetStoreHoursInput = z.object({

@@ -371,16 +371,44 @@ export function projectProduct(p: SearchProduct) {
 
 // ── Service functions ─────────────────────────────────────────────────────────
 
+const SORT_BY = { lowestPrice: "PRICE_LOW_TO_HIGH", highestPrice: "PRICE_HIGH_TO_LOW", newest: "NEWEST", popular: "MOST_POPULAR" };
+const NO_MAX_PRICE = 1e9;
+
+export interface SearchFilters {
+  /** Has to be a store of the country: for any other one IKEA finds nothing. */
+  storeId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy?: keyof typeof SORT_BY;
+}
+
+/** The filters as IKEA's own site sends them. IKEA filters the items, not their variants. */
+function filterParams({ storeId, minPrice, maxPrice, sortBy }: SearchFilters): string {
+  const params = new URLSearchParams();
+  if (storeId !== undefined) {
+    params.set("store", storeId);
+    params.set("f-availability", "AVAILABLE_IN_STORE");
+  }
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    // In hundredths, for a currency without them too. The upper end is not part of the range.
+    const [from, to] = [minPrice ?? 0, maxPrice ?? NO_MAX_PRICE].map((price) => Math.round(price * 100));
+    params.set("f-price-buckets", `PRICE_${from}_${to + 1}`);
+  }
+  if (sortBy !== undefined) params.set("sort", SORT_BY[sortBy]);
+  return params.size > 0 ? `&${params}` : "";
+}
+
 export async function searchProducts(
   query: string,
   countryCode: string,
   langCode: string,
-  size: number
+  size: number,
+  filters: SearchFilters = {}
 ): Promise<SearchPage> {
   // Correct endpoint: /search-result-page (not /search — returns 404)
   const url =
     `${SEARCH_BASE}/${countryCode}/${langCode}/search-result-page` +
-    `?q=${encodeURIComponent(query)}&size=${size}`;
+    `?q=${encodeURIComponent(query)}&size=${size}${filterParams(filters)}`;
   const json = await fetchJson<unknown>(url, { "User-Agent": "Mozilla/5.0" }).catch((err: unknown) => {
     throw (err as { status?: number }).status === 404 ? new NoSiteError(countryCode, langCode) : err;
   });

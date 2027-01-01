@@ -2126,6 +2126,48 @@ test("check_delivery needs a country, and reports an answer in another shape", a
   }
 });
 
+// ── search filters ────────────────────────────────────────────────────────────
+
+async function searchUrl(args: object): Promise<URL> {
+  const asked: string[] = [];
+  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => (asked.push(String(url)), new Response(JSON.stringify(searchBodyWithProduct(makeSearchProduct())))));
+  try {
+    const result = (await callTool("search_products", args)) as ToolCallResult;
+    assert.notEqual(result.isError, true, result.content[0].text);
+    assert.equal(asked.length, 1);
+    return new URL(asked[0]);
+  } finally {
+    fetchMock.mock.restore();
+  }
+}
+
+test("search_products passes the store, the price range and the order on to IKEA's search", async () => {
+  const plain = await searchUrl({ query: "desk & chair" });
+  assert.equal(plain.search, "?q=desk%20%26%20chair&size=10", "nothing more without them");
+
+  const all = await searchUrl({ query: "책상", countryCode: "KR", storeId: "522", minPrice: 50000, maxPrice: 150000, sortBy: "lowestPrice" });
+  assert.equal(all.pathname, "/KR/ko/search-result-page");
+  assert.deepEqual(Object.fromEntries(all.searchParams), {
+    q: "책상",
+    size: "10",
+    store: "522",
+    "f-availability": "AVAILABLE_IN_STORE",
+    "f-price-buckets": "PRICE_5000000_15000001",
+    sort: "PRICE_LOW_TO_HIGH",
+  });
+
+  const range = async (args: object) => (await searchUrl({ query: "desk", ...args })).searchParams.get("f-price-buckets");
+  assert.equal(await range({ maxPrice: 59.99 }), "PRICE_0_6000", "a product at the limit fits");
+  assert.equal(await range({ minPrice: 1.1 }), "PRICE_110_100000000001");
+});
+
+test("search_products rejects a store of another country and a price range that is upside down", async () => {
+  const errorOf = async (args: object) => ((await callTool("search_products", { query: "desk", ...args })) as ToolCallResult).content[0].text;
+  assert.match(await errorOf({ storeId: "522" }), /: storeId: store 522 is in KR: pass that as countryCode\./);
+  assert.match(await errorOf({ storeId: "999" }), /: storeId: 999 is not one of the stores that list_stores and find_nearby_stores give\./);
+  assert.match(await errorOf({ minPrice: 100, maxPrice: 50 }), /: maxPrice: is less than minPrice\./);
+});
+
 // ── get_store_hours ───────────────────────────────────────────────────────────
 
 const weekdayHours = (open: string, close: string) => ["MON", "TUE", "WED", "THU", "FRI", "SAT"].map((day) => ({ day, open, close }));
