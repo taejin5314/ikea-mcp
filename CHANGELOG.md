@@ -3,6 +3,17 @@
 Notable changes to ikea-mcp. Versions follow [semantic versioning](https://semver.org/): a result's existing keys
 and meaning do not change within a major version.
 
+## Unreleased
+
+### Fixed
+
+- **A price that only IKEA Family members pay says so.** `search_products` and `get_product_details` gave it as if everyone
+  paid it: 80,000 won for the white BILLY in South Korea, where a shopper without the free membership pays 89,900. Its
+  `salesPrice` now also has `membersOnly: true`, `regularAmount` and `validTo`. `amount` is the same number as before.
+- **A price that is an offer to everyone says when it ends.** Its `salesPrice` has `validTo`, and `regularAmount` for the
+  price without the offer.
+- **`lowerInStore: true` in `salesPrice`** says that `amount` is the online price and IKEA's stores ask less.
+
 ## 2.3.1
 
 ### Fixed

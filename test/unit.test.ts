@@ -1334,6 +1334,36 @@ test("search_products and get_product_details list a product's other colors in v
   }
 });
 
+// Trimmed from live answers of 2027-01-01. "previous" is written the way the country writes it.
+const FAMILY_PRICE_KR = { currencyCode: "KRW", numeral: 80000, tag: "FAMILY_PRICE", previous: { prefix: "₩", wholeNumber: "89,900", separator: "", decimals: "", suffix: "" }, prevPriceLabel: "정가", validFrom: "2026-12-31", validTo: "2027-02-16" };
+const FAMILY_PRICE_DE = { currencyCode: "EUR", numeral: 1099, tag: "FAMILY_PRICE", previous: { prefix: "", wholeNumber: "1.299", separator: ",", decimals: "99", suffix: "€" }, validTo: "2027-01-31" };
+const OFFER_US = { currencyCode: "USD", numeral: 299, tag: "TIME_RESTRICTED_OFFER", previous: { prefix: "$", wholeNumber: "399", separator: ".", decimals: "00", suffix: "" }, validFrom: "2026-12-22", validTo: "2027-01-19" };
+
+test("a price for IKEA Family members says so, with the price that everyone else pays, in items and in variants", async () => {
+  const [oak] = makeSearchVariants();
+  const product = { ...makeSearchProduct(), salesPrice: FAMILY_PRICE_KR, gprDescription: { numberOfVariants: 1, variants: [{ ...oak, salesPrice: FAMILY_PRICE_DE }] } };
+  const { items } = await callStockTool("search_products", { query: "billy" }, searchBodyWithProduct(product));
+  const details = await callStockTool("get_product_details", { itemNo: "20522046" }, searchBodyWithProduct(product));
+  for (const p of [items[0], details]) {
+    assert.deepEqual(p.salesPrice, { amount: 80000, currencyCode: "KRW", membersOnly: true, regularAmount: 89900, validTo: "2027-02-16" });
+    assert.deepEqual(p.variants[0].salesPrice, { amount: 1099, currencyCode: "EUR", membersOnly: true, regularAmount: 1299.99, validTo: "2027-01-31" });
+  }
+});
+
+test("a price says when it ends, or that stores ask less; any other price has only its amount and currency", async () => {
+  const priceOf = async (salesPrice: object) =>
+    (await callStockTool("search_products", { query: "billy" }, searchBodyWithProduct({ ...makeSearchProduct(), salesPrice }))).items[0].salesPrice;
+  assert.deepEqual(await priceOf(OFFER_US), { amount: 299, currencyCode: "USD", regularAmount: 399, validTo: "2027-01-19" });
+  const plain = { amount: 95, currencyCode: "USD" };
+  const sent = { numeral: 95, currencyCode: "USD" };
+  assert.deepEqual(await priceOf({ ...sent, tag: "LOWER_CURRENT_REGULAR_PRICE_IN_STORE" }), { ...plain, lowerInStore: true });
+  // Everyone pays these, and the earlier price of NEW_LOWER_PRICE is gone for good.
+  for (const tag of ["NONE", "NEW_PRODUCT", "NEW_LOWER_PRICE", "DISCONTINUED_PRODUCT"]) {
+    assert.deepEqual(await priceOf({ ...sent, tag, previous: OFFER_US.previous, validTo: "2027-08-31" }), plain, tag);
+  }
+  assert.deepEqual(await priceOf({ ...sent, tag: "FAMILY_PRICE", previous: null, validTo: null }), { ...plain, membersOnly: true });
+});
+
 test("numberOfVariants is IKEA's count of the other colors, also when IKEA lists fewer of them", async () => {
   const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify(searchBodyWithVariants(makeSearchVariants(), 17))));
   try {
@@ -2275,11 +2305,13 @@ test("docs — docs/demo.svg is the render of docs/demo/session.json", () => {
   }
 });
 
+const BILLY_FOR_MEMBERS = searchBodyWithProduct({ ...makeSearchProduct(), salesPrice: FAMILY_PRICE_KR, gprDescription: { numberOfVariants: 2, variants: makeSearchVariants() } });
+
 // The tool whose README section holds each tool's Output example, and a call that reaches the IKEA mock.
 // compare_store_stock has no example of its own: its README says the rows have the check_store_stock shape.
 const OUTPUT_EXAMPLE_CALLS: { tool: string; example: string; args: object; body: unknown }[] = [
-  { tool: "search_products", example: "search_products", args: { query: "BILLY" }, body: searchBodyWithVariants() },
-  { tool: "get_product_details", example: "get_product_details", args: { itemNo: "20522046" }, body: searchBodyWithVariants() },
+  { tool: "search_products", example: "search_products", args: { query: "BILLY" }, body: BILLY_FOR_MEMBERS },
+  { tool: "get_product_details", example: "get_product_details", args: { itemNo: "20522046" }, body: BILLY_FOR_MEMBERS },
   { tool: "list_stores", example: "list_stores", args: { countryCode: "NO" }, body: {} },
   { tool: "find_nearby_stores", example: "find_nearby_stores", args: { latitude: 43.65, longitude: -79.38 }, body: {} },
   ...[
