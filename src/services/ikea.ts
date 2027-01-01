@@ -47,8 +47,10 @@ interface StockSalesLocation {
 
 interface StockItemSalesLocations {
   itemKey: { itemNo: string };
-  /** Left out for some items (live, 2026-12-03). */
+  /** Left out for some items (live, 2026-12-03), and for every set. */
   salesLocations?: StockSalesLocation[];
+  /** The parts of a set (item type SPR), which has no place of its own. IKEA does not say how many of each (live, 2027-01-01). */
+  childItems?: { itemKey: { itemNo: string }; salesLocations?: StockSalesLocation[] }[];
 }
 
 interface StockCashCarry {
@@ -120,6 +122,9 @@ const StockSalesLocationSchema = z.object({
 const StockItemSalesLocationsSchema = z.object({
   itemKey: z.object({ itemNo: z.string() }),
   salesLocations: z.array(StockSalesLocationSchema).optional(),
+  childItems: z
+    .array(z.object({ itemKey: z.object({ itemNo: z.string() }), salesLocations: z.array(StockSalesLocationSchema).optional() }))
+    .optional(),
 });
 
 const StockCashCarrySchema = z.object({
@@ -270,7 +275,7 @@ function projectSalesLocation(l: StockSalesLocation) {
 /** `a` is undefined when IKEA sent no availability for the item. */
 function projectAvailability(result: StockResponse, a: StockAvailabilityItem | undefined) {
   const cashCarry = a?.buyingOption?.cashCarry;
-  const locations = a && result.salesLocations?.find((s) => s.itemKey.itemNo === a.itemKey.itemNo)?.salesLocations;
+  const place = a && result.salesLocations?.find((s) => s.itemKey.itemNo === a.itemKey.itemNo);
   return {
     availableForCashCarry: a?.availableForCashCarry ?? false,
     inRange: cashCarry?.range?.inRange ?? null,
@@ -283,7 +288,10 @@ function projectAvailability(result: StockResponse, a: StockAvailabilityItem | u
       quantity,
       reliability,
     })),
-    salesLocations: (locations ?? []).map(projectSalesLocation),
+    salesLocations: (place?.salesLocations ?? []).map(projectSalesLocation),
+    ...(place?.childItems?.length
+      ? { parts: place.childItems.map((c) => ({ itemNo: c.itemKey.itemNo, salesLocations: (c.salesLocations ?? []).map(projectSalesLocation) })) }
+      : {}),
   };
 }
 

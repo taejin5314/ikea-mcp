@@ -10,6 +10,9 @@ and meaning do not change within a major version.
 - **A price that only IKEA Family members pay says so.** `search_products` and `get_product_details` gave it as if everyone
   paid it: 80,000 won for the white BILLY in South Korea, where a shopper without the free membership pays 89,900. Its
   `salesPrice` now also has `membersOnly: true`, `regularAmount` and `validTo`. `amount` is the same number as before.
+- **A set says where in the store its parts are.** `check_store_stock`, `check_multi_item_stock` and `compare_store_stock`
+  answered `"salesLocations": []` for every set, such as a bed with its slats or a wardrobe with its doors, and about half
+  of IKEA's furniture is sets. Their rows now have `parts`, with the item number and the `salesLocations` of each part.
 - **A price that is an offer to everyone says when it ends.** Its `salesPrice` has `validTo`, and `regularAmount` for the
   price without the offer.
 - **`lowerInStore: true` in `salesPrice`** says that `amount` is the online price and IKEA's stores ask less.

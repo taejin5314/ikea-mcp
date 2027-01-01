@@ -6,6 +6,18 @@ const store = { storeId: z.string(), storeLabel: z.string() };
 
 const distanceKm = z.number().describe("In a straight line.");
 
+const salesLocations = z
+  .array(
+    z.object({
+      type: z.string(),
+      division: z.string(),
+      area: z.string().nullable(),
+      aisle: z.string().nullable(),
+      bin: z.string().nullable(),
+    })
+  )
+  .describe("Where in the store to pick the item up.");
+
 const stock = {
   availableForCashCarry: z.boolean(),
   inRange: z.boolean().nullable().describe("false: not sold at this store or in this country. null: IKEA did not say."),
@@ -15,17 +27,11 @@ const stock = {
   restocks: z
     .array(z.object({ earliestDate: z.string(), latestDate: z.string(), quantity: z.number(), reliability: z.string() }))
     .describe("The deliveries that IKEA expects at the store."),
-  salesLocations: z
-    .array(
-      z.object({
-        type: z.string(),
-        division: z.string(),
-        area: z.string().nullable(),
-        aisle: z.string().nullable(),
-        bin: z.string().nullable(),
-      })
-    )
-    .describe("Where in the store to pick the item up."),
+  salesLocations,
+  parts: z
+    .array(z.object({ itemNo: z.string(), salesLocations }))
+    .optional()
+    .describe("Only for a set: its parts, each with its own place. The salesLocations of the set are then empty. IKEA does not say how many of each part."),
 };
 
 // IKEA's other keys, such as details, are passed on.
