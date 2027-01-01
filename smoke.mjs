@@ -314,6 +314,15 @@ try {
       const d = JSON.parse(ls.result.content[0].text);
       console.log(`list_stores[${c.code}] ${d.stores?.length === c.stores ? "OK" : "MISMATCH"} — ${d.stores?.length} store(s)`);
     }
+
+    const sh = await call("get_store_hours", { storeIds: [c.storeId], days: 14 }, 15000);
+    if (sh.error || sh.result.isError) {
+      console.log(`get_store_hours[${c.code}] FAIL:`, JSON.stringify(sh.error ?? sh.result.content[0].text));
+    } else {
+      const [s] = JSON.parse(sh.result.content[0].text).stores;
+      const ok = s.address && s.localTime?.startsWith(s.days[0]?.date) && s.days.length === 14 && s.days.some((d) => d.open);
+      console.log(`get_store_hours[${c.code}] ${ok ? "OK" : "MISMATCH"} — ${s.storeLabel}, ${s.localTime}: ${s.days.slice(0, 3).map((d) => `${d.day} ${d.open ? `${d.open}-${d.close}` : "closed"}${d.reason ? ` (${d.reason})` : ""}`).join(", ")}`);
+    }
   }
 
   // An answer may have null or [] in these fields, with no error. One that is empty in every row is one that IKEA renamed

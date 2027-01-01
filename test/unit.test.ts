@@ -1711,7 +1711,7 @@ test("toToolError still reports a ZodError from tool input as invalid input", ()
 
 test("every listed tool is annotated read-only with a title; only the catalog tools are closed-world", () => {
   const listed = listTools();
-  assert.equal(listed.length, 11);
+  assert.equal(listed.length, 12);
   for (const tool of listed) {
     assert.ok(tool.title, `${tool.name} has a title`);
     assert.equal(tool.annotations.title, tool.title);
@@ -2126,6 +2126,94 @@ test("check_delivery needs a country, and reports an answer in another shape", a
   }
 });
 
+// ── get_store_hours ───────────────────────────────────────────────────────────
+
+const weekdayHours = (open: string, close: string) => ["MON", "TUE", "WED", "THU", "FRI", "SAT"].map((day) => ({ day, open, close }));
+
+/** A store as IKEA lists it, closed on Sundays. */
+const listedStore = (id: string, timezone: string, hours: object = {}) => ({
+  id,
+  name: `IKEA ${id}`,
+  address: { city: "City", displayAddress: `1 Street, City ${id}`, timezone },
+  hours: { normal: weekdayHours("10:00", "21:00"), exceptions: [], closed: [], restaurant: [], ...hours },
+});
+
+const STORE_LISTS: Record<string, unknown> = {
+  "us/en": [
+    listedStore("399", "America/Los_Angeles", {
+      exceptions: [{ date: "2026-12-31", open: "10:00", close: "18:00", reason: "New Year's Eve " }, { date: "2027-01-03", open: "12:00", close: "17:00", reason: "" }],
+      closed: [{ date: "2027-01-01", reason: "New Year's Day" }],
+    }),
+    listedStore("026", "America/Detroit", { normal: [] }),
+  ],
+  "kr/ko": [listedStore("522", "Asia/Seoul")],
+};
+
+/** What `name` answers at a moment, with IKEA's store lists by locale. */
+async function askAt(moment: string, name: string, args: object, lists: Record<string, unknown> = STORE_LISTS) {
+  const asked: string[] = [];
+  const clock = mock.method(Date, "now", () => Date.parse(moment));
+  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => {
+    const locale = /^https:\/\/www\.ikea\.com\/(\w+\/\w+)\/meta-data\/informera\/stores-detailed\.json$/.exec(String(url))![1];
+    asked.push(locale);
+    return new Response(JSON.stringify(lists[locale]));
+  });
+  try {
+    return { asked, result: (await callTool(name, args)) as ToolCallResult };
+  } finally {
+    clock.mock.restore();
+    fetchMock.mock.restore();
+  }
+}
+
+test("get_store_hours gives each day from today at the store, with its holidays and special hours", async () => {
+  // 31 December in Los Angeles, 1 January in Seoul.
+  const { asked, result } = await askAt("2027-01-01T02:30:00Z", "get_store_hours", { storeIds: ["399", "522"], days: 4 });
+  assert.deepEqual(asked.sort(), ["kr/ko", "us/en"]);
+  const [burbank, goyang] = JSON.parse(result.content[0].text).stores;
+  assert.deepEqual(burbank, {
+    storeId: "399",
+    storeLabel: "399 (Burbank, CA)",
+    address: "1 Street, City 399",
+    timeZone: "America/Los_Angeles",
+    localTime: "2026-12-31 18:30",
+    days: [
+      { date: "2026-12-31", day: "THU", open: "10:00", close: "18:00", reason: "New Year's Eve" },
+      { date: "2027-01-01", day: "FRI", open: null, close: null, reason: "New Year's Day" },
+      { date: "2027-01-02", day: "SAT", open: "10:00", close: "21:00" },
+      { date: "2027-01-03", day: "SUN", open: "12:00", close: "17:00" },
+    ],
+  });
+  assert.equal(goyang.localTime, "2027-01-01 11:30");
+  assert.deepEqual(
+    goyang.days.map((d: { date: string; open: string | null }) => [d.date, d.open]),
+    [["2027-01-01", "10:00"], ["2027-01-02", "10:00"], ["2027-01-03", null], ["2027-01-04", "10:00"]],
+    "a weekday that IKEA leaves out is closed"
+  );
+});
+
+test("get_store_hours asks once per country, and says when IKEA gives no hours", async () => {
+  const { asked, result } = await askAt("2027-01-01T20:00:00Z", "get_store_hours", { storeIds: ["026", "399", "921"] });
+  assert.deepEqual(asked, ["us/en"]);
+  const [canton, burbank, brooklyn] = JSON.parse(result.content[0].text).stores;
+  assert.deepEqual([canton.address, canton.days], ["1 Street, City 026", []]);
+  assert.equal(burbank.days.length, 7);
+  assert.deepEqual(brooklyn, { storeId: "921", storeLabel: "921 (Brooklyn, NY)", address: null, timeZone: null, localTime: null, days: [] }, "not in IKEA's list");
+});
+
+test("get_store_hours rejects a store that is not in the catalog, and names what IKEA changed", async () => {
+  const { asked, result } = await askAt("2027-01-01T20:00:00Z", "get_store_hours", { storeIds: ["399", "999"] });
+  assert.equal(
+    result.content[0].text,
+    "Invalid input for get_store_hours: storeIds.1: 999 is not one of the stores that list_stores and find_nearby_stores give. Fix the arguments and call the tool again."
+  );
+  assert.deepEqual(asked, []);
+
+  const changed = { "us/en": [listedStore("399", "America/Los_Angeles", { normal: undefined })] };
+  const { result: odd } = await askAt("2027-01-01T20:00:00Z", "get_store_hours", { storeIds: ["399"] }, changed);
+  assert.equal(odd.content[0].text, "get_store_hours failed: IKEA store list response changed: 399.hours.normal is missing. This server needs an update.");
+});
+
 test("find_best_store_for_item ranks stores by quantity and cuts at maxResults as before", async () => {
   const qty: Record<string, number> = { "256": 5, "149": 30, "216": 30, "039": 12 };
   const out = await callStockTool(
@@ -2503,6 +2591,7 @@ const OUTPUT_EXAMPLE_CALLS: { tool: string; example: string; args: object; body:
     { tool: "check_multi_item_stock", example: "check_multi_item_stock", args: { storeId: "256", itemNos: ["20522046"] } },
     { tool: "check_cart_availability", example: "check_cart_availability", args: { storeId: "256", items: [{ itemNo: "20522046" }] } },
   ].map((call) => ({ ...call, body: { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])] } })),
+  { tool: "get_store_hours", example: "get_store_hours", args: { storeIds: ["399"] }, body: [listedStore("399", "UTC", { closed: [{ date: new Date().toISOString().slice(0, 10), reason: "Holiday" }] })] },
   { tool: "check_delivery", example: "check_delivery", args: { itemNos: ["20522046"], countryCode: "US" }, body: {} },
   // The ranking tools rank store 256 and leave out the made-up store 999, so the check reaches into stores[0] and leftOut[0].
   ...[

@@ -36,6 +36,7 @@ Ask your assistant in plain language. ikea-mcp gives it these abilities:
   each part (`parts`).
 - Say when IKEA expects more at a store that is out of an item (`restocks` in the answers of the ranking and shopping list
   tools), and whether IKEA delivers it to homes in the country (`check_delivery`).
+- Say when a store is open, with its holidays and special hours, and where it is (`get_store_hours`).
 - Run the server locally over stdio, or host it over Streamable HTTP for remote clients (see [Transports](#transports)).
 
 ## Get started
@@ -250,6 +251,7 @@ out `availableForCashCarry`. The cart sample shows one of two stores. The `check
 | `get_product_details`      | Get details for a single product by item number                        |
 | `list_stores`              | List known store IDs and labels, optionally filtered by country        |
 | `find_nearby_stores`       | Find the stores closest to a place, with the distance in km            |
+| `get_store_hours`          | Get the opening hours of stores for the coming days, and their addresses |
 | `check_store_stock`        | Check cash-and-carry stock at one store                                |
 | `check_multi_item_stock`   | Check stock for multiple items at one store                            |
 | `compare_store_stock`      | Compare stock across explicit stores or a whole country                |
@@ -312,7 +314,7 @@ instead of missing without a word.
 - **Failures the assistant can read.** Invalid arguments and upstream failures come back as tool results marked
   `isError`, naming the field to fix, instead of protocol errors a client may hide. A request to IKEA times out after
   10 seconds, and a whole tool call after 30.
-- **A changed IKEA response is noticed.** IKEA's search and stock responses are checked against zod schemas where they
+- **A changed IKEA response is noticed.** IKEA's search results, stock and store lists are checked against zod schemas where they
   enter the server. When IKEA renames or moves a field that the server requires, such as a product's name or price, the
   call fails with an error that names the field. When only some products on a page do not fit, `search_products` answers
   the others and counts these in `unreadable`. Some fields may be missing, such as the photo or the rating: the answer
@@ -502,6 +504,41 @@ to IKEA. See [Finding stores by place](#finding-stores-by-place).
   ]
 }
 ```
+
+---
+
+### `get_store_hours`
+
+Get when stores are open, day by day from today, and their addresses. The stock tools also answer for a store that is
+closed today: on 1 January 2027, 219 of the 346 stores were. The tool sends IKEA one request per country of the stores.
+
+**Input**
+| param | type | default | required |
+|---|---|---|---|
+| `storeIds` | string[] (1 to 10), from `list_stores` or `find_nearby_stores` | — | yes |
+| `days` | integer (1 to 31) | `7` | no |
+
+**Output** for `{ "storeIds": ["421"], "days": 3 }` on 1 January 2027
+```json
+{
+  "stores": [
+    {
+      "storeId": "421",
+      "storeLabel": "421 (Tempelhof, Berlin, DE)",
+      "address": "Sachsendamm 47, Berlin,Tempelhof",
+      "timeZone": "Europe/Berlin",
+      "localTime": "2027-01-01 19:34",
+      "days": [
+        { "date": "2027-01-01", "day": "FRI", "open": null, "close": null, "reason": "Neujahr" },
+        { "date": "2027-01-02", "day": "SAT", "open": "10:00", "close": "20:00" },
+        { "date": "2027-01-03", "day": "SUN", "open": null, "close": null }
+      ]
+    }
+  ]
+}
+```
+
+`days` starts with today at the store, and `localTime` is the time there now. `open` and `close` are `null` when the store is closed all day; a `close` of `00:00` is midnight at the end of the day. `reason` is there when IKEA gives one for a holiday or for special hours, in the language of the country. The hours are those of the store: its restaurant and its collection point can have others. `days` is `[]` when IKEA gives no hours for the store, and `address`, `timeZone` and `localTime` are `null` when its store list does not have the store.
 
 ---
 
@@ -1209,6 +1246,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `salesLocations: []` | The product is a set, and `parts` has the places. Or IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | IKEA refused the one request for the whole country, and the tool asks store by store (capped at 10 concurrent) |
 | `must be an item number of 6 to 9 digits` error | The call passed a product name, or a number of another length, as `itemNo`. Pass the `itemNo` that `search_products` gives; see [Item numbers](#item-numbers) |
+| `is not one of the stores that list_stores` error | `get_store_hours` has to know the country of a store, so it takes only the stores that `list_stores` gives |
 | `must be a store ID in digits` error | The call passed a city or a store name as `storeId`. Pass the ID, such as `026`, that `list_stores` or `find_nearby_stores` gives |
 | The price is lower than the one in the store | `membersOnly: true` in `salesPrice`: only IKEA Family members pay `amount`. Everyone else pays `regularAmount` |
 | The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query, which may find it |
