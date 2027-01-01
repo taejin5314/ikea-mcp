@@ -23,6 +23,11 @@ export function stockVerdict(stock: StockRow, minQuantity?: number): LeftOutReas
   return "no_quantity";
 }
 
+/** IKEA's deliveries for a row that has too few, as a key only when there are any. */
+export function restocksWhenShort({ restocks }: { restocks: NonNullable<LeftOut["restocks"]> }): Pick<LeftOut, "restocks"> {
+  return restocks.length > 0 ? { restocks } : {};
+}
+
 export function leftOutStore(storeId: string, reason: LeftOutReason, distances: Map<string, number>): LeftOut {
   return {
     storeId,

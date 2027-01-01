@@ -401,8 +401,8 @@ export async function getProductDetails(
 }
 
 /** `place` is "sto/399" for one store, or "ru/us" for a country and all its stores. */
-function fetchStock(place: string, itemNos: string[], timeLeft?: () => number): Promise<unknown> {
-  const url = `${STOCK_BASE}/${place}?itemNos=${itemNos.map(encodeURIComponent).join(",")}&expand=StoresList,Restocks,SalesLocations`;
+function fetchStock(place: string, itemNos: string[], timeLeft?: () => number, expand = "&expand=StoresList,Restocks,SalesLocations"): Promise<unknown> {
+  const url = `${STOCK_BASE}/${place}?itemNos=${itemNos.map(encodeURIComponent).join(",")}${expand}`;
   return fetchJson<unknown>(url, { "X-Client-Id": STOCK_CLIENT_ID }, timeLeft);
 }
 
@@ -467,6 +467,39 @@ async function getStockInCountry(
     }
   }
   return answers;
+}
+
+// Without `expand`, the answer for a country has no rows about its stores.
+const DeliverySchema = z
+  .object({
+    availabilities: z
+      .array(
+        z.object({
+          availableForHomeDelivery: z.boolean().nullish(),
+          availableForClickCollect: z.boolean().nullish(), // left out in a country without it, such as Singapore (live, 2027-01-01)
+          itemKey: z.object({ itemNo: z.string() }),
+        })
+      )
+      .nullish(),
+    errors: z.array(StockErrorSchema).optional(),
+  })
+  .refine((r) => r.availabilities != null || r.errors !== undefined, { message: "neither availabilities nor errors is present" });
+
+/** How a customer in the country can get each item without going round a store. null means that IKEA did not say. */
+export async function getDelivery(itemNos: string[], countryCode: CountryCode) {
+  const parsed = DeliverySchema.safeParse(await fetchStock(`ru/${countryCode.toLowerCase()}`, itemNos, undefined, ""));
+  if (!parsed.success) throw new UpstreamShapeError("stock", parsed.error);
+  const { availabilities, errors } = parsed.data;
+  return itemNos.map((itemNo) => {
+    const row = availabilities?.find((a) => a.itemKey.itemNo === itemNo);
+    const notFound = errors?.some((e) => e.code === 404 && e.details?.itemNo === itemNo);
+    return {
+      itemNo,
+      sold: row ? true : notFound ? false : null,
+      homeDelivery: row?.availableForHomeDelivery ?? (notFound ? false : null),
+      clickCollect: row?.availableForClickCollect ?? (notFound ? false : null),
+    };
+  });
 }
 
 const STORES_AT_ONCE = 10;

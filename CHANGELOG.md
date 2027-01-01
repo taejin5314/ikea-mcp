@@ -5,6 +5,14 @@ and meaning do not change within a major version.
 
 ## Unreleased
 
+### Added
+
+- **`check_delivery` says whether IKEA delivers items to homes in a country**, and whether a customer can order them online
+  and collect them. It is a yes or no for the country, not for an address.
+- **The ranking and shopping list tools say when IKEA expects more.** A store that `find_best_store_for_item` leaves out for
+  having too few, and an item that `find_best_store_for_cart` or `check_cart_availability` finds too few of, now has
+  `restocks` when IKEA has planned a delivery to the store.
+
 ### Fixed
 
 - **A price that only IKEA Family members pay says so.** `search_products` and `get_product_details` gave it as if everyone

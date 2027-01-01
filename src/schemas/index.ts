@@ -61,7 +61,10 @@ const marketCode = (purpose: string) =>
 
 // Uppercase-normalised enum restricted to the countries in the store catalog.
 // Accepts any case ("kr") and normalises to uppercase ("KR").
-const CountryCodeEnum = z.preprocess(toUpper, z.enum(COUNTRY_CODES));
+const CountryCodeEnum = z.preprocess(
+  toUpper,
+  z.enum(COUNTRY_CODES, { error: (issue) => (issue.input === undefined ? "Required" : undefined) })
+);
 
 // Two-letter language code for the search API. Optional on input; filled from the
 // country's default (see defaultLangCode) when omitted.
@@ -181,6 +184,11 @@ export const CheckMultiItemStockInput = z.object({
   itemNos: z.array(ItemNo).min(1).max(20).describe("The items to look up."),
 });
 
+export const CheckDeliveryInput = z.object({
+  itemNos: z.array(ItemNo).min(1).max(20).describe("The items to look up. Use item numbers from a search in this country."),
+  countryCode: CountryCodeEnum.describe("The country to deliver in."),
+});
+
 const CartItems = z
   .array(
     z.object({
@@ -213,5 +221,6 @@ export type CompareStoreStockInputType = z.infer<typeof CompareStoreStockInput>;
 export type FindBestStoreInputType = z.infer<typeof FindBestStoreInput>;
 export type GetProductDetailsInputType = z.infer<typeof GetProductDetailsInput>;
 export type CheckMultiItemStockInputType = z.infer<typeof CheckMultiItemStockInput>;
+export type CheckDeliveryInputType = z.infer<typeof CheckDeliveryInput>;
 export type CheckCartAvailabilityInputType = z.infer<typeof CheckCartAvailabilityInput>;
 export type FindBestStoreForCartInputType = z.infer<typeof FindBestStoreForCartInput>;

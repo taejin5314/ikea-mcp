@@ -18,15 +18,16 @@ const salesLocations = z
   )
   .describe("Where in the store to pick the item up.");
 
+const restocks = z.array(z.object({ earliestDate: z.string(), latestDate: z.string(), quantity: z.number(), reliability: z.string() }));
+const restocksWhenShort = restocks.optional().describe("The deliveries that IKEA expects at the store. Only when the store has too few and IKEA expects more.");
+
 const stock = {
   availableForCashCarry: z.boolean(),
   inRange: z.boolean().nullable().describe("false: not sold at this store or in this country. null: IKEA did not say."),
   quantity: z.number().nullable(),
   messageType: z.string().nullable().describe("IKEA's level for the quantity, such as HIGH_IN_STOCK."),
   eligibleForStockNotification: z.boolean().nullable(),
-  restocks: z
-    .array(z.object({ earliestDate: z.string(), latestDate: z.string(), quantity: z.number(), reliability: z.string() }))
-    .describe("The deliveries that IKEA expects at the store."),
+  restocks: restocks.describe("The deliveries that IKEA expects at the store."),
   salesLocations,
   parts: z
     .array(z.object({ itemNo: z.string(), salesLocations }))
@@ -100,7 +101,20 @@ export const CheckCartAvailabilityOutput = z.object({
       inRange: stock.inRange,
       sufficient: z.boolean(),
       eligibleForStockNotification: stock.eligibleForStockNotification,
+      restocks: restocksWhenShort,
       errors,
+    })
+  ),
+});
+
+export const CheckDeliveryOutput = z.object({
+  countryCode: z.string(),
+  items: z.array(
+    z.object({
+      itemNo: z.string(),
+      sold: z.boolean().nullable().describe("false: IKEA does not sell the item in this country. null, here and below: IKEA did not say."),
+      homeDelivery: z.boolean().nullable().describe("Whether IKEA delivers the item to homes in this country now."),
+      clickCollect: z.boolean().nullable().describe("Whether a customer can order the item online and collect it."),
     })
   ),
 });
@@ -116,6 +130,7 @@ const LeftOutSchema = z.object({
     "below_min_quantity",
   ]),
   distanceKm: distanceKm.optional(),
+  restocks: restocksWhenShort,
 });
 
 /** A store that a ranking tool asked and did not rank. */
@@ -151,6 +166,7 @@ export const FindBestStoreForCartOutput = ranking(
         quantity: z.number().describe("How many you want."),
         inStock: stock.quantity,
         sufficient: z.boolean(),
+        restocks: restocksWhenShort,
       })
     ),
   })
