@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { failureReason, fetchJson, pMap, startCallTime } from "../utils/http.js";
 import { NoItemError, NoSiteError, UpstreamShapeError } from "../utils/errors.js";
-import type { CountryCode } from "../data/countries.js";
+import { defaultLangCode, type CountryCode } from "../data/countries.js";
 
 const SEARCH_BASE = "https://sik.search.blue.cdtapps.com";
 const STOCK_BASE = "https://api.ingka.ikea.com/cia/availabilities";
@@ -501,6 +501,69 @@ export async function getDelivery(itemNos: string[], countryCode: CountryCode) {
     };
   });
 }
+
+// ── Opening hours ─────────────────────────────────────────────────────────────
+
+const StoreListSchema = z.array(z.looseObject({ id: z.coerce.string() }));
+
+const OpenSchema = z.object({ open: z.string(), close: z.string() }); // "10:00"
+
+const StoreDetailsSchema = z.object({
+  address: z.object({ displayAddress: z.string(), timezone: z.string() }),
+  hours: z.object({
+    normal: z.array(OpenSchema.extend({ day: z.string() })), // "MON". A day on which the store is always closed is left out.
+    exceptions: z.array(OpenSchema.extend({ date: z.string(), reason: z.string().nullish() })), // "2026-12-31"
+    closed: z.array(z.object({ date: z.string(), reason: z.string().nullish() })),
+  }),
+});
+
+const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function projectHours({ address, hours }: z.infer<typeof StoreDetailsSchema>, days: number) {
+  // Swedish writes a date and a time as "2027-01-01 15:04:05".
+  const localTime = new Date(Date.now()).toLocaleString("sv-SE", { timeZone: address.timezone }).slice(0, 16);
+  const today = Date.parse(localTime.slice(0, 10));
+  return {
+    address: address.displayAddress,
+    timeZone: address.timezone,
+    localTime,
+    days: Array.from({ length: hours.normal.length > 0 ? days : 0 }, (_, i) => {
+      const at = new Date(today + i * DAY_MS);
+      const date = at.toISOString().slice(0, 10);
+      const day = WEEKDAYS[at.getUTCDay()];
+      const closed = hours.closed.find((h) => h.date === date);
+      const exception = hours.exceptions.find((h) => h.date === date);
+      const open = closed ? undefined : (exception ?? hours.normal.find((h) => h.day === day));
+      const reason = (closed ?? exception)?.reason?.trim();
+      return { date, day, open: open?.open ?? null, close: open?.close ?? null, ...(reason ? { reason } : {}) };
+    }),
+  };
+}
+
+/** The address and the opening hours of each store, in the order given. They are null and empty for a store that IKEA no longer lists. */
+export async function getStoreHours(stores: { storeId: string; countryCode: CountryCode }[], days: number) {
+  const countries = [...new Set(stores.map((s) => s.countryCode))];
+  const lists = new Map(
+    await Promise.all(
+      countries.map(async (cc) => {
+        const url = `https://www.ikea.com/${cc.toLowerCase()}/${defaultLangCode(cc)}/meta-data/informera/stores-detailed.json`;
+        const list = StoreListSchema.safeParse(await fetchJson<unknown>(url, { "User-Agent": "Mozilla/5.0" }));
+        if (!list.success) throw new UpstreamShapeError("store list", list.error);
+        return [cc, list.data] as const;
+      })
+    )
+  );
+  return stores.map(({ storeId, countryCode }) => {
+    const listed = lists.get(countryCode)!.find((s) => s.id === storeId);
+    if (!listed) return { address: null, timeZone: null, localTime: null, days: [] };
+    const details = StoreDetailsSchema.safeParse(listed);
+    if (!details.success) throw new UpstreamShapeError("store list", details.error, [storeId]);
+    return projectHours(details.data, days);
+  });
+}
+
+// ── Stock at several stores ───────────────────────────────────────────────────
 
 const STORES_AT_ONCE = 10;
 

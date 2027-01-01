@@ -84,6 +84,28 @@ export const FindNearbyStoresOutput = z.object({
   stores: z.array(z.object({ ...store, countryCode: z.string(), distanceKm })).describe("Closest first."),
 });
 
+export const GetStoreHoursOutput = z.object({
+  stores: z.array(
+    z.object({
+      ...store,
+      address: z.string().nullable(),
+      timeZone: z.string().nullable(),
+      localTime: z.string().nullable().describe("The date and time at the store now."),
+      days: z
+        .array(
+          z.object({
+            date: z.string(),
+            day: z.string(),
+            open: z.string().nullable().describe("null: closed all day."),
+            close: z.string().nullable().describe("00:00 is midnight at the end of the day."),
+            reason: z.string().optional().describe("Why the hours are not the usual ones, such as a holiday, in IKEA's words."),
+          })
+        )
+        .describe("In the store's own time. The first is today. Empty: IKEA gives no hours for the store."),
+    })
+  ),
+});
+
 export const CheckStoreStockOutput = z.object({ ...store, ...stock, errors });
 
 export const CompareStoreStockOutput = z.array(CheckStoreStockOutput);

@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { ProtocolError, ProtocolErrorCode, Server } from "@modelcontextprotocol/server";
 
 import { searchProductsTool } from "./tools/search_products.js";
+import { getStoreHoursTool } from "./tools/get_store_hours.js";
 import { checkStoreStockTool } from "./tools/check_store_stock.js";
 import { compareStoreStockTool } from "./tools/compare_store_stock.js";
 import { findBestStoreForItemTool } from "./tools/find_best_store_for_item.js";
@@ -21,7 +22,7 @@ const { version, homepage } = createRequire(import.meta.url)("../package.json") 
 // The tools change only with the version of the server, and are the same for everyone.
 const CACHE_HINT = { ttlMs: 60 * 60 * 1000, cacheScope: "public" } as const;
 
-const tools = [listStoresTool, findNearbyStoresTool, searchProductsTool, checkStoreStockTool, compareStoreStockTool, findBestStoreForItemTool, getProductDetailsTool, checkMultiItemStockTool, checkCartAvailabilityTool, findBestStoreForCartTool, checkDeliveryTool];
+const tools = [listStoresTool, findNearbyStoresTool, getStoreHoursTool, searchProductsTool, checkStoreStockTool, compareStoreStockTool, findBestStoreForItemTool, getProductDetailsTool, checkMultiItemStockTool, checkCartAvailabilityTool, findBestStoreForCartTool, checkDeliveryTool];
 
 // For the model. A client may show it only this at first, and load the tools when it asks for them by name.
 const INSTRUCTIONS = `IKEA products and the live stock of IKEA stores, read-only. The stores are in ${COUNTRY_CODES.join(", ")}.
@@ -32,6 +33,7 @@ const INSTRUCTIONS = `IKEA products and the live stock of IKEA stores, read-only
 - one item at several stores: find_best_store_for_item ranks the stores near a place or in a country, and compare_store_stock also says where in each store the item is.
 - several items at one store: check_multi_item_stock.
 - a shopping list: find_best_store_for_cart, or check_cart_availability for one store.
+4. get_store_hours says when a store is open. Call it before you send someone to a store: the stock tools do not know that it is closed.
 
 Stock is what a customer can take home from the store. It says nothing about delivery: check_delivery does, for a country.`;
 

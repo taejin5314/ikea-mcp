@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COUNTRY_CODES, DEFAULT_LANG_TEXT, defaultLangCode } from "../data/countries.js";
+import { storeCountry } from "../data/stores.js";
 
 // ── normalizeItemNo ───────────────────────────────────────────────────────────
 
@@ -43,6 +44,11 @@ const StoreId = z
   .regex(/^[0-9]{2,5}$/, "must be a store ID in digits, such as 026. list_stores and find_nearby_stores give them")
   .describe("Store ID from list_stores or find_nearby_stores, such as 026.");
 
+// For the tools that have to know the country of the store.
+const CatalogStoreId = StoreId.refine((id) => storeCountry(id) !== undefined, {
+  error: (issue) => `${issue.input} is not one of the stores that list_stores and find_nearby_stores give`,
+});
+
 // ── countryCode helpers ───────────────────────────────────────────────────────
 
 const toUpper = (v: unknown): unknown =>
@@ -83,6 +89,11 @@ export const SearchProductsInput = z
     size: z.number().int().min(1).max(50).default(10).describe("How many products to return. To compare prices, ask for more."),
   })
   .transform((d) => ({ ...d, langCode: d.langCode ?? defaultLangCode(d.countryCode) }));
+
+export const GetStoreHoursInput = z.object({
+  storeIds: z.array(CatalogStoreId).min(1).max(10).describe("The stores to look up."),
+  days: z.number().int().min(1).max(31).default(7).describe("How many days, with today as the first."),
+});
 
 export const CheckStoreStockInput = z.object({
   itemNo: ItemNo,
@@ -216,6 +227,7 @@ export const FindBestStoreForCartInput = z
 
 export type ListStoresInputType = z.infer<typeof ListStoresInput>;
 export type SearchProductsInputType = z.infer<typeof SearchProductsInput>;
+export type GetStoreHoursInputType = z.infer<typeof GetStoreHoursInput>;
 export type CheckStoreStockInputType = z.infer<typeof CheckStoreStockInput>;
 export type CompareStoreStockInputType = z.infer<typeof CompareStoreStockInput>;
 export type FindBestStoreInputType = z.infer<typeof FindBestStoreInput>;

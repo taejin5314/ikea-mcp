@@ -26,7 +26,7 @@ function describeIssues(err: ZodError): string {
     .join("; ");
 }
 
-export type UpstreamKind = "search" | "stock";
+export type UpstreamKind = "search" | "stock" | "store list";
 
 function describeShapeIssue(issue: ZodIssue | undefined, checkedAt: readonly PropertyKey[]): string {
   if (!issue) {
