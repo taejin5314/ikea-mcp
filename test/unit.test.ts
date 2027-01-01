@@ -2165,6 +2165,31 @@ test("check_delivery needs a country, and reports an answer in another shape", a
   }
 });
 
+// ── the same item twice ───────────────────────────────────────────────────────
+
+test("an item that is asked for twice goes to IKEA once, which refuses a request that repeats one", async () => {
+  const asked: string[] = [];
+  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => {
+    asked.push(new URL(String(url)).searchParams.get("itemNos")!);
+    return new Response(JSON.stringify(makeStockResponse())); // 42 of 20522046
+  });
+  try {
+    const rows = await answerOf("check_multi_item_stock", { storeId: "256", itemNos: ["20522046", "205.220.46"] });
+    assert.deepEqual(rows.map((r: { itemNo: string; quantity: number }) => [r.itemNo, r.quantity]), [["20522046", 42], ["20522046", 42]]);
+
+    const items = [{ itemNo: "20522046", quantity: 30 }, { itemNo: "205.220.46", quantity: 20 }];
+    const cart = await answerOf("check_cart_availability", { storeId: "256", items });
+    assert.equal(cart.allSufficient, false, "42 is enough for 30 and for 20, but not for both");
+    assert.deepEqual(cart.items.map((i: { quantity: number; inStock: number }) => [i.quantity, i.inStock]), [[50, 42]]);
+
+    const best = await answerOf("find_best_store_for_cart", { storeIds: ["256"], items });
+    assert.equal(best.stores[0].totalCount, 1);
+    assert.deepEqual(asked, ["20522046", "20522046", "20522046"]);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
 // ── search filters ────────────────────────────────────────────────────────────
 
 async function searchUrl(args: object): Promise<URL> {

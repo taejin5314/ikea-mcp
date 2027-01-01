@@ -226,6 +226,12 @@ const CartItems = z
   )
   .min(1)
   .max(20)
+  // An item that is on the list twice is one item, of which the customer wants both quantities.
+  .transform((items) => {
+    const wanted = new Map<string, number>();
+    for (const { itemNo, quantity } of items) wanted.set(itemNo, (wanted.get(itemNo) ?? 0) + quantity);
+    return [...wanted].map(([itemNo, quantity]) => ({ itemNo, quantity }));
+  })
   .describe("The shopping list.");
 
 export const CheckCartAvailabilityInput = z.object({
