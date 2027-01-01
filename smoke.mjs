@@ -344,6 +344,13 @@ try {
     console.log(`price kinds[${code}] ${ok ? "OK" : "MISMATCH"} — ${family.length} of ${byItemNo.size} prices are for members, without a regular price: ${wrong.map((p) => p.itemNo).join(", ") || "none"}, unknown tags: ${unknown.join(", ") || "none"}`);
   }
 
+  // ── Delivery ────────────────────────────────────────────────────────────────
+  // The white BILLY, and a number that IKEA does not have.
+  const delivery = await call("check_delivery", { itemNos: ["20522046", "99999999"], countryCode: "US" });
+  const [billy, madeUp] = delivery.error || delivery.result.isError ? [] : JSON.parse(delivery.result.content[0].text).items;
+  const deliveryOk = billy?.sold === true && typeof billy.homeDelivery === "boolean" && typeof billy.clickCollect === "boolean" && madeUp?.sold === false;
+  console.log(`check_delivery[US] ${deliveryOk ? "OK" : "MISMATCH"} — ${JSON.stringify([billy, madeUp])}`);
+
   // ── Sets ────────────────────────────────────────────────────────────────────
   // IKEA puts the places of a set's parts elsewhere than the place of a single item. About half of the furniture is sets.
   for (const [locale, storeId, query] of [["us/en", "399", "bed"], ["de/de", "421", "Bett"]]) {

@@ -11,6 +11,7 @@ import { listStoresTool } from "./tools/list_stores.js";
 import { checkCartAvailabilityTool } from "./tools/check_cart_availability.js";
 import { findBestStoreForCartTool } from "./tools/find_best_store_for_cart.js";
 import { findNearbyStoresTool } from "./tools/find_nearby_stores.js";
+import { checkDeliveryTool } from "./tools/check_delivery.js";
 import { COUNTRY_CODES } from "./data/countries.js";
 import { toToolError } from "./utils/errors.js";
 
@@ -20,7 +21,7 @@ const { version, homepage } = createRequire(import.meta.url)("../package.json") 
 // The tools change only with the version of the server, and are the same for everyone.
 const CACHE_HINT = { ttlMs: 60 * 60 * 1000, cacheScope: "public" } as const;
 
-const tools = [listStoresTool, findNearbyStoresTool, searchProductsTool, checkStoreStockTool, compareStoreStockTool, findBestStoreForItemTool, getProductDetailsTool, checkMultiItemStockTool, checkCartAvailabilityTool, findBestStoreForCartTool];
+const tools = [listStoresTool, findNearbyStoresTool, searchProductsTool, checkStoreStockTool, compareStoreStockTool, findBestStoreForItemTool, getProductDetailsTool, checkMultiItemStockTool, checkCartAvailabilityTool, findBestStoreForCartTool, checkDeliveryTool];
 
 // For the model. A client may show it only this at first, and load the tools when it asks for them by name.
 const INSTRUCTIONS = `IKEA products and the live stock of IKEA stores, read-only. The stores are in ${COUNTRY_CODES.join(", ")}.
@@ -32,7 +33,7 @@ const INSTRUCTIONS = `IKEA products and the live stock of IKEA stores, read-only
 - several items at one store: check_multi_item_stock.
 - a shopping list: find_best_store_for_cart, or check_cart_availability for one store.
 
-Stock is what a customer can take home from the store. It says nothing about delivery.`;
+Stock is what a customer can take home from the store. It says nothing about delivery: check_delivery does, for a country.`;
 
 // Every tool only reads. All but the two catalog tools call the live IKEA API, so their answers can change between calls.
 const CATALOG_ONLY = new Set(["list_stores", "find_nearby_stores"]);

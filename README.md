@@ -34,6 +34,8 @@ Ask your assistant in plain language. ikea-mcp gives it these abilities:
 - Tell where in the store to pick an item up, by aisle and bin or by department, and when IKEA expects more
   (`salesLocations` and `restocks` in the stock results). For a set, such as a bed with its slats, that is the place of
   each part (`parts`).
+- Say when IKEA expects more at a store that is out of an item (`restocks` in the answers of the ranking and shopping list
+  tools), and whether IKEA delivers it to homes in the country (`check_delivery`).
 - Run the server locally over stdio, or host it over Streamable HTTP for remote clients (see [Transports](#transports)).
 
 ## Get started
@@ -254,6 +256,7 @@ out `availableForCashCarry`. The cart sample shows one of two stores. The `check
 | `find_best_store_for_item` | Rank the stores in one place by stock, and say why others were left out |
 | `check_cart_availability`  | Check whether every item in a shopping list is available at one store  |
 | `find_best_store_for_cart` | Rank the stores in one place by how much of a cart they can fill       |
+| `check_delivery`           | Check whether IKEA delivers items to homes in a country                |
 
 ## Finding stores by place
 
@@ -332,7 +335,8 @@ instead of missing without a word.
   Plan-and-order points are excluded because they carry no stock.
 - The ranking tools search one place per call: `near`, `countryCode` or `storeIds`. Item numbers differ by country,
   so there is no search of every store.
-- Cash-and-carry availability only: click-and-collect and home delivery are not exposed.
+- Stock is cash-and-carry only. Home delivery and click-and-collect are a yes or no for a whole country: whether IKEA
+  delivers to an address, when and for how much is only on the product's page.
 - Read-only: no cart, order or account operations.
 - `search_products` returns at most `size` items, and `size` is at most 50. The tool drops the entries in IKEA's
   results that are not products, so it can return fewer. On 3 December 2026, `size: 50` returned 48 items for each of
@@ -740,7 +744,19 @@ Every call needs a place: `storeIds`, `near` or `countryCode`. `storeIds` takes 
 | `no_quantity` | IKEA gave no cash-and-carry quantity, as when the store is out of stock |
 | `below_min_quantity` | The store has the item, but less than `minQuantity` |
 
-`stores` is `[]` when no store asked has the item in stock. `leftOut` then says why for each one. Use `check_store_stock` on a left-out store for its full answer, such as when IKEA expects more.
+`stores` is `[]` when no store asked has the item in stock. `leftOut` then says why for each one.
+
+A left-out store also has `restocks` when IKEA expects more of the item there. They mean the same as in [`check_store_stock`](#check_store_stock). On 1 January 2027 the Burbank store was out of the white BILLY:
+
+```json
+{
+  "storeId": "399",
+  "storeLabel": "399 (Burbank, CA)",
+  "reason": "no_quantity",
+  "distanceKm": 15,
+  "restocks": [{ "earliestDate": "2027-01-06", "latestDate": "2027-01-13", "quantity": 126, "reliability": "HIGH" }]
+}
+```
 
 ---
 
@@ -776,7 +792,7 @@ Check whether all items in a shopping list are available in sufficient quantity 
 }
 ```
 
-`allSufficient` is `true` only when every item has `sufficient: true`. Items not stocked appear with `inStock: null` and a 404 error. An error for the store, such as 405 for an unknown `storeId`, is on every item.
+`allSufficient` is `true` only when every item has `sufficient: true`. An item with `sufficient: false` also has `restocks` when IKEA expects more of it at the store, as in [`check_store_stock`](#check_store_stock). Items not stocked appear with `inStock: null` and a 404 error. An error for the store, such as 405 for an unknown `storeId`, is on every item.
 
 ---
 
@@ -822,9 +838,34 @@ Every call needs a place, as for `find_best_store_for_item`: `storeIds` takes pr
 }
 ```
 
-`fulfilledCount` is the number of items with `sufficient: true`. Stores are sorted by `fulfilledCount`, highest first. Ties are broken by distance when `near` is given, then by total stock, highest first, then by `storeId`. With `near`, each row also has `distanceKm`.
+`fulfilledCount` is the number of items with `sufficient: true`. An item with `sufficient: false` also has `restocks` when IKEA expects more of it at the store. Stores are sorted by `fulfilledCount`, highest first. Ties are broken by distance when `near` is given, then by total stock, highest first, then by `storeId`. With `near`, each row also has `distanceKm`.
 
 `searched` and `leftOut` work as for `find_best_store_for_item`. This tool ranks every store that IKEA answers for, even one that has none of the items, so it leaves a store out only as `unknown_store` or `store_error`. Store `149` above was ranked too, but `maxResults` is 1.
+
+---
+
+### `check_delivery`
+
+Check whether IKEA delivers items to homes in a country, and whether a customer can order them online and collect them.
+
+**Input**
+| param | type | default | required |
+|---|---|---|---|
+| `itemNos` | string[] (1 to 20) | — | yes |
+| `countryCode` | a code under [Supported countries](#supported-countries) | — | yes |
+
+**Output** for `{ "itemNos": ["20522046", "10270478"], "countryCode": "US" }` on 1 January 2027, one entry per item in the order of `itemNos`
+```json
+{
+  "countryCode": "US",
+  "items": [
+    { "itemNo": "20522046", "sold": true, "homeDelivery": true, "clickCollect": true },
+    { "itemNo": "10270478", "sold": true, "homeDelivery": false, "clickCollect": true }
+  ]
+}
+```
+
+This is IKEA's answer for the country as a whole. It does not say whether IKEA delivers to an address, when, or for how much: the product's page does, at the `pipUrl` that `search_products` gives. `sold: false` means that IKEA does not sell the item in the country; item numbers differ by country. Any of the three is `null` when IKEA does not say. `clickCollect` is `null` in a country without click-and-collect.
 
 ---
 

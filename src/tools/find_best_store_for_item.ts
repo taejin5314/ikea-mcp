@@ -4,7 +4,7 @@ import { defineTool } from "./tool.js";
 import { getStockAtStores, projectStock } from "../services/ikea.js";
 import { storeLabel } from "../data/stores.js";
 import { resolveTargets } from "./targets.js";
-import { leftOutStore, stockVerdict } from "./ranking.js";
+import { leftOutStore, restocksWhenShort, stockVerdict } from "./ranking.js";
 import { COUNTRY_CODES_TEXT } from "../data/countries.js";
 
 export const findBestStoreForItemTool = defineTool({
@@ -13,7 +13,7 @@ export const findBestStoreForItemTool = defineTool({
   description:
     "Find the stores that have an item in stock. Each call needs near, countryCode or storeIds: item numbers differ by country, so it never searches every store. " +
     "Returns { stores, searched, leftOut }: up to maxResults stores sorted by quantity descending, or nearest first when `near` is given; how many stores it asked; " +
-    "and every asked store it did not rank, with the reason (unknown_store, not_stocked, store_error, not_sold_here, no_quantity, below_min_quantity). " +
+    "and every asked store it did not rank, with the reason (unknown_store, not_stocked, store_error, not_sold_here, no_quantity, below_min_quantity), and with restocks when IKEA expects more there: say when. " +
     "countryCode is one of " + COUNTRY_CODES_TEXT + ". Explicit storeIds take precedence over near and countryCode.",
   input: FindBestStoreInput,
   output: FindBestStoreOutput,
@@ -25,7 +25,7 @@ export const findBestStoreForItemTool = defineTool({
       return { storeId, stock, verdict: stockVerdict(stock, input.minQuantity) };
     });
 
-    const leftOut = results.flatMap((r) => (r.verdict === "ranked" ? [] : [leftOutStore(r.storeId, r.verdict, distances)]));
+    const leftOut = results.flatMap((r) => (r.verdict === "ranked" ? [] : [{ ...leftOutStore(r.storeId, r.verdict, distances), ...restocksWhenShort(r.stock) }]));
     const stores = results
       .filter((r) => r.verdict === "ranked")
       .sort((a, b) => {

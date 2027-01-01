@@ -1711,7 +1711,7 @@ test("toToolError still reports a ZodError from tool input as invalid input", ()
 
 test("every listed tool is annotated read-only with a title; only the catalog tools are closed-world", () => {
   const listed = listTools();
-  assert.equal(listed.length, 10);
+  assert.equal(listed.length, 11);
   for (const tool of listed) {
     assert.ok(tool.title, `${tool.name} has a title`);
     assert.equal(tool.annotations.title, tool.title);
@@ -2045,6 +2045,85 @@ test("find_best_store_for_item says why each store it searched is not ranked, in
   ];
   assert.deepEqual(out.leftOut, reasons.map(([storeId, reason]) => ({ storeId, storeLabel: storeLabel(storeId) ?? storeId, reason })));
   assert.equal(out.searched - out.stores.length - out.leftOut.length, 1, "149 qualified and fell below the maxResults cut");
+});
+
+const RESTOCK_ROW = { earliestDate: "2026-12-03", latestDate: "2026-12-03", quantity: 10, reliability: "HIGH" };
+
+test("find_best_store_for_item says when IKEA expects more at a store that has too few", async () => {
+  const stock: Record<string, unknown> = {
+    "399": { availabilities: [withRestocks("20522046", 0, [RESTOCK_TOMORROW])], timestamp: "t" },
+    "256": { availabilities: [withRestocks("20522046", 2, [RESTOCK_TOMORROW])], timestamp: "t" },
+    "149": { availabilities: [withRestocks("20522046", 9, [RESTOCK_TOMORROW])], timestamp: "t" },
+    "026": { availabilities: [withRestocks("20522046", 1, [])], timestamp: "t" },
+  };
+  const out = await callStockTool("find_best_store_for_item", { itemNo: "20522046", storeIds: ["399", "256", "149", "026"], minQuantity: 5 }, (id: string) => stock[id]);
+  assert.deepEqual(out.stores.map((s: object) => "restocks" in s), [false]);
+  assert.deepEqual(
+    out.leftOut.map((s: { storeId: string; reason: string; restocks?: object[] }) => [s.storeId, s.reason, s.restocks]),
+    [["399", "below_min_quantity", [RESTOCK_ROW]], ["256", "below_min_quantity", [RESTOCK_ROW]], ["026", "below_min_quantity", undefined]]
+  );
+  const soldOut = withRestocks("20522046", 0, [RESTOCK_TOMORROW]);
+  const none = await callStockTool("find_best_store_for_item", { itemNo: "20522046", storeIds: ["399"] }, { availabilities: [{ ...soldOut, availableForCashCarry: false }], timestamp: "t" });
+  assert.deepEqual(none.leftOut, [{ storeId: "399", storeLabel: storeLabel("399"), reason: "no_quantity", restocks: [RESTOCK_ROW] }]);
+});
+
+test("the shopping list tools say when IKEA expects more of an item that the store has too few of", async () => {
+  const body = { availabilities: [withRestocks("20522046", 2, [RESTOCK_TOMORROW]), withRestocks("40477340", 2, [])], timestamp: "t" };
+  const items = [{ itemNo: "20522046", quantity: 3 }, { itemNo: "40477340", quantity: 3 }];
+  const check = await callStockTool("check_cart_availability", { storeId: "256", items }, body);
+  const best = await callStockTool("find_best_store_for_cart", { storeIds: ["256"], items }, body);
+  for (const rows of [check.items, best.stores[0].items]) {
+    assert.deepEqual(rows.map((i: { restocks?: object[] }) => i.restocks), [[RESTOCK_ROW], undefined]);
+  }
+  const enough = await callStockTool("check_cart_availability", { storeId: "256", items: [{ itemNo: "20522046", quantity: 2 }] }, body);
+  assert.ok(!("restocks" in enough.items[0]));
+});
+
+// Trimmed from live answers of 2027-01-01.
+const deliveryRow = (itemNo: string, homeDelivery: boolean, clickCollect?: boolean) => ({
+  availableForHomeDelivery: homeDelivery,
+  ...(clickCollect === undefined ? {} : { availableForClickCollect: clickCollect }),
+  buyingOption: { homeDelivery: { range: { inRange: homeDelivery } } },
+  classUnitKey: { classUnitCode: "US", classUnitType: "RU" },
+  itemKey: { itemNo, itemType: "ART" },
+});
+
+test("check_delivery answers for the country, and keeps apart what IKEA does not sell there and what it did not say", async () => {
+  const asked: string[] = [];
+  const body = {
+    availabilities: [deliveryRow("10270478", false, true), deliveryRow("20522046", true, true), deliveryRow("00415599", true)],
+    errors: [{ code: 404, details: { classUnitCode: "US", classUnitType: "RU", itemNo: "00263850" }, message: "Not found" }],
+  };
+  const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => (asked.push(String(url)), new Response(JSON.stringify(body))));
+  try {
+    const out = await answerOf("check_delivery", { countryCode: "us", itemNos: ["20522046", "10270478", "00415599", "00263850", "40477340"] });
+    assert.deepEqual(out, {
+      countryCode: "US",
+      items: [
+        { itemNo: "20522046", sold: true, homeDelivery: true, clickCollect: true },
+        { itemNo: "10270478", sold: true, homeDelivery: false, clickCollect: true },
+        { itemNo: "00415599", sold: true, homeDelivery: true, clickCollect: null },
+        { itemNo: "00263850", sold: false, homeDelivery: false, clickCollect: false },
+        { itemNo: "40477340", sold: null, homeDelivery: null, clickCollect: null },
+      ],
+    });
+    assert.equal(asked.length, 1);
+    assert.match(asked[0], /\/ru\/us\?itemNos=[\d,]+$/, "without the rows of every store");
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test("check_delivery needs a country, and reports an answer in another shape", async () => {
+  const missing = (await callTool("check_delivery", { itemNos: ["20522046"] })) as ToolCallResult;
+  assert.equal(missing.content[0].text, "Invalid input for check_delivery: countryCode: Required. Fix the arguments and call the tool again.");
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({ timestamp: "t" })));
+  try {
+    const changed = (await callTool("check_delivery", { itemNos: ["20522046"], countryCode: "US" })) as ToolCallResult;
+    assert.match(changed.content[0].text, /^check_delivery failed: IKEA stock response changed: /);
+  } finally {
+    fetchMock.mock.restore();
+  }
 });
 
 test("find_best_store_for_item ranks stores by quantity and cuts at maxResults as before", async () => {
@@ -2424,6 +2503,7 @@ const OUTPUT_EXAMPLE_CALLS: { tool: string; example: string; args: object; body:
     { tool: "check_multi_item_stock", example: "check_multi_item_stock", args: { storeId: "256", itemNos: ["20522046"] } },
     { tool: "check_cart_availability", example: "check_cart_availability", args: { storeId: "256", items: [{ itemNo: "20522046" }] } },
   ].map((call) => ({ ...call, body: { ...makeStockResponse(), salesLocations: [salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])] } })),
+  { tool: "check_delivery", example: "check_delivery", args: { itemNos: ["20522046"], countryCode: "US" }, body: {} },
   // The ranking tools rank store 256 and leave out the made-up store 999, so the check reaches into stores[0] and leftOut[0].
   ...[
     { tool: "find_best_store_for_item", example: "find_best_store_for_item", args: { itemNo: "20522046", storeIds: ["256", "999"] } },
@@ -2464,7 +2544,7 @@ test("docs — each README Output example has the keys its tool returns", async 
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const differences: string[] = [];
   for (const { tool, example, args, body } of OUTPUT_EXAMPLE_CALLS) {
-    const output = await callStockTool(tool, args, body);
+    const output = await callStockTool(tool, args, body, { availabilities: [deliveryRow("20522046", true, true)] });
     // compare_store_stock returns rows, and the check_store_stock example shows one row.
     const returned = example === tool ? output : output[0];
     if (tool.startsWith("find_best_store_for_")) {
