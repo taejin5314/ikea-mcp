@@ -7,6 +7,9 @@ and meaning do not change within a major version.
 
 ### Added
 
+- **`search_products` can search one store and one price range.** `storeId` leaves only products that the store has in stock,
+  `minPrice` and `maxPrice` are in the currency of the country, and `sortBy` puts the lowest or the highest price, the newest
+  or the most popular product first.
 - **`get_store_hours` says when a store is open**, day by day from today, with its holidays and special hours, and gives its
   address. The stock tools also answer for a closed store: on 1 January 2027, 219 of the 346 stores were closed.
 - **`check_delivery` says whether IKEA delivers items to homes in a country**, and whether a customer can order them online

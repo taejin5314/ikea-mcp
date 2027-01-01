@@ -24,7 +24,8 @@ result is cut to one line, as is a long call, and the real run took 11.1 seconds
 Ask your assistant in plain language. ikea-mcp gives it these abilities:
 
 - Search IKEA products by keyword, with price, rating, color and size, in each country's language and currency
-  (`search_products`). A price that only IKEA Family members pay says so, and gives the regular price too.
+  (`search_products`), and only those that a store has in stock or that fit a budget (`storeId`, `minPrice`, `maxPrice`).
+  A price that only IKEA Family members pay says so, and gives the regular price too.
 - Check the live stock of an item at one store (`check_store_stock`), or of several items at once
   (`check_multi_item_stock`).
 - Find the nearest stores that have an item (`find_best_store_for_item` with `near`, and `maxDistanceKm` to set a
@@ -366,6 +367,14 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 | `countryCode` | string (2 letters): a code under [Supported countries](#supported-countries) | `"US"` | no |
 | `langCode` | string (2 letters) | the country's language under [Supported countries](#supported-countries) | no |
 | `size` | integer (1 to 50) | `10` | no |
+| `storeId` | string: a store of `countryCode`, from `list_stores` or `find_nearby_stores` | — | no |
+| `minPrice`, `maxPrice` | number, in the currency of the country | — | no |
+| `sortBy` | `"lowestPrice"`, `"highestPrice"`, `"newest"` or `"popular"` | the best matches first | no |
+
+With `storeId`, the answer has only products that the store has in stock. That holds for the items, not for the other
+colors in their `variants`. A price range is for `amount`, which can be a price for members. For example,
+`{ "query": "desk", "storeId": "399", "minPrice": 50, "maxPrice": 150, "sortBy": "lowestPrice" }` finds the desks between
+$50 and $150 that are in Burbank now. Without `minPrice`, `lowestPrice` starts with the parts of a desk, such as its legs.
 
 **Output** for `{ "query": "BILLY bookcase", "size": 1 }`
 ```json

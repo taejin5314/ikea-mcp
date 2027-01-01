@@ -353,6 +353,20 @@ try {
     console.log(`price kinds[${code}] ${ok ? "OK" : "MISMATCH"} — ${family.length} of ${byItemNo.size} prices are for members, without a regular price: ${wrong.map((p) => p.itemNo).join(", ") || "none"}, unknown tags: ${unknown.join(", ") || "none"}`);
   }
 
+  // ── Search filters ──────────────────────────────────────────────────────────
+  // IKEA answers a filter that it does not know as if it was not there, so check the products themselves.
+  for (const [countryCode, storeId, query, minPrice, maxPrice] of [["US", "399", "desk", 50, 150], ["KR", "522", "책상", 50000, 150000]]) {
+    const answer = await call("search_products", { query, countryCode, storeId, minPrice, maxPrice, sortBy: "lowestPrice", size: 20 }, 15000);
+    const found = answer.error || answer.result.isError ? [] : JSON.parse(answer.result.content[0].text).items;
+    const prices = found.map((i) => i.salesPrice.amount);
+    const inRange = prices.every((p, i) => p >= minPrice && p <= maxPrice && (i === 0 || prices[i - 1] <= p));
+    const stock = found.length > 0 ? await call("check_multi_item_stock", { storeId, itemNos: found.map((i) => i.itemNo) }, 15000) : undefined;
+    const inStock = stock === undefined || stock.error || stock.result.isError ? 0 : JSON.parse(stock.result.content[0].text).filter((r) => r.quantity > 0).length;
+    // A store can sell its last one between the two answers.
+    const ok = found.length > 0 && inRange && inStock >= found.length * 0.9;
+    console.log(`search filters[${storeId}/${countryCode}] ${ok ? "OK" : "MISMATCH"} — ${found.length} products from ${prices[0]} to ${prices.at(-1)}, in stock: ${inStock}`);
+  }
+
   // ── Delivery ────────────────────────────────────────────────────────────────
   // The white BILLY, and a number that IKEA does not have.
   const delivery = await call("check_delivery", { itemNos: ["20522046", "99999999"], countryCode: "US" });
