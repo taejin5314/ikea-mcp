@@ -7,6 +7,8 @@ and meaning do not change within a major version.
 
 ### Added
 
+- **A file that Claude Desktop installs with a double click.** Each release has `ikea-mcp.mcpb`, which needs no Node.js and no
+  config file.
 - **33 more countries, with 134 stores: 51 countries and 480 stores in all.** Austria, Belgium, Switzerland, Portugal, Hungary,
   Slovakia, Slovenia, Croatia, Serbia, Romania, Estonia, Latvia, Lithuania, India, China, Singapore, Malaysia, Thailand, the
   Philippines, New Zealand, Mexico, Chile, Colombia, the United Arab Emirates, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman,

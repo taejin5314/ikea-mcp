@@ -1,0 +1,31 @@
+name: Release bundle
+
+# Attaches ikea-mcp.mcpb, which Claude Desktop installs with a double click, to each GitHub release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Pack the bundle
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bundle" "$RUNNER_TEMP/$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+          node scripts/mcpb-manifest.mjs "$RUNNER_TEMP/bundle"
+          npx --yes @anthropic-ai/mcpb@2.1.2 pack "$RUNNER_TEMP/bundle" ikea-mcp.mcpb
+      - name: Attach it to the release
+        run: gh release upload "$TAG" ikea-mcp.mcpb --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

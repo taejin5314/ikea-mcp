@@ -42,7 +42,11 @@ Ask your assistant in plain language. ikea-mcp gives it these abilities:
 
 ## Get started
 
-You add ikea-mcp to your MCP client and ask it a stock question. The first start downloads the package with `npx`, so
+**Claude Desktop, without Node.js or a config file:** download `ikea-mcp.mcpb` from the
+[latest release](https://github.com/taejin5314/ikea-mcp/releases/latest) and open it, or drag it into the Claude Desktop
+window. It does not update itself: to update, install the file of a newer release.
+
+**Any MCP client:** you add ikea-mcp to your client and ask it a stock question. The first start downloads the package with `npx`, so
 it is slower than later starts.
 
 1. Install Node.js 20 or later. Run `node --version`. You should see `v20` or a higher version.

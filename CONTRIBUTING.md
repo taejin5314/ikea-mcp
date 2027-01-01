@@ -92,7 +92,7 @@ tests run it. The server version in `session.json` comes from `package.json`, so
    Compare the section with the last version on npm, installed from npm. Such an install can bring in a newer MCP SDK
    than the `package-lock.json` of that version.
 2. After the merge, run `npm publish` in a clone. From a worktree, npm publishes without the commit. Then make a GitHub
-   release with the tag `v<version>`.
+   release with the tag `v<version>`. A workflow then attaches `ikea-mcp.mcpb` to it, the bundle for Claude Desktop.
 3. Run `mcp-publisher login github` and `mcp-publisher publish`. They put `server.json` in the
    [MCP Registry](https://modelcontextprotocol.io/registry/quickstart), where clients look for servers. The registry
    accepts a version only when npm has it with the same `mcpName`.
