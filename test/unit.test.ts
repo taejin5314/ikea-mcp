@@ -294,9 +294,15 @@ function withRestocks(itemNo: string, quantity: number, restocks: object[]) {
   };
 }
 
-/** `body` is IKEA's answer, or a function from the store id in the request URL to that store's answer. */
-async function callStockTool(name: string, args: object, body: unknown) {
-  const answer = (url: unknown) => (typeof body === "function" ? body(String(url).match(/\/sto\/(\d+)/)?.[1]) : body);
+/**
+ * `body` is IKEA's answer, or a function from the store id in the request URL to that store's answer. `countryBody` is its
+ * answer for all the stores of a country; without one IKEA refuses that request, and the tools ask store by store.
+ */
+async function callStockTool(name: string, args: object, body: unknown, countryBody: unknown = new Response("no", { status: 403 })) {
+  const answer = (url: unknown) => {
+    if (String(url).includes("/ru/")) return countryBody;
+    return typeof body === "function" ? body(String(url).match(/\/sto\/(\d+)/)?.[1]) : body;
+  };
   const fetchMock = mock.method(globalThis, "fetch", async (url: unknown) => {
     const answered = await answer(url);
     return answered instanceof Response ? answered : new Response(JSON.stringify(answered));
@@ -2137,7 +2143,7 @@ test("a country-wide search fails after the first ten stores when IKEA answers f
     const result = (await callTool("compare_store_stock", { itemNo: "20522046", countryCode: "US" })) as { isError?: boolean };
     assert.equal(result.isError, true);
     await new Promise((r) => setTimeout(r, 20)); // requests started after the answer would show up here
-    assert.equal(fetchMock.mock.callCount(), 10);
+    assert.equal(fetchMock.mock.callCount(), 11, "one for the country, then the first ten stores");
   } finally {
     fetchMock.mock.restore();
   }
@@ -2170,6 +2176,71 @@ test("a country-wide search stops asking IKEA after 30 seconds and answers what 
     assert.deepEqual(out.leftOut.map((s: { storeId: string; reason: string }) => [s.storeId, s.reason]), storeIds.slice(10).map((id) => [id, "store_error"]));
   } finally {
     clock.mock.restore();
+  }
+});
+
+// ── A whole country in one request ────────────────────────────────────────────
+
+/** What IKEA answers for a country, made of what each of its stores answers. The country has a row of its own, about delivery. */
+function countryAnswer(countryCode: string, stores: Record<string, { availabilities?: object[] | null; salesLocations?: object[] }>, notInCountry: string[] = []) {
+  const country = { classUnitKey: { classUnitCode: countryCode, classUnitType: "RU" } };
+  const ofStore = (key: "availabilities" | "salesLocations") =>
+    Object.entries(stores).flatMap(([id, answer]) => (answer[key] ?? []).map((row) => ({ ...row, classUnitKey: { classUnitCode: id, classUnitType: "STO" } })));
+  return {
+    availabilities: [{ ...country, availableForHomeDelivery: true, buyingOption: { homeDelivery: { range: { inRange: true } } }, itemKey: { itemNo: "20522046", itemType: "ART" } }, ...ofStore("availabilities")],
+    salesLocations: ofStore("salesLocations"),
+    ...(notInCountry.length ? { errors: notInCountry.map((itemNo) => ({ code: 404, details: { ...country.classUnitKey, itemNo }, message: "Not found" })) } : {}),
+    timestamp: "t",
+  };
+}
+
+const refuseStore = (id: string) => assert.fail(`store ${id} was asked by itself`);
+
+test("a country-wide search asks IKEA once, and answers what the stores answer one by one", async () => {
+  const korea = storeIdsByCountry("KR");
+  const notFound = (storeId: string) => ({ code: 404, details: { classUnitCode: storeId, classUnitType: "STO", itemNo: "40477340" }, message: "Not found" });
+  const place = salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION]);
+  const stores: Record<string, { availabilities: object[]; salesLocations?: object[] }> = Object.fromEntries(
+    korea.map((id, i) => [id, { availabilities: [withRestocks("20522046", i * 10, [RESTOCK_TOMORROW])], ...(i % 2 ? { salesLocations: [place] } : {}) }])
+  );
+  stores["1358"] = { availabilities: withRange(false).availabilities! };
+  const country = countryAnswer("KR", stores, ["40477340"]);
+  const items = [{ itemNo: "20522046", quantity: 15 }, { itemNo: "40477340" }];
+  for (const [name, what, answer] of [
+    ["compare_store_stock", { itemNo: "20522046" }, { ...country, errors: undefined }],
+    ["compare_store_stock", { itemNo: "40477340" }, { ...country, availabilities: [], salesLocations: [] }],
+    ["find_best_store_for_item", { itemNo: "20522046", minQuantity: 20 }, country],
+    ["find_best_store_for_cart", { items }, country],
+  ] as const) {
+    const asksFor = (itemNo: string) => JSON.stringify(what).includes(itemNo);
+    const ask = (id: string) => ({ ...(asksFor("20522046") ? stores[id] : { availabilities: [] }), ...(asksFor("40477340") ? { errors: [notFound(id)] } : {}), timestamp: "t" });
+    assert.deepEqual(await callStockTool(name, { ...what, countryCode: "KR" }, refuseStore, answer), await callStockTool(name, { ...what, storeIds: korea }, ask), name);
+  }
+});
+
+test("a store that the country's answer leaves out, or says something odd about, is asked itself", async () => {
+  const korea = storeIdsByCountry("KR");
+  const stores: Record<string, { availabilities: object[] }> = Object.fromEntries(korea.map((id) => [id, { availabilities: [makeAvailability("20522046", 7)] }]));
+  delete stores["373"];
+  stores["522"] = { availabilities: [{ ...makeAvailability("20522046", 7), buyingOption: {} }] };
+  const asked: string[] = [];
+  const rows = await callStockTool("compare_store_stock", { itemNo: "20522046", countryCode: "KR" }, (id: string) => {
+    asked.push(id);
+    return id === "373" ? makeStockResponse() : new Response("no", { status: 403 });
+  }, countryAnswer("KR", stores));
+  assert.deepEqual(asked, ["373", "522"]);
+  assert.deepEqual(rows.map((r: { quantity: number | null }) => r.quantity), [42, null, 7, 7, 7, 7]);
+  assert.equal(rows[1].errors[0].message, "HTTP 403");
+});
+
+test("a country-wide search does not ask store by store when IKEA asks for fewer requests", async () => {
+  const fetchMock = mock.method(globalThis, "fetch", async () => new Response("slow down", { status: 429, statusText: "Too Many Requests", headers: { "Retry-After": "0.01" } }));
+  try {
+    const result = (await callTool("compare_store_stock", { itemNo: "20522046", countryCode: "US" })) as ToolCallResult;
+    assert.match(result.content[0].text, /^compare_store_stock failed: HTTP 429 Too Many Requests/);
+    assert.equal(fetchMock.mock.callCount(), 2, "the request and its one retry");
+  } finally {
+    fetchMock.mock.restore();
   }
 });
 

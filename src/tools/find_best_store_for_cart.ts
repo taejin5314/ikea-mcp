@@ -18,10 +18,10 @@ export const findBestStoreForCartTool = defineTool({
   input: FindBestStoreForCartInput,
   output: FindBestStoreForCartOutput,
   async answer(input, cancelled) {
-    const { storeIds: targetIds, distances } = resolveTargets(input);
+    const { storeIds: targetIds, distances, wholeCountry } = resolveTargets(input);
     const itemNos = input.items.map((i) => i.itemNo);
 
-    const storeResults = (await getStockAtStores(itemNos, targetIds, cancelled)).map(({ storeId, response }) => {
+    const storeResults = (await getStockAtStores(itemNos, targetIds, cancelled, wholeCountry)).map(({ storeId, response }) => {
       const projected = projectMultiItemStock(response, itemNos);
       // An error about the store comes back on every item.
       const storeFailure = (["unknown_store", "store_error"] as const).find((reason) => projected.every((p) => stockVerdict(p) === reason));
