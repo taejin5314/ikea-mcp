@@ -32,7 +32,8 @@ Ask your assistant in plain language. ikea-mcp gives it these abilities:
 - Find the store that can fill a whole shopping list, or most of it (`find_best_store_for_cart`).
 - Compare the stock of an item across every store in a country (`compare_store_stock` with `countryCode`).
 - Tell where in the store to pick an item up, by aisle and bin or by department, and when IKEA expects more
-  (`salesLocations` and `restocks` in the stock results).
+  (`salesLocations` and `restocks` in the stock results). For a set, such as a bed with its slats, that is the place of
+  each part (`parts`).
 - Run the server locally over stdio, or host it over Streamable HTTP for remote clients (see [Transports](#transports)).
 
 ## Get started
@@ -558,6 +559,30 @@ When the store does not stock the item, as for `{ "itemNo": "89268919", "storeId
 
 Both keys are `[]` when IKEA sends nothing, on error rows, and on `inRange: false` rows.
 
+`parts` is there only for a set: a product in several packages with their own item numbers, such as a wardrobe with its doors. About half of IKEA's furniture is sets. A set has no place of its own, so its `salesLocations` is `[]` and `parts` has the place of each part to pick up. IKEA does not say how many of each part the set needs. Part of the answer for `{ "itemNo": "09574367", "storeId": "399" }`, a MALM bed frame with slats, on 1 January 2027:
+
+```json
+{
+  "salesLocations": [],
+  "parts": [
+    {
+      "itemNo": "00599452",
+      "salesLocations": [
+        { "type": "AISLE_AND_BIN", "division": "SELF_SERVE", "area": "Self serve furniture area", "aisle": "38", "bin": "32" }
+      ]
+    },
+    {
+      "itemNo": "90124534",
+      "salesLocations": [
+        { "type": "AISLE_AND_BIN", "division": "SELF_SERVE", "area": "Self serve furniture area", "aisle": "42", "bin": "13" }
+      ]
+    }
+  ]
+}
+```
+
+IKEA gave two more places for the second part, left out here.
+
 ---
 
 ### `compare_store_stock`
@@ -641,7 +666,7 @@ Check cash-and-carry stock for multiple items at a single store in one call.
 ]
 ```
 
-Items not stocked at that store appear with `availableForCashCarry: false`, `quantity: null`, and a 404 error entry. A `storeId` that IKEA does not know gives a 405 error on every entry. `restocks` and `salesLocations` mean the same as in [`check_store_stock`](#check_store_stock), for each item.
+Items not stocked at that store appear with `availableForCashCarry: false`, `quantity: null`, and a 404 error entry. A `storeId` that IKEA does not know gives a 405 error on every entry. `restocks`, `salesLocations` and `parts` mean the same as in [`check_store_stock`](#check_store_stock), for each item.
 
 ---
 
@@ -1138,7 +1163,7 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | `find_best_store_for_item` returns `"stores": []` | No store asked could be ranked. `leftOut` gives each store's reason, such as `not_sold_here` or `below_min_quantity`. With `"searched": 0`, no store is within `maxDistanceKm` |
 | `Say where to look` error from a ranking tool | The call had none of `near`, `countryCode` and `storeIds`. Pass one; the tools never search every store |
 | `restocks: []` | IKEA sent no planned delivery of the item to that store. It usually sends none for an item in stock |
-| `salesLocations: []` | IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
+| `salesLocations: []` | The product is a set, and `parts` has the places. Or IKEA named no place in the store, or the row is an error row or an `inRange: false` row |
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `must be an item number of 6 to 9 digits` error | The call passed a product name, or a number of another length, as `itemNo`. Pass the `itemNo` that `search_products` gives; see [Item numbers](#item-numbers) |
 | `must be a store ID in digits` error | The call passed a city or a store name as `storeId`. Pass the ID, such as `026`, that `list_stores` or `find_nearby_stores` gives |

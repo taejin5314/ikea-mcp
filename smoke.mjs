@@ -344,6 +344,18 @@ try {
     console.log(`price kinds[${code}] ${ok ? "OK" : "MISMATCH"} — ${family.length} of ${byItemNo.size} prices are for members, without a regular price: ${wrong.map((p) => p.itemNo).join(", ") || "none"}, unknown tags: ${unknown.join(", ") || "none"}`);
   }
 
+  // ── Sets ────────────────────────────────────────────────────────────────────
+  // IKEA puts the places of a set's parts elsewhere than the place of a single item. About half of the furniture is sets.
+  for (const [locale, storeId, query] of [["us/en", "399", "bed"], ["de/de", "421", "Bett"]]) {
+    const url = `https://sik.search.blue.cdtapps.com/${locale}/search-result-page?q=${query}&size=50`;
+    const raw = (await (await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } })).json()).searchResultPage.products.main.items.flatMap((i) => i.product ?? []);
+    const itemNos = raw.filter((p) => p.itemType === "SPR").slice(0, 20).map((p) => p.itemNo);
+    const answer = await call("check_multi_item_stock", { storeId, itemNos }, 15000);
+    const sold = (answer.error || answer.result.isError ? [] : JSON.parse(answer.result.content[0].text)).filter((r) => r.inRange);
+    const withPlaces = sold.filter((r) => r.parts?.some((p) => p.salesLocations.length > 0));
+    console.log(`sets[${storeId}] ${withPlaces.length > 0 ? "OK" : "MISMATCH"} — places of the parts for ${withPlaces.length} of ${sold.length} sets sold there`);
+  }
+
   // ── Distance search ─────────────────────────────────────────────────────────
   send({ jsonrpc: "2.0", id: 21, method: "tools/call", params: { name: "find_nearby_stores", arguments: { latitude: 43.65, longitude: -79.38, maxResults: 3 } } });
   const near = await readNext(10000);

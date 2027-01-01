@@ -339,6 +339,39 @@ test("sales locations keep IKEA's order; area is the division name without a dep
   );
 });
 
+// Trimmed from the live answer of 2027-01-01 for 09574367 (MALM bed frame with slats) at store 399.
+const SET_OF_TWO = {
+  childItems: [
+    { itemKey: { itemNo: "00599452", itemType: "ART" }, salesLocations: [{ ...AISLE_AND_BIN_LOCATION, aisleAndBin: { aisle: "38", bin: "32" } }] },
+    { itemKey: { itemNo: "90124534", itemType: "ART" }, salesLocations: [{ ...AISLE_AND_BIN_LOCATION, aisleAndBin: { aisle: "42", bin: "13" } }, DEPARTMENT_LOCATION] },
+  ],
+  classUnitKey: { classUnitCode: "399", classUnitType: "STO" },
+  itemKey: { itemNo: "09574367", itemType: "SPR" },
+};
+
+test("a set answers the place of each of its parts, and an item that is no set has no parts", async () => {
+  const body = {
+    availabilities: [makeAvailability("09574367", 3), makeAvailability("20522046", 42)],
+    salesLocations: [SET_OF_TWO, salesLocationsOf("20522046", [AISLE_AND_BIN_LOCATION])],
+    timestamp: "t",
+  };
+  const [set, item] = await callStockTool("check_multi_item_stock", { storeId: "399", itemNos: ["09574367", "20522046"] }, body);
+  assert.deepEqual(set.salesLocations, []);
+  assert.deepEqual(
+    set.parts.map((p: { itemNo: string; salesLocations: { area: string; aisle: string | null; bin: string | null }[] }) => [p.itemNo, p.salesLocations.map((l) => [l.area, l.aisle, l.bin])]),
+    [["00599452", [["Self serve furniture area", "38", "32"]]], ["90124534", [["Self serve furniture area", "42", "13"], ["Living room storage", null, null]]]]
+  );
+  assert.ok(!("parts" in item));
+  const one = { ...body, availabilities: [body.availabilities[0]] };
+  assert.deepEqual((await callStockTool("check_store_stock", { itemNo: "09574367", storeId: "399" }, one)).parts, set.parts);
+  assert.deepEqual((await callStockTool("compare_store_stock", { itemNo: "09574367", storeIds: ["399", "256"] }, one))[1].parts, set.parts);
+});
+
+test("a part that IKEA gives no place for is listed with none", () => {
+  const body = { availabilities: [makeAvailability("09574367", 3)], salesLocations: [{ ...SET_OF_TWO, childItems: [{ itemKey: { itemNo: "00599452" } }] }], timestamp: "t" };
+  assert.deepEqual(projectStock(checkStockResponse(body)).parts, [{ itemNo: "00599452", salesLocations: [] }]);
+});
+
 test("check_store_stock passes IKEA's restocks through, a past date and a zero quantity included", async () => {
   const body = { availabilities: [withRestocks("40595942", 1, [RESTOCK_TOMORROW, RESTOCK_PAST_EMPTY])], timestamp: "t" };
   const out = await callStockTool("check_store_stock", { itemNo: "40595942", storeId: "256" }, body);
