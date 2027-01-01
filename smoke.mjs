@@ -329,6 +329,21 @@ try {
     console.log(`optional fields[${name}] ${ok ? "OK" : "MISMATCH"} — filled in ${rows.length} rows: ${filled.map(([f, n]) => `${f} ${n}`).join(", ")}`);
   }
 
+  // ── Kinds of price ──────────────────────────────────────────────────────────
+  // An offer for members looks like any other price unless the server reads IKEA's tag, so compare with IKEA's own answer.
+  const KNOWN_TAGS = ["NONE", "NEW_PRODUCT", "NEW_LOWER_PRICE", "DISCONTINUED_PRODUCT", "FAMILY_PRICE", "TIME_RESTRICTED_OFFER", "LOWER_CURRENT_REGULAR_PRICE_IN_STORE"];
+  for (const [code, locale, query] of [["US", "us/en", "billy"], ["KR", "kr/ko", "billy"], ["SE", "se/sv", "kallax"], ["DK", "dk/da", "stol"]]) {
+    const url = `https://sik.search.blue.cdtapps.com/${locale}/search-result-page?q=${encodeURIComponent(query)}&size=50`;
+    const raw = (await (await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } })).json()).searchResultPage.products.main.items.flatMap((i) => i.product ?? []);
+    const answer = await call("search_products", { query, countryCode: code, size: 50 }, 15000);
+    const byItemNo = new Map((answer.error ? [] : JSON.parse(answer.result.content[0].text).items).map((i) => [i.itemNo, i.salesPrice]));
+    const unknown = [...new Set(raw.map((p) => p.salesPrice.tag).filter((tag) => !KNOWN_TAGS.includes(tag)))];
+    const family = raw.filter((p) => p.salesPrice.tag === "FAMILY_PRICE" && byItemNo.has(p.itemNo));
+    const wrong = family.filter((p) => !(byItemNo.get(p.itemNo).membersOnly && byItemNo.get(p.itemNo).regularAmount > p.salesPrice.numeral));
+    const ok = byItemNo.size > 0 && unknown.length === 0 && wrong.length === 0;
+    console.log(`price kinds[${code}] ${ok ? "OK" : "MISMATCH"} — ${family.length} of ${byItemNo.size} prices are for members, without a regular price: ${wrong.map((p) => p.itemNo).join(", ") || "none"}, unknown tags: ${unknown.join(", ") || "none"}`);
+  }
+
   // ── Distance search ─────────────────────────────────────────────────────────
   send({ jsonrpc: "2.0", id: 21, method: "tools/call", params: { name: "find_nearby_stores", arguments: { latitude: 43.65, longitude: -79.38, maxResults: 3 } } });
   const near = await readNext(10000);

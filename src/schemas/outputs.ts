@@ -33,7 +33,14 @@ const errors = z
   .array(z.looseObject({ code: z.number(), message: z.string(), meaning: z.string() }))
   .describe("404: the store does not stock the item. 405: the store does not exist. 0: no usable answer from IKEA for the store.");
 
-const salesPrice = z.object({ amount: z.number(), currencyCode: z.string() });
+const salesPrice = z.object({
+  amount: z.number(),
+  currencyCode: z.string(),
+  membersOnly: z.boolean().optional().describe("true: only members of IKEA Family pay amount. Everyone else pays regularAmount."),
+  regularAmount: z.number().optional().describe("The price without the offer: for members only, or until validTo."),
+  validTo: z.string().optional().describe("The last day of the offer."),
+  lowerInStore: z.boolean().optional().describe("true: amount is the online price, and stores ask less."),
+});
 
 const look = {
   designText: z.string().nullable().describe("The color."),

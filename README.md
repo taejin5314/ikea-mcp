@@ -24,7 +24,7 @@ result is cut to one line, as is a long call, and the real run took 11.1 seconds
 Ask your assistant in plain language. ikea-mcp gives it these abilities:
 
 - Search IKEA products by keyword, with price, rating, color and size, in each country's language and currency
-  (`search_products`).
+  (`search_products`). A price that only IKEA Family members pay says so, and gives the regular price too.
 - Check the live stock of an item at one store (`check_store_stock`), or of several items at once
   (`check_multi_item_stock`).
 - Find the nearest stores that have an item (`find_best_store_for_item` with `near`, and `maxDistanceKm` to set a
@@ -362,29 +362,42 @@ that was 46 of the 48 results for `chair`. Either field is `null` when IKEA leav
 **Output** for `{ "query": "BILLY bookcase", "size": 1 }`
 ```json
 {
-  "total": 285,
+  "total": 286,
   "unreadable": 0,
   "items": [
     {
       "itemNo": "20522046",
       "name": "BILLY",
       "typeName": "Bookcase",
-      "salesPrice": { "amount": 65, "currencyCode": "USD" },
+      "salesPrice": { "amount": 65, "currencyCode": "USD", "membersOnly": true, "regularAmount": 79, "validTo": "2027-01-10" },
       "pipUrl": "https://www.ikea.com/us/en/p/billy-bookcase-white-20522046/",
       "designText": "white",
       "measureText": "31 1/2x11x79 1/2 \"",
       "variants": [
-        { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
-        { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
+        { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
+        { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
       ],
       "numberOfVariants": 4,
       "ratingValue": 4.5,
-      "ratingCount": 2152,
+      "ratingCount": 2186,
       "imageUrl": "https://www.ikea.com/us/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
     }
   ]
 }
 ```
+
+`salesPrice` is the price on IKEA's product page, and says when not everyone pays it:
+
+| key | when |
+|---|---|
+| `amount`, `currencyCode` | always |
+| `membersOnly: true` | only IKEA Family members pay `amount`. Everyone else pays `regularAmount` |
+| `regularAmount` | for an offer, to members or to everyone: the price without the offer |
+| `validTo` | for an offer: its last day |
+| `lowerInStore: true` | `amount` is the online price, and IKEA's stores ask less. IKEA does not say how much |
+
+The example was captured on 1 January 2027. On that day 117 of 475 products in ten searches in South Korea had a price for
+members only.
 
 `variants` has one entry for each other color that IKEA lists, in IKEA's order, and is `[]` when IKEA lists none. The
 example shows two of the four. IKEA lists at most six. `numberOfVariants` is IKEA's count of all of them, or `null` when
@@ -415,17 +428,17 @@ Get details for a single IKEA product by item number. The answer has the same ke
   "itemNo": "20522046",
   "name": "BILLY",
   "typeName": "Bookcase",
-  "salesPrice": { "amount": 65, "currencyCode": "USD" },
+  "salesPrice": { "amount": 65, "currencyCode": "USD", "membersOnly": true, "regularAmount": 79, "validTo": "2027-01-10" },
   "pipUrl": "https://www.ikea.com/us/en/p/billy-bookcase-white-20522046/",
   "designText": "white",
   "measureText": "31 1/2x11x79 1/2 \"",
   "variants": [
-    { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
-    { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
+    { "itemNo": "50508652", "designText": "brown walnut effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } },
+    { "itemNo": "40477340", "designText": "black oak effect", "measureText": "31 1/2x11x79 1/2 \"", "salesPrice": { "amount": 89, "currencyCode": "USD" } }
   ],
   "numberOfVariants": 4,
   "ratingValue": 4.5,
-  "ratingCount": 2152,
+  "ratingCount": 2186,
   "imageUrl": "https://www.ikea.com/us/en/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg"
 }
 ```
@@ -1129,5 +1142,6 @@ Use `list_stores` to get the current catalog. Every store in it answered the sto
 | Slow `countryCode` query | Normal — fan-out to all country stores (capped at 10 concurrent) |
 | `must be an item number of 6 to 9 digits` error | The call passed a product name, or a number of another length, as `itemNo`. Pass the `itemNo` that `search_products` gives; see [Item numbers](#item-numbers) |
 | `must be a store ID in digits` error | The call passed a city or a store name as `storeId`. Pass the ID, such as `026`, that `list_stores` or `find_nearby_stores` gives |
+| The price is lower than the one in the store | `membersOnly: true` in `salesPrice`: only IKEA Family members pay `amount`. Everyone else pays `regularAmount` |
 | The color you want is not in the `search_products` items | IKEA shows one item for each product. Its other colors, with their `itemNo`, are in the item's `variants`. IKEA lists at most six there: when `numberOfVariants` is higher, add the color to the query, which may find it |
 | `IKEA has no item` error from `get_product_details` | Item numbers differ by country. Find the item with `search_products` and the same `countryCode` |

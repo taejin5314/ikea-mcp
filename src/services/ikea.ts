@@ -166,7 +166,15 @@ export function checkStockResponse(json: unknown): StockResponse {
 // ── Search response ──────────────────────────────────────────────────────────
 // The schemas list only the fields this server reads; unknown fields are ignored.
 
-const SearchSalesPriceSchema = z.object({ numeral: z.number(), currencyCode: z.string() });
+const SearchSalesPriceSchema = z.object({
+  numeral: z.number(),
+  currencyCode: z.string(),
+  // What kind of price it is: NONE, NEW_PRODUCT, NEW_LOWER_PRICE, DISCONTINUED_PRODUCT or one that projectPrice reads (live, 2027-01-01).
+  tag: z.string().nullish(),
+  // IKEA sends this price only written out, in parts: "89,900" and "", or "1.299" and "99".
+  previous: z.object({ wholeNumber: z.string(), decimals: z.string().nullish() }).nullish(),
+  validTo: z.string().nullish(), // "2027-02-16"
+});
 
 const SearchVariantSchema = z.object({
   itemNo: z.string(),
@@ -201,6 +209,7 @@ const SearchPageSchema = z.object({
   }),
 });
 
+type SearchSalesPrice = z.infer<typeof SearchSalesPriceSchema>;
 type SearchVariant = z.infer<typeof SearchVariantSchema>;
 type SearchProduct = z.infer<typeof SearchProductSchema>;
 
@@ -307,12 +316,30 @@ export function projectMultiItemStock(result: StockResponse, itemNos: string[]) 
 
 // ── Product projection ────────────────────────────────────────────────────────
 
+/** An offer's other price, and its last day. */
+function offerTerms({ previous, validTo }: SearchSalesPrice) {
+  const digits = (text: string) => text.replace(/\D/g, "");
+  return {
+    ...(previous ? { regularAmount: Number(`${digits(previous.wholeNumber)}.${digits(previous.decimals ?? "")}`) } : {}),
+    ...(validTo ? { validTo } : {}),
+  };
+}
+
+/** Says so when not everyone pays the amount, or not always, or not in the store. */
+function projectPrice(p: SearchSalesPrice) {
+  const price = { amount: p.numeral, currencyCode: p.currencyCode };
+  if (p.tag === "FAMILY_PRICE") return { ...price, membersOnly: true, ...offerTerms(p) };
+  if (p.tag === "TIME_RESTRICTED_OFFER") return { ...price, ...offerTerms(p) };
+  if (p.tag === "LOWER_CURRENT_REGULAR_PRICE_IN_STORE") return { ...price, lowerInStore: true };
+  return price;
+}
+
 function projectVariant(v: SearchVariant) {
   return {
     itemNo: v.itemNo,
     designText: v.validDesignText ?? null,
     measureText: v.itemMeasureReferenceText ?? null,
-    salesPrice: { amount: v.salesPrice.numeral, currencyCode: v.salesPrice.currencyCode },
+    salesPrice: projectPrice(v.salesPrice),
   };
 }
 
@@ -321,7 +348,7 @@ export function projectProduct(p: SearchProduct) {
     itemNo: p.itemNo,
     name: p.name,
     typeName: p.typeName,
-    salesPrice: { amount: p.salesPrice.numeral, currencyCode: p.salesPrice.currencyCode },
+    salesPrice: projectPrice(p.salesPrice),
     pipUrl: p.pipUrl,
     designText: p.validDesignText ?? null,
     measureText: p.itemMeasureReferenceText ?? null,
